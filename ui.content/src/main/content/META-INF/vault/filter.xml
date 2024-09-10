@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workspaceFilter version="1.0">
+    <filter root="/conf/epam-mentoring-2-2024" mode="merge"/>
+    <filter root="/content/epam-mentoring-2-2024" mode="merge"/>
+    <filter root="/content/dam/epam-mentoring-2-2024" mode="merge">
+        <exclude pattern="/content/dam/epam-mentoring-2-2024(/.*)?"/>
+        <include pattern="/content/dam/epam-mentoring-2-2024/jcr:content(/.*)?"/>
+    </filter>
+    <filter root="/content/dam/epam-mentoring-2-2024/asset.jpg" mode="merge"/>
+    <filter root="/content/experience-fragments/epam-mentoring-2-2024" mode="merge"/>
+</workspaceFilter>

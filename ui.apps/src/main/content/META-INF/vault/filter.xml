@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workspaceFilter version="1.0">
+    <filter root="/apps/epam-mentoring-2-2024/clientlibs"/>
+    <filter root="/apps/epam-mentoring-2-2024/components"/>
+    <filter root="/apps/epam-mentoring-2-2024/i18n"/>
+</workspaceFilter>
