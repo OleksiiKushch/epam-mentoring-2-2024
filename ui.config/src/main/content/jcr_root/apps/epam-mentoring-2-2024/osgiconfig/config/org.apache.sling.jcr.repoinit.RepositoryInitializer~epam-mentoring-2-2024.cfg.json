@@ -1,7 +1,0 @@
-{
-    "scripts": [
-        "create path (sling:OrderedFolder) /content/dam/epam-mentoring-2-2024",
-        "create path (nt:unstructured) /content/dam/epam-mentoring-2-2024/jcr:content",
-        "set properties on /content/dam/epam-mentoring-2-2024/jcr:content\n  set cq:conf{String} to /conf/epam-mentoring-2-2024\n  set jcr:title{String} to \"EPAM AEM Mentoring Program: Intermediate (season 2, year 2024)\"\nend"
-    ]
-}

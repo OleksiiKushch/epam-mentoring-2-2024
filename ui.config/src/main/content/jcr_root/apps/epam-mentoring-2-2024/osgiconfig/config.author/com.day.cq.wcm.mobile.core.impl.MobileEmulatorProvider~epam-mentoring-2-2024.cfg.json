@@ -1,6 +1,0 @@
-{
-  "mobile.resourceTypes": [
-    "epam-mentoring-2-2024/components/page"
-  ],
-  "README": "Indicate which page resource types should display the mobile emulators."
-}
