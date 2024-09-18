@@ -67,6 +67,11 @@
                         </embedded>
                         <embedded>
                             <groupId>com.my</groupId>
+                            <artifactId>epam-mentoring-2-2024.core.impl</artifactId>
+                            <target>/apps/epam-mentoring-2-2024-packages/application/install</target>
+                        </embedded>
+                        <embedded>
+                            <groupId>com.my</groupId>
                             <artifactId>epam-mentoring-2-2024.ui.content</artifactId>
                             <type>zip</type>
                             <target>/apps/epam-mentoring-2-2024-packages/content/install</target>
