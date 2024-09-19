@@ -1,0 +1,5 @@
+{
+  "serviceName": "Chuck Norris jokes",
+  "endpointUrl": "https://api.chucknorris.io/jokes/random",
+  "defaultValue": "Some default message for external service (Chuck Norris jokes)."
+}

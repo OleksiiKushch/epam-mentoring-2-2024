@@ -2,7 +2,7 @@
   "org.apache.sling.commons.log.names": [
     "com.my"
   ],
-  "org.apache.sling.commons.log.level": "INFO",
-  "org.apache.sling.commons.log.file": "logs/error.log",
+  "org.apache.sling.commons.log.level": "info",
+  "org.apache.sling.commons.log.file": "logs/com-my.log",
   "org.apache.sling.commons.log.additiv": "false"
 }

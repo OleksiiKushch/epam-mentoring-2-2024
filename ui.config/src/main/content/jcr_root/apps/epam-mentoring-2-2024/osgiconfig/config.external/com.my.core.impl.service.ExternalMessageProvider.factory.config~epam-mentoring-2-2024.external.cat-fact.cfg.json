@@ -1,0 +1,5 @@
+{
+  "serviceName": "Cat Fact",
+  "endpointUrl": "https://catfact.ninja/fact",
+  "defaultValue": "Some default message for external service (Cat Fact)."
+}
