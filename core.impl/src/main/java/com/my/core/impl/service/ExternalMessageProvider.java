@@ -34,11 +34,11 @@ public class ExternalMessageProvider implements MessageProvider {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ExternalMessageProvider.class);
 
-    private static final String DEFAULT_MESSAGE_USED_WARN_LOG_MSG = "Default message used.";
-    private static final String BAD_RESPONSE_ERR_LOG_MSG =
+    private static final String DEFAULT_MESSAGE_USED_LOG_MESSAGE = "Default message used.";
+    private static final String BAD_RESPONSE_LOG_MESSAGE =
             "An unexpected (bad) response (error) was received from the external service {} (it may currently be inaccessible).";
-    private static final String ERROR_WHILE_SEND_REQUEST_ERR_LOG_MSG =
-            "Something went wrong while trying to send a request to an external service {}.";
+    private static final String ERROR_WHILE_SENDING_REQUEST_LOG_MESSAGE =
+            "An error occurred while sending a request to an external service: {}.";
 
     @Reference
     private HttpClientBuilderFactory httpClientBuilderFactory;
@@ -63,13 +63,13 @@ public class ExternalMessageProvider implements MessageProvider {
             if (HttpStatus.SC_OK == response.getStatusLine().getStatusCode()) {
                 return EntityUtils.toString(response.getEntity());
             } else {
-                LOGGER.error(BAD_RESPONSE_ERR_LOG_MSG, serviceName);
-                LOGGER.info(DEFAULT_MESSAGE_USED_WARN_LOG_MSG);
+                LOGGER.error(BAD_RESPONSE_LOG_MESSAGE, serviceName);
+                LOGGER.warn(DEFAULT_MESSAGE_USED_LOG_MESSAGE);
                 return defaultValue;
             }
         } catch (IOException exception) {
-            LOGGER.error(ERROR_WHILE_SEND_REQUEST_ERR_LOG_MSG, serviceName);
-            LOGGER.info(DEFAULT_MESSAGE_USED_WARN_LOG_MSG);
+            LOGGER.error(ERROR_WHILE_SENDING_REQUEST_LOG_MESSAGE, serviceName);
+            LOGGER.warn(DEFAULT_MESSAGE_USED_LOG_MESSAGE);
             return defaultValue;
         }
     }
@@ -84,18 +84,18 @@ public class ExternalMessageProvider implements MessageProvider {
                 name = "Service Name",
                 description = "External service name (title)."
         )
-        String serviceName() default "GitHub Zen";
+        String serviceName();
 
         @AttributeDefinition (
                 name = "Endpoint URL",
                 description = "URL to fetch the message from."
         )
-        String endpointUrl() default "https://api.github.com/zen";
+        String endpointUrl();
 
         @AttributeDefinition (
                 name = "Default Value",
                 description = "Default return value if the external service is inaccessible (is not accessible or returns an error)."
         )
-        String defaultValue() default "Some default message for external service (GitHub Zen).";
+        String defaultValue();
     }
 }

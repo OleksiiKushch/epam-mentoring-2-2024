@@ -24,9 +24,10 @@ public class MyMessenger {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MyMessenger.class);
 
-    private static final String NO_MESSAGE_PROVIDER_ERR_LOG_MSG = "No Message Provider services are bound.";
-    private static final String RECEIVED_MESSAGE_LOG_MSG = "Received message ({}): {}";
+    private static final String NO_MESSAGE_PROVIDER_LOG_MESSAGE = "No Message Provider services are bound.";
+    private static final String RECEIVED_MESSAGE_LOG_MESSAGE = "Received message ({}): {}";
 
+    private static final int DEFAULT_EXECUTION_PERIOD = 30;
     private static final int SHEDULER_INITIAL_DELAY = 0;
 
     @Reference
@@ -38,7 +39,7 @@ public class MyMessenger {
     @Modified
     protected void activate(Configuration configuration) {
         if (messageProviders.isEmpty()) {
-            LOGGER.error(NO_MESSAGE_PROVIDER_ERR_LOG_MSG);
+            LOGGER.error(NO_MESSAGE_PROVIDER_LOG_MESSAGE);
             return;
         }
         startExecuting(configuration.executionPeriod());
@@ -63,7 +64,7 @@ public class MyMessenger {
     private void executeProviders() {
         for (MessageProvider provider : messageProviders) {
             String message = provider.getMessage();
-            LOGGER.info(RECEIVED_MESSAGE_LOG_MSG, provider.getClass().getSimpleName(), message);
+            LOGGER.info(RECEIVED_MESSAGE_LOG_MESSAGE, provider.getClass().getSimpleName(), message);
         }
     }
 
@@ -77,6 +78,6 @@ public class MyMessenger {
                 name = "Execution Period",
                 description = "Period between message fetches in seconds."
         )
-        int executionPeriod() default 30;
+        int executionPeriod() default DEFAULT_EXECUTION_PERIOD;
     }
 }

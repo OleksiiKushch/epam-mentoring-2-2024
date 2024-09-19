@@ -25,8 +25,7 @@ public class InternalMessageProvider implements MessageProvider {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(InternalMessageProvider.class);
 
-    private static final String DEFAULT_MESSAGE_USED_WARN_LOG_MSG = "Default message used.";
-    private static final String NO_MESSAGES_CONFIGURED_ERR_LOG_MSG = "No messages configured.";
+    private static final String NO_MESSAGES_CONFIGURED_LOG_MESSAGE = "No messages configured. Default message used.";
 
     private static final String DEFAULT_MESSAGE = "Some default message for the Internal Message Provider.";
 
@@ -43,8 +42,7 @@ public class InternalMessageProvider implements MessageProvider {
     @Override
     public String getMessage() {
         if (ArrayUtils.isEmpty(messages)) {
-            LOGGER.error(NO_MESSAGES_CONFIGURED_ERR_LOG_MSG);
-            LOGGER.warn(DEFAULT_MESSAGE_USED_WARN_LOG_MSG);
+            LOGGER.warn(NO_MESSAGES_CONFIGURED_LOG_MESSAGE);
             return DEFAULT_MESSAGE;
         }
         return messages[random.nextInt(messages.length)];
@@ -60,15 +58,12 @@ public class InternalMessageProvider implements MessageProvider {
                 name = "Phrases",
                 description = "Possible phrases to return."
         )
-        String[] phrases() default {
-            "Hello, World!",
-            "How are you?"
-        };
+        String[] phrases();
 
         @AttributeDefinition (
                 name = "Random Seed",
                 description = "Seed number for randomizer."
         )
-        long randomSeed() default 42L;
+        long randomSeed() default 31L;
     }
 }
