@@ -63,8 +63,7 @@ public class MyMessenger {
 
     private void executeProviders() {
         for (MessageProvider provider : messageProviders) {
-            String message = provider.getMessage();
-            LOGGER.info(RECEIVED_MESSAGE_LOG_MESSAGE, provider.getClass().getSimpleName(), message);
+            LOGGER.info(RECEIVED_MESSAGE_LOG_MESSAGE, provider.getClass().getSimpleName(), provider.getMessage());
         }
     }
 

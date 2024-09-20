@@ -34,11 +34,10 @@ public class ExternalMessageProvider implements MessageProvider {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ExternalMessageProvider.class);
 
-    private static final String DEFAULT_MESSAGE_USED_LOG_MESSAGE = "Default message used.";
     private static final String BAD_RESPONSE_LOG_MESSAGE =
-            "An unexpected (bad) response (error) was received from the external service {} (it may currently be inaccessible).";
+            "An unexpected (bad) response (error) was received from the external service {} (it may currently be inaccessible). Default message used.";
     private static final String ERROR_WHILE_SENDING_REQUEST_LOG_MESSAGE =
-            "An error occurred while sending a request to an external service: {}.";
+            "An error occurred while sending a request to an external service: {}. Default message used.";
 
     @Reference
     private HttpClientBuilderFactory httpClientBuilderFactory;
@@ -57,19 +56,16 @@ public class ExternalMessageProvider implements MessageProvider {
 
     @Override
     public String getMessage() {
-        HttpGet getRequest = new HttpGet(endpointUrl);
         try (CloseableHttpClient httpClient = httpClientBuilderFactory.newBuilder().build();
-             CloseableHttpResponse response = httpClient.execute(getRequest)) {
+             CloseableHttpResponse response = httpClient.execute(new HttpGet(endpointUrl))) {
             if (HttpStatus.SC_OK == response.getStatusLine().getStatusCode()) {
                 return EntityUtils.toString(response.getEntity());
             } else {
                 LOGGER.error(BAD_RESPONSE_LOG_MESSAGE, serviceName);
-                LOGGER.warn(DEFAULT_MESSAGE_USED_LOG_MESSAGE);
                 return defaultValue;
             }
         } catch (IOException exception) {
             LOGGER.error(ERROR_WHILE_SENDING_REQUEST_LOG_MESSAGE, serviceName);
-            LOGGER.warn(DEFAULT_MESSAGE_USED_LOG_MESSAGE);
             return defaultValue;
         }
     }
