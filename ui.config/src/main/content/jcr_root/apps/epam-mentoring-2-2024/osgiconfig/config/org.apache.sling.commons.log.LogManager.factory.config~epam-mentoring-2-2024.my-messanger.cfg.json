@@ -5,7 +5,7 @@
     "com.my.core.impl.service.ExternalMessageProvider",
     "com.my.core.impl.service.InternalMessageProvider"
   ],
-  "org.apache.sling.commons.log.level": "info",
+  "org.apache.sling.commons.log.level": "debug",
   "org.apache.sling.commons.log.file": "logs/my-messenger.log",
   "org.apache.sling.commons.log.additiv": "true"
 }

@@ -24,6 +24,8 @@ public class MyMessenger {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MyMessenger.class);
 
+    private static final String COMPONENT_ACTIVATE_LOG_MESSAGE = "Component activated successfully. Messenger scheduler has started.";
+    private static final String COMPONENT_DEACTIVATE_LOG_MESSAGE = "Component deactivated successfully. Messenger scheduler has stopped.";
     private static final String NO_MESSAGE_PROVIDER_LOG_MESSAGE = "No Message Provider services are bound.";
     private static final String RECEIVED_MESSAGE_LOG_MESSAGE = "Received message ({}): {}";
 
@@ -48,11 +50,13 @@ public class MyMessenger {
     @Deactivate
     protected void deactivate() {
         stopExecuting();
+        LOGGER.debug(COMPONENT_DEACTIVATE_LOG_MESSAGE);
     }
 
     private void startExecuting(int executionPeriod) {
         executor = Executors.newSingleThreadScheduledExecutor();
         executor.scheduleWithFixedDelay(this::executeProviders, SHEDULER_INITIAL_DELAY, executionPeriod, TimeUnit.SECONDS);
+        LOGGER.debug(COMPONENT_ACTIVATE_LOG_MESSAGE);
     }
 
     private void stopExecuting() {

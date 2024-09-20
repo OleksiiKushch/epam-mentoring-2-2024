@@ -1,4 +1,4 @@
-package com.my.core.impl;
+package com.my.core.impl.activator;
 
 import org.osgi.framework.BundleActivator;
 import org.osgi.framework.BundleContext;
@@ -13,10 +13,10 @@ public class CoreImplBundleActivator implements BundleActivator {
     private static final String STOP_BUNDLE_LOG_MESSAGE = "Stopping bundle: {}";
 
     public void start(BundleContext context) {
-        LOGGER.info(START_BUNDLE_LOG_MESSAGE, context.getBundle().getSymbolicName());
+        LOGGER.debug(START_BUNDLE_LOG_MESSAGE, context.getBundle().getSymbolicName());
     }
 
     public void stop(BundleContext context) {
-        LOGGER.info(STOP_BUNDLE_LOG_MESSAGE, context.getBundle().getSymbolicName());
+        LOGGER.debug(STOP_BUNDLE_LOG_MESSAGE, context.getBundle().getSymbolicName());
     }
 }
