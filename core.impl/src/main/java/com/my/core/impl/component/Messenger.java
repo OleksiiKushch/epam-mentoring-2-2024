@@ -6,6 +6,8 @@ import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
+import org.osgi.service.component.annotations.ReferenceCardinality;
+import org.osgi.service.component.annotations.ReferencePolicyOption;
 import org.osgi.service.metatype.annotations.AttributeDefinition;
 import org.osgi.service.metatype.annotations.Designate;
 import org.osgi.service.metatype.annotations.ObjectClassDefinition;
@@ -18,11 +20,14 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Uses message providers to receive messages and log them.
+ */
 @Component (immediate = true)
-@Designate (ocd = MyMessenger.Configuration.class)
-public class MyMessenger {
+@Designate (ocd = Messenger.Configuration.class)
+public class Messenger {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(MyMessenger.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(Messenger.class);
 
     private static final String COMPONENT_ACTIVATE_LOG_MESSAGE = "Component activated successfully. Messenger scheduler has started.";
     private static final String COMPONENT_DEACTIVATE_LOG_MESSAGE = "Component deactivated successfully. Messenger scheduler has stopped.";
@@ -32,7 +37,7 @@ public class MyMessenger {
     private static final int DEFAULT_EXECUTION_PERIOD = 30;
     private static final int SHEDULER_INITIAL_DELAY = 0;
 
-    @Reference
+    @Reference(cardinality = ReferenceCardinality.MULTIPLE, policyOption = ReferencePolicyOption.GREEDY)
     private List<MessageProvider> messageProviders;
 
     private ScheduledExecutorService executor;
@@ -60,7 +65,7 @@ public class MyMessenger {
     }
 
     private void stopExecuting() {
-        if (Objects.nonNull(executor)) {
+        if (Objects.nonNull(executor) && !executor.isShutdown()) {
             executor.shutdownNow();
         }
     }

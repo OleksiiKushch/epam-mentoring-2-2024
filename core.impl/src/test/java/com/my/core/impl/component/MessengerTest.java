@@ -1,7 +1,6 @@
 package com.my.core.impl.component;
 
 import com.my.core.service.MessageProvider;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -16,19 +15,19 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith (MockitoExtension.class)
-class MyMessengerTest {
+class MessengerTest {
 
     private static final int EXECUTION_PERIOD = 3;
     private static final String MESSAGE = "Some message.";
 
     @InjectMocks
-    private MyMessenger testInstance;
+    private Messenger testInstance;
 
     @Mock
     private List<MessageProvider> messageProviders;
 
     @Mock
-    private MyMessenger.Configuration configuration;
+    private Messenger.Configuration configuration;
     @Mock
     private Iterator<MessageProvider> messageProviderIterator;
     @Mock

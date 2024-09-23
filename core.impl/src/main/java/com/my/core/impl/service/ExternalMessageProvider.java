@@ -74,7 +74,7 @@ public class ExternalMessageProvider implements MessageProvider {
             name = "External Message Provider Configuration",
             description = "Configuration for External Message Provider."
     )
-    public @interface Configuration {
+    @interface Configuration {
 
         @AttributeDefinition (
                 name = "Service Name",

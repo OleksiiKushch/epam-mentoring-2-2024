@@ -190,6 +190,12 @@
     <dependencies>
         <dependency>
             <groupId>com.my</groupId>
+            <artifactId>epam-mentoring-2-2024.core.impl</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.my</groupId>
             <artifactId>epam-mentoring-2-2024.ui.apps</artifactId>
             <version>${project.version}</version>
             <type>zip</type>
