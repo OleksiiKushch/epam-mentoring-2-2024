@@ -1,0 +1,5 @@
+{
+  "serviceName": "GitHub Zen",
+  "endpointUrl": "https://api.github.com/zen",
+  "defaultValue": "Some default message for external service (GitHub Zen)."
+}
