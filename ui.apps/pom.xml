@@ -121,7 +121,6 @@
         </dependency>
 
 
-
         <dependency>
             <groupId>com.my</groupId>
             <artifactId>epam-mentoring-2-2024.ui.apps.structure</artifactId>
