@@ -19,7 +19,6 @@ import javax.jcr.Property;
 import javax.jcr.PropertyIterator;
 import javax.jcr.RepositoryException;
 import javax.jcr.Session;
-import javax.jcr.Value;
 import javax.jcr.nodetype.NodeType;
 import java.util.List;
 import java.util.UUID;
@@ -87,7 +86,8 @@ public class JcrVersionService implements VersionService {
     }
 
     private void createVersionNode(Node versionedNode, String versionName, Node versionHistoryNode) throws RepositoryException {
-        Node versionNode = versionHistoryNode.addNode(versionName, versionedNode.getProperty(JcrConstants.JCR_PRIMARYTYPE).getString());
+        String versionedNodePrimaryType = versionedNode.getProperty(JcrConstants.JCR_PRIMARYTYPE).getString();
+        Node versionNode = versionHistoryNode.addNode(versionName, versionedNodePrimaryType);
         copyPropertiesToVersionNode(versionedNode, versionNode);
     }
 
@@ -96,23 +96,20 @@ public class JcrVersionService implements VersionService {
         while (properties.hasNext()) {
             Property property = properties.nextProperty();
             String propertyName = property.getName();
-            if (VERSIONING_RELATED_PROPERTIES.contains(propertyName) || JcrConstants.JCR_PRIMARYTYPE.equals(propertyName)) {
-                continue;
-            }
-            if (JcrConstants.JCR_MIXINTYPES.equals(propertyName)) {
-                for (Value value : property.getValues()) {
-                    target.addMixin(value.getString());
-                }
+            if (VERSIONING_RELATED_PROPERTIES.contains(propertyName)
+                    || JcrConstants.JCR_PRIMARYTYPE.equals(propertyName)
+                    || JcrConstants.JCR_MIXINTYPES.equals(propertyName)) {
                 continue;
             }
             if (property.getDefinition().isProtected()) {
                 String versionedProtectedPropertyName = getVersionedProtectedPropertyName(propertyName);
-                copyProperty(property, versionedProtectedPropertyName, target);
+                JcrUtils.copyProperty(property, versionedProtectedPropertyName, target);
                 LOGGER.debug(PROPERTY_IS_PROTECTED_LOG_MESSAGE, propertyName, versionedProtectedPropertyName);
             } else {
-                copyProperty(property, propertyName, target);
+                JcrUtils.copyProperty(property, propertyName, target);
             }
         }
+        JcrUtils.copyMixinTypes(source, target);
     }
 
     private String getVersionedProtectedPropertyName(String currentName) {
@@ -142,47 +139,26 @@ public class JcrVersionService implements VersionService {
         PropertyIterator properties = originalNode.getProperties();
         while (properties.hasNext()) {
             Property property = properties.nextProperty();
-            String propertyName = property.getName();
-            if (JcrConstants.JCR_MIXINTYPES.equals(propertyName)) {
-                for (Value value : property.getValues()) {
-                    originalNode.removeMixin(value.getString());
-                }
-                continue;
-            }
-            if (!VERSIONING_RELATED_PROPERTIES.contains(propertyName) && !property.getDefinition().isProtected()) {
+            if (!VERSIONING_RELATED_PROPERTIES.contains(property.getName()) && !property.getDefinition().isProtected()) {
                 property.remove();
             }
         }
+        JcrUtils.removeMixinTypes(originalNode);
     }
 
     private void copyPropertiesToOriginalNode(Node source, Node target) throws RepositoryException {
         PropertyIterator properties = source.getProperties();
         while (properties.hasNext()) {
             Property property = properties.nextProperty();
-            String propertyName = property.getName();
-            if (JcrConstants.JCR_MIXINTYPES.equals(propertyName)) {
-                for (Value value : property.getValues()) {
-                    target.addMixin(value.getString());
-                }
-                continue;
+            if (!property.getDefinition().isProtected()) {
+                JcrUtils.copyProperty(property, property.getName(), target);
             }
-            if (property.getDefinition().isProtected()) {
-                continue;
-            }
-            copyProperty(property, propertyName, target);
         }
+        JcrUtils.copyMixinTypes(source, target);
     }
 
     private Node getVersionHistoryNode(Session session, Node node) throws RepositoryException {
         return session.getNodeByIdentifier(node.getProperty(VERSION_HISTORY_PROPERTY).getString());
-    }
-
-    private void copyProperty(Property property, String propertyName, Node target) throws RepositoryException {
-        if (property.isMultiple()) {
-            target.setProperty(propertyName, property.getValues());
-        } else {
-            target.setProperty(propertyName, property.getValue());
-        }
     }
 
     private void validateArguments(Node node, String versionName) {

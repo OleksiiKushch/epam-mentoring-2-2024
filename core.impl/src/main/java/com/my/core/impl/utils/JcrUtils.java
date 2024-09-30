@@ -4,8 +4,10 @@ import com.my.core.impl.constants.Constants;
 import org.apache.commons.lang.StringUtils;
 
 import javax.jcr.Node;
+import javax.jcr.Property;
 import javax.jcr.RepositoryException;
 import javax.jcr.Session;
+import javax.jcr.nodetype.NodeType;
 import java.io.File;
 import java.nio.file.Paths;
 
@@ -53,5 +55,34 @@ public class JcrUtils {
                 .resolve(newNameOfLastSegment)
                 .toString()
                 .replace(File.separator, Constants.SLASH);
+    }
+
+    /**
+     * Note: This method does not save the result in the session.
+     */
+    public static void copyProperty(Property property, String propertyName, Node target) throws RepositoryException {
+        if (property.isMultiple()) {
+            target.setProperty(propertyName, property.getValues());
+        } else {
+            target.setProperty(propertyName, property.getValue());
+        }
+    }
+
+    /**
+     * Note: This method does not save the result in the session.
+     */
+    public static void copyMixinTypes(Node source, Node target) throws RepositoryException {
+        for (NodeType mixinType : source.getMixinNodeTypes()) {
+            target.addMixin(mixinType.getName());
+        }
+    }
+
+    /**
+     * Note: This method does not save the result in the session.
+     */
+    public static void removeMixinTypes(Node node) throws RepositoryException {
+        for (NodeType mixinType : node.getMixinNodeTypes()) {
+            node.removeMixin(mixinType.getName());
+        }
     }
 }
