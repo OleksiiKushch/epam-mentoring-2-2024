@@ -1,7 +1,9 @@
 package com.my.core.impl.service;
 
-import com.my.core.impl.exception.VersionServiceException;
-import com.my.core.impl.utils.Utils;
+import com.my.core.impl.constants.Constants;
+import com.my.core.impl.exception.JcrVersionServiceException;
+import com.my.core.impl.utils.JcrUtils;
+import com.my.core.impl.utils.ValidationUtils;
 import com.my.core.service.VersionService;
 import org.apache.jackrabbit.JcrConstants;
 import org.osgi.service.component.annotations.Activate;
@@ -17,10 +19,12 @@ import javax.jcr.Property;
 import javax.jcr.PropertyIterator;
 import javax.jcr.RepositoryException;
 import javax.jcr.Session;
+import javax.jcr.Value;
 import javax.jcr.nodetype.NodeType;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 @Component (
         service = VersionService.class,
@@ -31,12 +35,17 @@ public class JcrVersionService implements VersionService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(JcrVersionService.class);
 
+    private static final String NODE_IS_NULL_ERROR_MESSAGE = "Node cannot be null.";
+    private static final String VERSION_NAME_IS_EMPTY_ERROR_MESSAGE = "Version name cannot be empty.";
+
     private static final String VERSION_ALREADY_EXISTS_ERROR_MESSAGE = "Version node with name \"%s\" already exists.";
     private static final String VERSION_HISTORY_DOES_NOT_EXIST_ERROR_MESSAGE = "No version history present for node (path: \"%s\").";
     private static final String VERSION_DOES_NOT_EXIST_ERROR_MESSAGE = "Version with name \"%s\" does not exist.";
-    private static final String PROPERTY_IS_PROTECTED_LOG_MESSAGE = "Property with name \"{}\" is protected. Cannot be copied for version.";
-    private static final String PROPERTY_IS_MULTIPLE_LOG_MESSAGE = "Property with name \"{}\" is multiple.";
 
+    private static final String PROPERTY_IS_PROTECTED_LOG_MESSAGE =
+            "Property with name \"{}\" is protected. Saved (copied) just as a backup and with name \"{}\".";
+
+    private static final String VERSIONED_PROTECTED_PROPERTY_PREFIX = "vpp";
     private static final String VERSION_HISTORY_PROPERTY = "versionHistory";
     private static final String CURRENT_VERSION_PROPERTY = "currentVersion";
     private static final List<String> VERSIONING_RELATED_PROPERTIES = List.of(VERSION_HISTORY_PROPERTY, CURRENT_VERSION_PROPERTY);
@@ -50,84 +59,87 @@ public class JcrVersionService implements VersionService {
 
     @Override
     public void createVersion(Node node, String versionName) throws RepositoryException {
-        // TODO: validate node
+        validateArguments(node, versionName);
         Session session = node.getSession();
-        Node versionsRootNode = Utils.getOrCreateNode(session, rootPath);
+        Node versionsRootNode = JcrUtils.getOrCreateNode(session, rootPath);
         Node versionHistoryNode;
         if (node.hasProperty(VERSION_HISTORY_PROPERTY)) {
             versionHistoryNode = getVersionHistoryNode(session, node);
             if (versionHistoryNode.hasNode(versionName)) {
-                String errorMessage = String.format(VERSION_ALREADY_EXISTS_ERROR_MESSAGE, versionName);
-                LOGGER.error(errorMessage);
-                throw new VersionServiceException(errorMessage);
+                throwException(fromErrorMessage(VERSION_ALREADY_EXISTS_ERROR_MESSAGE, versionName));
             }
         } else {
-            versionHistoryNode = createVersionHistoryNode(session, node, versionsRootNode);
+            versionHistoryNode = createVersionHistoryNode(session, versionsRootNode);
             node.setProperty(VERSION_HISTORY_PROPERTY, versionHistoryNode);
         }
-        Node versionNode = versionHistoryNode.addNode(versionName, JcrConstants.NT_UNSTRUCTURED);
-        copyProperties(node, versionNode);
+        createVersionNode(node, versionName, versionHistoryNode);
         node.setProperty(CURRENT_VERSION_PROPERTY, versionName);
         session.save();
     }
 
-    private Node createVersionHistoryNode(Session session, Node versionedNode, Node versionsRootNode) throws RepositoryException {
-        Node tempNode = versionsRootNode.addNode(getTempUniqueName(versionedNode), JcrConstants.NT_UNSTRUCTURED);
+    private Node createVersionHistoryNode(Session session, Node versionsRootNode) throws RepositoryException {
+        Node tempNode = versionsRootNode.addNode(getTempUniqueName(), JcrConstants.NT_UNSTRUCTURED);
         tempNode.addMixin(NodeType.MIX_REFERENCEABLE);
         session.save();
-        return Utils.renameNode(session, tempNode, tempNode.getIdentifier());
+        return JcrUtils.renameNode(session, tempNode, tempNode.getIdentifier());
     }
 
-    private String getTempUniqueName(Node node) throws RepositoryException {
-        return Integer.toString(node.getPath().hashCode());
+    private String getTempUniqueName() {
+        return UUID.randomUUID().toString();
     }
 
-    private void copyProperties(Node source, Node target) throws RepositoryException {
+    private void createVersionNode(Node versionedNode, String versionName, Node versionHistoryNode) throws RepositoryException {
+        Node versionNode = versionHistoryNode.addNode(versionName, versionedNode.getProperty(JcrConstants.JCR_PRIMARYTYPE).getString());
+        copyPropertiesToVersionNode(versionedNode, versionNode);
+    }
+
+    private void copyPropertiesToVersionNode(Node source, Node target) throws RepositoryException {
         PropertyIterator properties = source.getProperties();
         while (properties.hasNext()) {
             Property property = properties.nextProperty();
             String propertyName = property.getName();
-            // TODO: primary type should be copied as well, but should have a different name
-            //  (to avoid collisions with primary type of the version node)
-            if (VERSIONING_RELATED_PROPERTIES.contains(propertyName)) {
+            if (VERSIONING_RELATED_PROPERTIES.contains(propertyName) || JcrConstants.JCR_PRIMARYTYPE.equals(propertyName)) {
+                continue;
+            }
+            if (JcrConstants.JCR_MIXINTYPES.equals(propertyName)) {
+                for (Value value : property.getValues()) {
+                    target.addMixin(value.getString());
+                }
                 continue;
             }
             if (property.getDefinition().isProtected()) {
-                LOGGER.debug(PROPERTY_IS_PROTECTED_LOG_MESSAGE, propertyName);
-                continue;
-            }
-            if (property.isMultiple()) {
-                LOGGER.debug(PROPERTY_IS_MULTIPLE_LOG_MESSAGE, propertyName);
-                target.setProperty(propertyName, property.getValues());
+                String versionedProtectedPropertyName = getVersionedProtectedPropertyName(propertyName);
+                copyProperty(property, versionedProtectedPropertyName, target);
+                LOGGER.debug(PROPERTY_IS_PROTECTED_LOG_MESSAGE, propertyName, versionedProtectedPropertyName);
             } else {
-                target.setProperty(propertyName, property.getValue());
+                copyProperty(property, propertyName, target);
             }
         }
     }
 
+    private String getVersionedProtectedPropertyName(String currentName) {
+        return VERSIONED_PROTECTED_PROPERTY_PREFIX + Constants.UNDERSCORE + currentName.replace(Constants.COLON, Constants.UNDERSCORE);
+    }
+
     @Override
     public void restoreVersion(Node node, String versionName) throws RepositoryException {
-        // TODO: validate node
+        validateArguments(node, versionName);
         Session session = node.getSession();
         Node versionHistoryNode;
         if (node.hasProperty(VERSION_HISTORY_PROPERTY)) {
             versionHistoryNode = getVersionHistoryNode(session, node);
             if (!versionHistoryNode.hasNode(versionName)) {
-                String errorMessage = String.format(VERSION_DOES_NOT_EXIST_ERROR_MESSAGE, versionName);
-                LOGGER.error(errorMessage);
-                throw new VersionServiceException(errorMessage);
+                throwException(fromErrorMessage(VERSION_DOES_NOT_EXIST_ERROR_MESSAGE, versionName));
             }
-            copyPropertiesToOriginal(node, versionHistoryNode.getNode(versionName));
+            copyPropertiesToOriginalNode(node, versionHistoryNode.getNode(versionName));
             node.setProperty(CURRENT_VERSION_PROPERTY, versionName);
             session.save();
         } else {
-            String errorMessage = String.format(VERSION_HISTORY_DOES_NOT_EXIST_ERROR_MESSAGE, node.getPath());
-            LOGGER.error(errorMessage);
-            throw new VersionServiceException(errorMessage);
+            throwException(fromErrorMessage(VERSION_HISTORY_DOES_NOT_EXIST_ERROR_MESSAGE, node.getPath()));
         }
     }
 
-    private void copyPropertiesToOriginal(Node original, Node version) throws RepositoryException {
+    private void copyPropertiesToOriginalNode(Node original, Node version) throws RepositoryException {
         Set<String> versionProperties = new HashSet<>();
         PropertyIterator properties = version.getProperties();
         while (properties.hasNext()) {
@@ -138,10 +150,8 @@ public class JcrVersionService implements VersionService {
             }
             String propertyName = property.getName();
             if (property.isMultiple()) {
-                // TODO: add debug log
                 original.setProperty(propertyName, property.getValues());
             } else {
-                // TODO: add debug log
                 original.setProperty(propertyName, property.getValue());
             }
             versionProperties.add(propertyName);
@@ -158,18 +168,30 @@ public class JcrVersionService implements VersionService {
         }
     }
 
-    /**
-     * Verify node type ...
-     */
-    private void validateTargetNode(Node node) throws RepositoryException {
-        String nodeType = node.getPrimaryNodeType().getName();
-        if (!nodeType.equals(JcrConstants.NT_UNSTRUCTURED) && !nodeType.equals("cq:PageContent")) {
-            throw new IllegalArgumentException("Unsupported node type: " + nodeType);
+    private Node getVersionHistoryNode(Session session, Node node) throws RepositoryException {
+        return session.getNodeByIdentifier(node.getProperty(VERSION_HISTORY_PROPERTY).getString());
+    }
+
+    private void copyProperty(Property property, String propertyName, Node target) throws RepositoryException {
+        if (property.isMultiple()) {
+            target.setProperty(propertyName, property.getValues());
+        } else {
+            target.setProperty(propertyName, property.getValue());
         }
     }
 
-    private Node getVersionHistoryNode(Session session, Node node) throws RepositoryException {
-        return session.getNodeByIdentifier(node.getProperty(VERSION_HISTORY_PROPERTY).getString());
+    private void validateArguments(Node node, String versionName) {
+        ValidationUtils.notNull(node, NODE_IS_NULL_ERROR_MESSAGE);
+        ValidationUtils.notEmptyString(versionName, VERSION_NAME_IS_EMPTY_ERROR_MESSAGE);
+    }
+
+    private String fromErrorMessage(String message, Object... args) {
+        return String.format(message, args);
+    }
+
+    private void throwException(String errorMessage) {
+        LOGGER.error(errorMessage);
+        throw new JcrVersionServiceException(errorMessage);
     }
 
     @ObjectClassDefinition (

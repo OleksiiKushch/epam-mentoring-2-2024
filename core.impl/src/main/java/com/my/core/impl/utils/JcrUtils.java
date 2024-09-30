@@ -9,9 +9,16 @@ import javax.jcr.Session;
 import java.io.File;
 import java.nio.file.Paths;
 
-public class Utils {
+public class JcrUtils {
+
+    private static final String SESSION_IS_NULL_ERROR_MESSAGE = "Session cannot be null.";
+    private static final String NODE_IS_NULL_ERROR_MESSAGE = "Node cannot be null.";
+    private static final String PATH_IS_EMPTY_ERROR_MESSAGE = "Path cannot be empty.";
+    private static final String NAME_IS_EMPTY_ERROR_MESSAGE = "Name cannot be empty.";
 
     public static Node getOrCreateNode(Session session, String path) throws RepositoryException {
+        ValidationUtils.notNull(session, SESSION_IS_NULL_ERROR_MESSAGE);
+        ValidationUtils.notEmptyString(path, PATH_IS_EMPTY_ERROR_MESSAGE);
         return session.nodeExists(path) ? session.getNode(path) : createNodeByPath(session, path);
     }
 
@@ -29,6 +36,10 @@ public class Utils {
     }
 
     public static Node renameNode(Session session, Node node, String name) throws RepositoryException {
+        ValidationUtils.notNull(session, SESSION_IS_NULL_ERROR_MESSAGE);
+        ValidationUtils.notNull(node, NODE_IS_NULL_ERROR_MESSAGE);
+        ValidationUtils.notEmptyString(name, NAME_IS_EMPTY_ERROR_MESSAGE);
+
         String currentPath = node.getPath();
         String newPath = getNewPath(currentPath, name);
         session.move(currentPath, newPath);
