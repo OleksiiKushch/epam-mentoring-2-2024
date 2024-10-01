@@ -55,23 +55,27 @@ public class JcrVersionService implements VersionService {
     }
 
     @Override
-    public void createVersion(Node node, String versionName) throws RepositoryException {
+    public void createVersion(Node node, String versionName) {
         validateArguments(node, versionName);
-        Session session = node.getSession();
-        Node versionsRootNode = JcrUtils.getOrCreateNode(session, rootPath);
-        Node versionHistoryNode;
-        if (node.hasProperty(VERSION_HISTORY_PROPERTY)) {
-            versionHistoryNode = getVersionHistoryNode(session, node);
-            if (versionHistoryNode.hasNode(versionName)) {
-                throwException(fromErrorMessage(VERSION_ALREADY_EXISTS_ERROR_MESSAGE, versionName));
+        try {
+            Session session = node.getSession();
+            Node versionsRootNode = JcrUtils.getOrCreateNode(session, rootPath);
+            Node versionHistoryNode;
+            if (node.hasProperty(VERSION_HISTORY_PROPERTY)) {
+                versionHistoryNode = getVersionHistoryNode(session, node);
+                if (versionHistoryNode.hasNode(versionName)) {
+                    throwException(fromErrorMessage(VERSION_ALREADY_EXISTS_ERROR_MESSAGE, versionName));
+                }
+            } else {
+                versionHistoryNode = createVersionHistoryNode(session, versionsRootNode);
+                node.setProperty(VERSION_HISTORY_PROPERTY, versionHistoryNode);
             }
-        } else {
-            versionHistoryNode = createVersionHistoryNode(session, versionsRootNode);
-            node.setProperty(VERSION_HISTORY_PROPERTY, versionHistoryNode);
+            createVersionNode(node, versionName, versionHistoryNode);
+            node.setProperty(CURRENT_VERSION_PROPERTY, versionName);
+            session.save();
+        } catch (RepositoryException exception) {
+            wrapCheckedException(exception);
         }
-        createVersionNode(node, versionName, versionHistoryNode);
-        node.setProperty(CURRENT_VERSION_PROPERTY, versionName);
-        session.save();
     }
 
     private Node createVersionHistoryNode(Session session, Node versionsRootNode) throws RepositoryException {
@@ -113,21 +117,25 @@ public class JcrVersionService implements VersionService {
     }
 
     @Override
-    public void restoreVersion(Node node, String versionName) throws RepositoryException {
+    public void restoreVersion(Node node, String versionName) {
         validateArguments(node, versionName);
-        Session session = node.getSession();
-        Node versionHistoryNode;
-        if (node.hasProperty(VERSION_HISTORY_PROPERTY)) {
-            versionHistoryNode = getVersionHistoryNode(session, node);
-            if (!versionHistoryNode.hasNode(versionName)) {
-                throwException(fromErrorMessage(VERSION_DOES_NOT_EXIST_ERROR_MESSAGE, versionName));
+        try {
+            Session session = node.getSession();
+            Node versionHistoryNode;
+            if (node.hasProperty(VERSION_HISTORY_PROPERTY)) {
+                versionHistoryNode = getVersionHistoryNode(session, node);
+                if (!versionHistoryNode.hasNode(versionName)) {
+                    throwException(fromErrorMessage(VERSION_DOES_NOT_EXIST_ERROR_MESSAGE, versionName));
+                }
+                removeOriginalProperties(node);
+                copyPropertiesToOriginalNode(versionHistoryNode.getNode(versionName), node);
+                node.setProperty(CURRENT_VERSION_PROPERTY, versionName);
+                session.save();
+            } else {
+                throwException(fromErrorMessage(VERSION_HISTORY_DOES_NOT_EXIST_ERROR_MESSAGE, node.getPath()));
             }
-            removeOriginalProperties(node);
-            copyPropertiesToOriginalNode(versionHistoryNode.getNode(versionName), node);
-            node.setProperty(CURRENT_VERSION_PROPERTY, versionName);
-            session.save();
-        } else {
-            throwException(fromErrorMessage(VERSION_HISTORY_DOES_NOT_EXIST_ERROR_MESSAGE, node.getPath()));
+        } catch (RepositoryException exception) {
+            wrapCheckedException(exception);
         }
     }
 
@@ -170,6 +178,11 @@ public class JcrVersionService implements VersionService {
     private void throwException(String errorMessage) {
         LOGGER.error(errorMessage);
         throw new JcrVersionServiceException(errorMessage);
+    }
+
+    private void wrapCheckedException(Exception exception) {
+        LOGGER.error(exception.getMessage());
+        throw new JcrVersionServiceException(exception);
     }
 
     @ObjectClassDefinition (
