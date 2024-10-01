@@ -33,7 +33,6 @@ public class JcrUtils {
                 currentNode = currentNode.addNode(segment);
             }
         }
-        session.save();
         return currentNode;
     }
 
@@ -45,7 +44,6 @@ public class JcrUtils {
         String currentPath = node.getPath();
         String newPath = getNewPath(currentPath, name);
         session.move(currentPath, newPath);
-        session.save();
         return session.getNode(newPath);
     }
 
@@ -57,9 +55,6 @@ public class JcrUtils {
                 .replace(File.separator, Constants.SLASH);
     }
 
-    /**
-     * Note: This method does not save the result in the session.
-     */
     public static void copyProperty(Property property, String propertyName, Node target) throws RepositoryException {
         if (property.isMultiple()) {
             target.setProperty(propertyName, property.getValues());
@@ -68,18 +63,12 @@ public class JcrUtils {
         }
     }
 
-    /**
-     * Note: This method does not save the result in the session.
-     */
     public static void copyMixinTypes(Node source, Node target) throws RepositoryException {
         for (NodeType mixinType : source.getMixinNodeTypes()) {
             target.addMixin(mixinType.getName());
         }
     }
 
-    /**
-     * Note: This method does not save the result in the session.
-     */
     public static void removeMixinTypes(Node node) throws RepositoryException {
         for (NodeType mixinType : node.getMixinNodeTypes()) {
             node.removeMixin(mixinType.getName());
