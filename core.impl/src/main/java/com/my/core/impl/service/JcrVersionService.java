@@ -42,7 +42,7 @@ public class JcrVersionService implements VersionService {
     private static final String PROPERTY_IS_PROTECTED_LOG_MESSAGE =
             "Property with name \"{}\" is protected. Saved (copied) just as a backup and with name \"{}\".";
 
-    private static final String VERSIONED_PROTECTED_PROPERTY_PREFIX = "vpp_";
+    private static final String VERSIONED_PROTECTED_PROPERTY_NAMESPACE = "vpp";
     private static final String VERSION_HISTORY_PROPERTY = "versionHistory";
     private static final String CURRENT_VERSION_PROPERTY = "currentVersion";
     private static final List<String> VERSIONING_RELATED_PROPERTIES = List.of(VERSION_HISTORY_PROPERTY, CURRENT_VERSION_PROPERTY);
@@ -113,7 +113,7 @@ public class JcrVersionService implements VersionService {
     }
 
     private String getVersionedProtectedPropertyName(String currentName) {
-        return VERSIONED_PROTECTED_PROPERTY_PREFIX + currentName.replace(Constants.COLON, Constants.UNDERSCORE);
+        return VERSIONED_PROTECTED_PROPERTY_NAMESPACE + Constants.COLON + currentName.replace(Constants.COLON, Constants.UNDERSCORE);
     }
 
     @Override
@@ -155,7 +155,8 @@ public class JcrVersionService implements VersionService {
         while (properties.hasNext()) {
             Property property = properties.nextProperty();
             String propertyName = property.getName();
-            if (!property.getDefinition().isProtected() && !propertyName.startsWith(VERSIONED_PROTECTED_PROPERTY_PREFIX)) {
+            if (!property.getDefinition().isProtected() &&
+                    !VERSIONED_PROTECTED_PROPERTY_NAMESPACE.equals(JcrUtils.getNamespace(property))) {
                 JcrUtils.copyProperty(property, propertyName, target);
             }
         }

@@ -10,11 +10,13 @@ import javax.jcr.Session;
 import javax.jcr.nodetype.NodeType;
 import java.io.File;
 import java.nio.file.Paths;
+import java.util.Arrays;
 
 public class JcrUtils {
 
     private static final String SESSION_IS_NULL_ERROR_MESSAGE = "Session cannot be null.";
     private static final String NODE_IS_NULL_ERROR_MESSAGE = "Node cannot be null.";
+    private static final String PROPERTY_IS_NULL_ERROR_MESSAGE = "Property cannot be null.";
     private static final String PATH_IS_EMPTY_ERROR_MESSAGE = "Path cannot be empty.";
     private static final String NAME_IS_EMPTY_ERROR_MESSAGE = "Name cannot be empty.";
 
@@ -53,6 +55,12 @@ public class JcrUtils {
                 .resolve(newNameOfLastSegment)
                 .toString()
                 .replace(File.separator, Constants.SLASH);
+    }
+
+    public static String getNamespace(Property property) throws RepositoryException {
+        ValidationUtils.notNull(property, PROPERTY_IS_NULL_ERROR_MESSAGE);
+        return Arrays.stream(property.getName().split(Constants.COLON))
+                .findFirst().orElse(StringUtils.EMPTY);
     }
 
     public static void copyProperty(Property property, String propertyName, Node target) throws RepositoryException {
