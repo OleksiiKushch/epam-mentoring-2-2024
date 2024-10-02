@@ -79,9 +79,9 @@ public class JcrVersionService implements VersionService {
     }
 
     private Node createVersionHistoryNode(Session session, Node versionsRootNode) throws RepositoryException {
-        Node tempNode = versionsRootNode.addNode(getTempUniqueName(), JcrConstants.NT_UNSTRUCTURED);
-        tempNode.addMixin(NodeType.MIX_REFERENCEABLE);
-        return JcrUtils.renameNode(session, tempNode, tempNode.getIdentifier());
+        Node versionHistoryNode = versionsRootNode.addNode(getTempUniqueName(), JcrConstants.NT_UNSTRUCTURED);
+        versionHistoryNode.addMixin(NodeType.MIX_REFERENCEABLE);
+        return JcrUtils.renameNode(session, versionHistoryNode, versionHistoryNode.getIdentifier());
     }
 
     private String getTempUniqueName() {
