@@ -13,7 +13,7 @@ public class ValidationUtils {
     }
 
     public static void notEmptyString(String str, String errorMessage) {
-        if (StringUtils.isEmpty(str)) {
+        if (StringUtils.isEmpty(str) || StringUtils.isBlank(str)) {
             throw new IllegalArgumentException(errorMessage);
         }
     }
