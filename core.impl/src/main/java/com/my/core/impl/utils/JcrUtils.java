@@ -26,7 +26,7 @@ public class JcrUtils {
         return session.nodeExists(path) ? session.getNode(path) : createNodeByPath(session, path);
     }
 
-    private static Node createNodeByPath(Session session, String path) throws RepositoryException {
+    static Node createNodeByPath(Session session, String path) throws RepositoryException {
         Node currentNode = session.getRootNode();
         for (String segment : StringUtils.split(path, Constants.SLASH)) {
             if (currentNode.hasNode(segment)) {
