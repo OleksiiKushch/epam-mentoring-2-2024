@@ -21,6 +21,7 @@ import javax.jcr.Value;
 import javax.jcr.nodetype.NodeType;
 import javax.jcr.nodetype.PropertyDefinition;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -115,7 +116,7 @@ class JcrVersionServiceTest {
         prepareHappyPathForCreatingVersion();
         when(property.getName()).thenReturn(VERSION_HISTORY_PROPERTY);
 
-        testInstance.createVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.createVersion(versionedNode, VERSION_NAME));
 
         verify(versionNode, never()).setProperty(eq(VERSION_HISTORY_PROPERTY), Mockito.any(Value.class));
         verify(versionedNode).setProperty(CURRENT_VERSION_PROPERTY, VERSION_NAME);
@@ -127,7 +128,7 @@ class JcrVersionServiceTest {
         prepareHappyPathForCreatingVersion();
         when(property.getName()).thenReturn(CURRENT_VERSION_PROPERTY);
 
-        testInstance.createVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.createVersion(versionedNode, VERSION_NAME));
 
         verify(versionNode, never()).setProperty(eq(CURRENT_VERSION_PROPERTY), any(Value.class));
         verify(versionedNode).setProperty(CURRENT_VERSION_PROPERTY, VERSION_NAME);
@@ -140,7 +141,7 @@ class JcrVersionServiceTest {
         when(property.getName()).thenReturn(JcrConstants.JCR_MIXINTYPES);
         when(versionedNode.getMixinNodeTypes()).thenReturn(emptyMixinTypes);    // just for skip
 
-        testInstance.createVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.createVersion(versionedNode, VERSION_NAME));
 
         verify(versionNode, never()).setProperty(eq(JcrConstants.JCR_MIXINTYPES), any(Value[].class));
         verify(versionedNode).setProperty(CURRENT_VERSION_PROPERTY, VERSION_NAME);
@@ -155,7 +156,7 @@ class JcrVersionServiceTest {
         when(liveRelationshipMixinType.getName()).thenReturn(LIVE_RELATIONSHIP_MIXIN_TYPE);
         when(liveSyncMixinType.getName()).thenReturn(LIVE_SYNC_MIXIN_TYPE);
 
-        testInstance.createVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.createVersion(versionedNode, VERSION_NAME));
 
         verify(versionNode).addMixin(LIVE_RELATIONSHIP_MIXIN_TYPE);
         verify(versionNode).addMixin(LIVE_SYNC_MIXIN_TYPE);
@@ -169,7 +170,7 @@ class JcrVersionServiceTest {
         prepareProtectedPropertyWithValue();
         when(property.getName()).thenReturn(JcrConstants.JCR_PRIMARYTYPE);
 
-        testInstance.createVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.createVersion(versionedNode, VERSION_NAME));
 
         verify(versionNode).setProperty(EXPECTED_PRIMARY_TYPE_PROPERTY_NAME, propertyValue);
         verify(versionedNode).setProperty(CURRENT_VERSION_PROPERTY, VERSION_NAME);
@@ -182,7 +183,7 @@ class JcrVersionServiceTest {
         prepareProtectedPropertyWithValue();
         when(property.getName()).thenReturn(JcrConstants.JCR_CREATED);
 
-        testInstance.createVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.createVersion(versionedNode, VERSION_NAME));
 
         verify(versionNode).setProperty(EXPECTED_CREATED_PROPERTY_NAME, propertyValue);
         verify(versionedNode).setProperty(CURRENT_VERSION_PROPERTY, VERSION_NAME);
@@ -195,7 +196,7 @@ class JcrVersionServiceTest {
         prepareProtectedMultiplePropertyWithValue();
         when(property.getName()).thenReturn(JcrConstants.JCR_MERGEFAILED);
 
-        testInstance.createVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.createVersion(versionedNode, VERSION_NAME));
 
         verify(versionNode).setProperty(EXPECTED_MERGE_FAILED_PROPERTY_NAME, propertyValues);
         verify(versionedNode).setProperty(CURRENT_VERSION_PROPERTY, VERSION_NAME);
@@ -208,7 +209,7 @@ class JcrVersionServiceTest {
         preparePropertyWithValue();
         when(property.getName()).thenReturn(JCR_TITLE_PROPERTY);
 
-        testInstance.createVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.createVersion(versionedNode, VERSION_NAME));
 
         verify(versionNode).setProperty(JCR_TITLE_PROPERTY, propertyValue);
         verify(versionedNode).setProperty(CURRENT_VERSION_PROPERTY, VERSION_NAME);
@@ -221,7 +222,7 @@ class JcrVersionServiceTest {
         prepareMultiplePropertyWithValue();
         when(property.getName()).thenReturn(PAGES_PROPERTY);
 
-        testInstance.createVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.createVersion(versionedNode, VERSION_NAME));
 
         verify(versionNode).setProperty(PAGES_PROPERTY, propertyValues);
         verify(versionedNode).setProperty(CURRENT_VERSION_PROPERTY, VERSION_NAME);
@@ -243,7 +244,7 @@ class JcrVersionServiceTest {
         when(versionedNode.getProperties()).thenReturn(originalProperties);
         when(versionedNode.getMixinNodeTypes()).thenReturn(mixinTypes);
 
-        testInstance.createVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.createVersion(versionedNode, VERSION_NAME));
 
         verify(versionHistoryNode).addMixin(NodeType.MIX_REFERENCEABLE);
         verify(session).move(VERSION_HISTORY_NODE_PAHT_BEFORE_RENAME, VERSION_HISTORY_NODE_PAHT_AFTER_RENAME);
@@ -322,7 +323,7 @@ class JcrVersionServiceTest {
         prepareOriginalPropertiesAndMakeEmptyVersionProperties();
         when(property.getName()).thenReturn(VERSION_HISTORY_PROPERTY);
 
-        testInstance.restoreVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.restoreVersion(versionedNode, VERSION_NAME));
 
         verify(property, never()).remove();
         verify(versionedNode).setProperty(CURRENT_VERSION_PROPERTY, VERSION_NAME);
@@ -335,7 +336,7 @@ class JcrVersionServiceTest {
         prepareOriginalPropertiesAndMakeEmptyVersionProperties();
         when(property.getName()).thenReturn(CURRENT_VERSION_PROPERTY);
 
-        testInstance.restoreVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.restoreVersion(versionedNode, VERSION_NAME));
 
         verify(property, never()).remove();
         verify(versionedNode).setProperty(CURRENT_VERSION_PROPERTY, VERSION_NAME);
@@ -349,7 +350,7 @@ class JcrVersionServiceTest {
         prepareProtectedProperty();
         when(property.getName()).thenReturn(JcrConstants.JCR_PRIMARYTYPE);
 
-        testInstance.restoreVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.restoreVersion(versionedNode, VERSION_NAME));
 
         verify(property, never()).remove();
         verify(versionedNode).setProperty(CURRENT_VERSION_PROPERTY, VERSION_NAME);
@@ -363,7 +364,7 @@ class JcrVersionServiceTest {
         prepareProtectedProperty();
         when(property.getName()).thenReturn(JcrConstants.JCR_CREATED);
 
-        testInstance.restoreVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.restoreVersion(versionedNode, VERSION_NAME));
 
         verify(property, never()).remove();
         verify(versionedNode).setProperty(CURRENT_VERSION_PROPERTY, VERSION_NAME);
@@ -377,7 +378,7 @@ class JcrVersionServiceTest {
         prepareProtectedProperty();
         when(property.getName()).thenReturn(JcrConstants.JCR_MIXINTYPES);
 
-        testInstance.restoreVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.restoreVersion(versionedNode, VERSION_NAME));
 
         verify(property, never()).remove();
         verify(versionedNode).setProperty(CURRENT_VERSION_PROPERTY, VERSION_NAME);
@@ -394,7 +395,7 @@ class JcrVersionServiceTest {
         when(versionProperties.hasNext()).thenReturn(false);
         when(versionNode.getMixinNodeTypes()).thenReturn(emptyMixinTypes);
 
-        testInstance.restoreVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.restoreVersion(versionedNode, VERSION_NAME));
 
         verify(versionedNode).removeMixin(LIVE_RELATIONSHIP_MIXIN_TYPE);
         verify(versionedNode).removeMixin(LIVE_SYNC_MIXIN_TYPE);
@@ -409,7 +410,7 @@ class JcrVersionServiceTest {
         prepareProperty();
         when(property.getName()).thenReturn(JCR_TITLE_PROPERTY);
 
-        testInstance.restoreVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.restoreVersion(versionedNode, VERSION_NAME));
 
         verify(property).remove();
         verify(versionedNode).setProperty(CURRENT_VERSION_PROPERTY, VERSION_NAME);
@@ -423,7 +424,7 @@ class JcrVersionServiceTest {
         prepareProtectedProperty();
         when(property.getName()).thenReturn(JcrConstants.JCR_PRIMARYTYPE);
 
-        testInstance.restoreVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.restoreVersion(versionedNode, VERSION_NAME));
 
         verify(versionedNode, never()).setProperty(eq(JcrConstants.JCR_PRIMARYTYPE), Mockito.any(Value.class));
         verify(versionedNode).setProperty(CURRENT_VERSION_PROPERTY, VERSION_NAME);
@@ -437,7 +438,7 @@ class JcrVersionServiceTest {
         prepareProtectedProperty();
         when(property.getName()).thenReturn(JcrConstants.JCR_CREATED);
 
-        testInstance.restoreVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.restoreVersion(versionedNode, VERSION_NAME));
 
         verify(versionedNode, never()).setProperty(eq(JcrConstants.JCR_CREATED), Mockito.any(Value.class));
         verify(versionedNode).setProperty(CURRENT_VERSION_PROPERTY, VERSION_NAME);
@@ -451,7 +452,7 @@ class JcrVersionServiceTest {
         prepareProtectedProperty();
         when(property.getName()).thenReturn(JcrConstants.JCR_MERGEFAILED);
 
-        testInstance.restoreVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.restoreVersion(versionedNode, VERSION_NAME));
 
         verify(versionedNode, never()).setProperty(eq(JcrConstants.JCR_MERGEFAILED), Mockito.any(Value[].class));
         verify(versionedNode).setProperty(CURRENT_VERSION_PROPERTY, VERSION_NAME);
@@ -465,7 +466,7 @@ class JcrVersionServiceTest {
         prepareProtectedProperty();
         when(property.getName()).thenReturn(JcrConstants.JCR_MIXINTYPES);
 
-        testInstance.restoreVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.restoreVersion(versionedNode, VERSION_NAME));
 
         verify(versionedNode, never()).setProperty(eq(JcrConstants.JCR_MIXINTYPES), Mockito.any(Value[].class));
         verify(versionedNode).setProperty(CURRENT_VERSION_PROPERTY, VERSION_NAME);
@@ -479,7 +480,7 @@ class JcrVersionServiceTest {
         prepareProperty();
         when(property.getName()).thenReturn(EXPECTED_CREATED_PROPERTY_NAME);
 
-        testInstance.restoreVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.restoreVersion(versionedNode, VERSION_NAME));
 
         verify(versionedNode, never()).setProperty(eq(EXPECTED_CREATED_PROPERTY_NAME), Mockito.any(Value.class));
         verify(versionedNode).setProperty(CURRENT_VERSION_PROPERTY, VERSION_NAME);
@@ -493,7 +494,7 @@ class JcrVersionServiceTest {
         prepareProperty();
         when(property.getName()).thenReturn(EXPECTED_MERGE_FAILED_PROPERTY_NAME);
 
-        testInstance.restoreVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.restoreVersion(versionedNode, VERSION_NAME));
 
         verify(versionedNode, never()).setProperty(eq(EXPECTED_MERGE_FAILED_PROPERTY_NAME), Mockito.any(Value[].class));
         verify(versionedNode).setProperty(CURRENT_VERSION_PROPERTY, VERSION_NAME);
@@ -507,7 +508,7 @@ class JcrVersionServiceTest {
         preparePropertyWithValue();
         when(property.getName()).thenReturn(JCR_TITLE_PROPERTY);
 
-        testInstance.restoreVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.restoreVersion(versionedNode, VERSION_NAME));
 
         verify(versionedNode).setProperty(JCR_TITLE_PROPERTY, propertyValue);
         verify(versionedNode).setProperty(CURRENT_VERSION_PROPERTY, VERSION_NAME);
@@ -521,7 +522,7 @@ class JcrVersionServiceTest {
         prepareMultiplePropertyWithValue();
         when(property.getName()).thenReturn(PAGES_PROPERTY);
 
-        testInstance.restoreVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.restoreVersion(versionedNode, VERSION_NAME));
 
         verify(versionedNode).setProperty(PAGES_PROPERTY, propertyValues);
         verify(versionedNode).setProperty(CURRENT_VERSION_PROPERTY, VERSION_NAME);
@@ -538,7 +539,7 @@ class JcrVersionServiceTest {
         when(liveRelationshipMixinType.getName()).thenReturn(LIVE_RELATIONSHIP_MIXIN_TYPE);
         when(liveSyncMixinType.getName()).thenReturn(LIVE_SYNC_MIXIN_TYPE);
 
-        testInstance.restoreVersion(versionedNode, VERSION_NAME);
+        assertDoesNotThrow(() -> testInstance.restoreVersion(versionedNode, VERSION_NAME));
 
         verify(versionedNode).addMixin(LIVE_RELATIONSHIP_MIXIN_TYPE);
         verify(versionedNode).addMixin(LIVE_SYNC_MIXIN_TYPE);

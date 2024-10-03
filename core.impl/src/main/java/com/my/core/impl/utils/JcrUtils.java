@@ -16,9 +16,12 @@ public class JcrUtils {
 
     private static final String SESSION_IS_NULL_ERROR_MESSAGE = "Session cannot be null.";
     private static final String NODE_IS_NULL_ERROR_MESSAGE = "Node cannot be null.";
+    private static final String SOURCE_NODE_IS_NULL_ERROR_MESSAGE = "Source node cannot be null.";
+    private static final String TARGET_NODE_IS_NULL_ERROR_MESSAGE = "Target node cannot be null.";
     private static final String PROPERTY_IS_NULL_ERROR_MESSAGE = "Property cannot be null.";
     private static final String PATH_IS_EMPTY_ERROR_MESSAGE = "Path cannot be empty.";
     private static final String NAME_IS_EMPTY_ERROR_MESSAGE = "Name cannot be empty.";
+    private static final String PROPERTY_NAME_IS_EMPTY_ERROR_MESSAGE = "Property name cannot be empty.";
 
     public static Node getOrCreateNode(Session session, String path) throws RepositoryException {
         ValidationUtils.notNull(session, SESSION_IS_NULL_ERROR_MESSAGE);
@@ -26,7 +29,7 @@ public class JcrUtils {
         return session.nodeExists(path) ? session.getNode(path) : createNodeByPath(session, path);
     }
 
-    static Node createNodeByPath(Session session, String path) throws RepositoryException {
+    private static Node createNodeByPath(Session session, String path) throws RepositoryException {
         Node currentNode = session.getRootNode();
         for (String segment : StringUtils.split(path, Constants.SLASH)) {
             if (currentNode.hasNode(segment)) {
@@ -59,11 +62,18 @@ public class JcrUtils {
 
     public static String getNamespace(Property property) throws RepositoryException {
         ValidationUtils.notNull(property, PROPERTY_IS_NULL_ERROR_MESSAGE);
-        return Arrays.stream(property.getName().split(Constants.COLON))
-                .findFirst().orElse(StringUtils.EMPTY);
+        if (property.getName().contains(Constants.COLON)) {
+            return Arrays.stream(property.getName().split(Constants.COLON))
+                    .findFirst().orElse(StringUtils.EMPTY);
+        }
+        return StringUtils.EMPTY;
     }
 
     public static void copyProperty(Property property, String propertyName, Node target) throws RepositoryException {
+        ValidationUtils.notNull(property, PROPERTY_IS_NULL_ERROR_MESSAGE);
+        ValidationUtils.notNull(target, TARGET_NODE_IS_NULL_ERROR_MESSAGE);
+        ValidationUtils.notEmptyString(propertyName, PROPERTY_NAME_IS_EMPTY_ERROR_MESSAGE);
+
         if (property.isMultiple()) {
             target.setProperty(propertyName, property.getValues());
         } else {
@@ -72,12 +82,15 @@ public class JcrUtils {
     }
 
     public static void copyMixinTypes(Node source, Node target) throws RepositoryException {
+        ValidationUtils.notNull(source, SOURCE_NODE_IS_NULL_ERROR_MESSAGE);
+        ValidationUtils.notNull(target, TARGET_NODE_IS_NULL_ERROR_MESSAGE);
         for (NodeType mixinType : source.getMixinNodeTypes()) {
             target.addMixin(mixinType.getName());
         }
     }
 
     public static void removeMixinTypes(Node node) throws RepositoryException {
+        ValidationUtils.notNull(node, NODE_IS_NULL_ERROR_MESSAGE);
         for (NodeType mixinType : node.getMixinNodeTypes()) {
             node.removeMixin(mixinType.getName());
         }
