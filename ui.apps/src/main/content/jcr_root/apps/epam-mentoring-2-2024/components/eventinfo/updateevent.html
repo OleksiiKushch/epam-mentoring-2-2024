@@ -2,6 +2,8 @@
       data-sly-use.event="com.my.core.model.Event"
       data-sly-set.dateFormat="yyyy-MM-dd'T'hh:mm">
 
+    <input type="hidden" name=":redirect" value="${resource.path}.html">
+
     <label for="name">Event Name:</label>
     <input type="text" id="name" name="name" placeholder="Event Name" value="${event.name @ context='attribute'}" required>
     <br><br>
