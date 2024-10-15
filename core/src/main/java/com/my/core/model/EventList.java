@@ -4,5 +4,5 @@ import java.util.List;
 
 public interface EventList {
 
-    List<String> getEventPaths();
+    List<Event> getEvents();
 }

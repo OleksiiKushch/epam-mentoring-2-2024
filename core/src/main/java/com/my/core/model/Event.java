@@ -7,4 +7,5 @@ public interface Event {
     String getName();
     Date getStartDate();
     Date getEndDate();
+    String getLink();
 }

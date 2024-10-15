@@ -1,5 +1,6 @@
 package com.my.core.impl.model;
 
+import com.my.core.impl.constants.Constants;
 import com.my.core.model.Event;
 import org.apache.sling.api.resource.Resource;
 import org.apache.sling.models.annotations.Model;
@@ -22,6 +23,12 @@ public class EventImpl implements Event {
     @ValueMapValue
     private Date endDate;
 
+    private final String link;
+
+    public EventImpl(Resource resource) {
+        this.link = resource.getPath() + Constants.DOT + Constants.HTML_EXTENSION;
+    }
+
     @Override
     public String getName() {
         return name;
@@ -35,5 +42,10 @@ public class EventImpl implements Event {
     @Override
     public Date getEndDate() {
         return endDate;
+    }
+
+    @Override
+    public String getLink() {
+        return link;
     }
 }
