@@ -1,0 +1,21 @@
+<form action="/content/epam-mentoring-2-2024/epamevents/jcr:content/" method="POST" id="eventFrom">
+
+    <input type="hidden" name="jcr:primaryType" value="epm:event">
+    <input type="hidden" name="sling:resourceType" value="epam-mentoring-2-2024/components/eventinfo">
+
+    <label for="name">Event Name:</label>
+    <input type="text" id="name" name="name" placeholder="Event Name" required>
+    <br><br>
+
+    <label for="startDate">Start Date:</label>
+    <input type="datetime-local" id="startDate" name="startDate" required>
+    <input type="hidden" name="startDate@TypeHint" value="Date">
+    <br><br>
+
+    <label for="endDate">End Date:</label>
+    <input type="datetime-local" id="endDate" name="endDate" required>
+    <input type="hidden" name="endDate@TypeHint" value="Date">
+    <br><br>
+
+    <button type="submit">Create Event</button>
+</form>

@@ -1,0 +1,12 @@
+<sly data-sly-use.events="com.my.core.model.EventList">
+    <sly data-sly-test="${!events.eventPaths || events.eventPaths.size == 0}">
+        <p>No events are present yet.</p>
+    </sly>
+    <sly data-sly-test="${events.eventPaths && events.eventPaths.size > 0}">
+        <ul data-sly-list.path="${events.eventPaths}">
+            <li>
+                <a href="${path}">${path}</a>
+            </li>
+        </ul>
+    </sly>
+</sly>

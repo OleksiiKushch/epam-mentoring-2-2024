@@ -1,0 +1,18 @@
+<form action="${resource.path}" method="POST" id="eventFrom"
+      data-sly-use.event="com.my.core.model.Event"
+      data-sly-set.dateFormat="yyyy-MM-dd'T'hh:mm">
+
+    <label for="name">Event Name:</label>
+    <input type="text" id="name" name="name" placeholder="Event Name" value="${event.name @ context='attribute'}" required>
+    <br><br>
+
+    <label for="startDate">Start Date:</label>
+    <input type="datetime-local" id="startDate" name="startDate" value="${dateFormat @ format=event.startDate, type='date'}" required>
+    <br><br>
+
+    <label for="endDate">End Date:</label>
+    <input type="datetime-local" id="endDate" name="endDate" value="${dateFormat @ format=event.endDate, type='date'}" required>
+    <br><br>
+
+    <button type="submit">Update Event</button>
+</form>

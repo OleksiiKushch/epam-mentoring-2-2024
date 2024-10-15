@@ -1,0 +1,9 @@
+<hr/>
+<sly data-sly-include="../csrftoken.jsp"/>
+<section data-sly-include="updateevent.html"/>
+<hr/>
+<section data-sly-include="deleteevent.html"/>
+<hr/>
+<sly data-sly-use.clientlib="/libs/granite/sightly/templates/clientlib.html">
+    <sly data-sly-call="${clientlib.js @ categories='epam.mentoring.event.form'}"/>
+</sly>
