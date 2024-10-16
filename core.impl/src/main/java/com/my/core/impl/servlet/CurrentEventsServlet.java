@@ -11,11 +11,15 @@ import org.apache.sling.api.servlets.ServletResolverConstants;
 import org.apache.sling.api.servlets.SlingSafeMethodsServlet;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.servlet.Servlet;
+import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Objects;
 
 /**
@@ -26,7 +30,7 @@ import java.util.Objects;
  * </ul>
  * <b>Error Handling:</b>
  * <ul>
- *   <li>If the <b>now</b> parameter isn't in a valid ISO 8601 format, it will throw a {@link java.time.format.DateTimeParseException}</li>
+ *   <li>If the <b>now</b> parameter isn't in a valid ISO 8601 format, it will handle the following exception and prepare a bad request response.</li>
  * </ul>
  * <b>Example Requests:</b>
  * <ul>
@@ -44,6 +48,11 @@ import java.util.Objects;
 )
 public class CurrentEventsServlet extends SlingSafeMethodsServlet {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(CurrentEventsServlet.class);
+
+    private static final String INVALID_DATE_FORMAT_ERROR_MESSAGE =
+            "Invalid date format. The input '%s' does not match the expected format. Please use the '%s' format.";
+
     @Reference
     private EventsService eventsService;
 
@@ -51,11 +60,23 @@ public class CurrentEventsServlet extends SlingSafeMethodsServlet {
     protected void doGet(SlingHttpServletRequest request, SlingHttpServletResponse response) throws IOException {
         response.setContentType(GeneralConstants.APPLICATION_JSON_MEDIA_TYPE);
 
+        LocalDateTime now;
         String nowParam = request.getParameter(EventsConstants.NOW_PARAMETER);
-        LocalDateTime now = Objects.isNull(nowParam) ? LocalDateTime.now() :
-                LocalDateTime.parse(nowParam, DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+        if (Objects.nonNull(nowParam)) {
+            try {
+                now = LocalDateTime.parse(nowParam, DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+            } catch (DateTimeParseException exception) {
+                String errorMessage = String.format(INVALID_DATE_FORMAT_ERROR_MESSAGE, nowParam,
+                                                    EventsConstants.EVENT_DATE_FROMAT);
+                LOGGER.error(errorMessage);
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().write(errorMessage);
+                return;
+            }
+        } else {
+            now = LocalDateTime.now();
+        }
 
-        response.getWriter().write(
-                new ObjectMapper().writeValueAsString(eventsService.getCurrentEvents(now)));
+        response.getWriter().write(new ObjectMapper().writeValueAsString(eventsService.getCurrentEvents(now)));
     }
 }
