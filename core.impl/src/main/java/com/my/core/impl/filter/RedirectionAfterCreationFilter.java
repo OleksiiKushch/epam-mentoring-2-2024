@@ -1,6 +1,8 @@
 package com.my.core.impl.filter;
 
+import com.my.core.impl.constants.EventsConstants;
 import com.my.core.impl.constants.GeneralConstants;
+import org.apache.http.HttpHeaders;
 import org.apache.sling.api.SlingHttpServletResponse;
 import org.apache.sling.api.servlets.HttpConstants;
 import org.apache.sling.api.wrappers.SlingHttpServletResponseWrapper;
@@ -20,12 +22,10 @@ import java.io.PrintWriter;
 @Component (service = Filter.class,
         property = {
                 EngineConstants.SLING_FILTER_SCOPE  + GeneralConstants.EQUAL_SIGN + EngineConstants.FILTER_SCOPE_REQUEST,
-                EngineConstants.SLING_FILTER_PATTERN + GeneralConstants.EQUAL_SIGN + "/content/epam-mentoring-2-2024/epamevents/jcr:content/*",
+                EngineConstants.SLING_FILTER_PATTERN + GeneralConstants.EQUAL_SIGN + EventsConstants.EVENTS_ROOT_NODE_PATH + GeneralConstants.CATCH_ALL,
                 EngineConstants.SLING_FILTER_METHODS + GeneralConstants.EQUAL_SIGN + HttpConstants.METHOD_POST
         })
 public class RedirectionAfterCreationFilter implements Filter {
-
-    public static final String LOCATION_HEADER_PROPERTY = "Location";
 
     @Override
     public void init(FilterConfig filterConfig) {
@@ -39,7 +39,7 @@ public class RedirectionAfterCreationFilter implements Filter {
 
         filterChain.doFilter(servletRequest, wrappedResponse);
 
-        slingResponse.sendRedirect((slingResponse).getHeader(LOCATION_HEADER_PROPERTY) + GeneralConstants.DOT + GeneralConstants.HTML_EXTENSION);
+        slingResponse.sendRedirect((slingResponse).getHeader(HttpHeaders.LOCATION) + GeneralConstants.HTML_EXTENSION);
     }
 
     @Override

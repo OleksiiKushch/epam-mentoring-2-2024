@@ -26,7 +26,7 @@ public class EventImpl implements Event {
     private final String link;
 
     public EventImpl(Resource resource) {
-        this.link = resource.getPath() + GeneralConstants.DOT + GeneralConstants.HTML_EXTENSION;
+        this.link = resource.getPath() + GeneralConstants.HTML_EXTENSION;
     }
 
     @Override
