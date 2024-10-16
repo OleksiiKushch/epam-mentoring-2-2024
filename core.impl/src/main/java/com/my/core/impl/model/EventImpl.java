@@ -1,5 +1,7 @@
 package com.my.core.impl.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.my.core.impl.constants.EventsConstants;
 import com.my.core.impl.constants.GeneralConstants;
 import com.my.core.model.Event;
 import org.apache.sling.api.resource.Resource;
@@ -18,9 +20,11 @@ public class EventImpl implements Event {
     private String name;
 
     @ValueMapValue
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = EventsConstants.EVENT_DATE_FROMAT)
     private Date startDate;
 
     @ValueMapValue
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = EventsConstants.EVENT_DATE_FROMAT)
     private Date endDate;
 
     private final String link;

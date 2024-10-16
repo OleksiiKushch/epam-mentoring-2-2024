@@ -1,0 +1,8 @@
+{
+  "aces": [
+    "type=allow;privileges=jcr:read;path=/content/epam-mentoring-2-2024/epamevents/jcr:content"
+  ],
+  "ensure-immediately": "true",
+  "principalName": "epam-mentoring-2-2024/epam-events-service-user",
+  "type": "add"
+}
