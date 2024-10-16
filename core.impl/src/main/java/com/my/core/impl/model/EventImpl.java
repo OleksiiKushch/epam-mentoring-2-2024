@@ -1,6 +1,6 @@
 package com.my.core.impl.model;
 
-import com.my.core.impl.constants.Constants;
+import com.my.core.impl.constants.GeneralConstants;
 import com.my.core.model.Event;
 import org.apache.sling.api.resource.Resource;
 import org.apache.sling.models.annotations.Model;
@@ -26,7 +26,7 @@ public class EventImpl implements Event {
     private final String link;
 
     public EventImpl(Resource resource) {
-        this.link = resource.getPath() + Constants.DOT + Constants.HTML_EXTENSION;
+        this.link = resource.getPath() + GeneralConstants.DOT + GeneralConstants.HTML_EXTENSION;
     }
 
     @Override
