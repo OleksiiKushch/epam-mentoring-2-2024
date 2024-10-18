@@ -8,4 +8,7 @@ public interface Event {
     Date getStartDate();
     Date getEndDate();
     String getLink();
+    String getDateFormat();
+    boolean isRtl();
+    boolean isPreview();
 }

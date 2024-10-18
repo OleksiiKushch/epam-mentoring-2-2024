@@ -21,8 +21,8 @@ public class EventListImpl implements EventList {
     public EventListImpl(Resource resource) {
         Resource eventsRootResource = resource.getResourceResolver().getResource(EventsConstants.EVENTS_ROOT_NODE_PATH);
         if (Objects.nonNull(eventsRootResource)) {
-            for (Resource eventResource : eventsRootResource.getChildren()) {
-                Event event = eventResource.adaptTo(Event.class);
+            for (Resource childResource : eventsRootResource.getChildren()) {
+                Event event = childResource.adaptTo(Event.class);
                 if (Objects.nonNull(event)) {
                     events.add(event);
                 }

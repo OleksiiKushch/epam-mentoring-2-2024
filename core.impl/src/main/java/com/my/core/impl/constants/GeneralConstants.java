@@ -12,4 +12,6 @@ public class GeneralConstants {
     public static final String HTML_EXTENSION = "html";
     public static final String HTML_EXTENSION_WITH_DOT = DOT + HTML_EXTENSION;
     public static final String CATCH_ALL = "/*";
+    public static final String RTL_SELECTOR = "rtl";
+    public static final String PREVIEW_SELECTOR = "preview";
 }

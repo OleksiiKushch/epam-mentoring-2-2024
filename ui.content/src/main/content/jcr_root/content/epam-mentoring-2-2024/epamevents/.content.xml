@@ -4,6 +4,6 @@
     <jcr:content
             jcr:primaryType="cq:PageContent"
             jcr:title="EPAM Events"
-            sling:resourceType="epam-mentoring-2-2024/components/eventpage">
+            sling:resourceType="epam-mentoring-2-2024/components/eventspage">
     </jcr:content>
 </jcr:root>
