@@ -1,10 +1,10 @@
 <hr/>
-<section data-sly-include="createevent.html"/>
+<div data-sly-include="createevent.html"/>
 <hr/>
-<section data-sly-include="events.html"/>
+<div data-sly-include="events.html"/>
 <hr/>
 
 <sly data-sly-use.clientlib="/libs/granite/sightly/templates/clientlib.html">
     <sly data-sly-call="${clientlib.js @ categories='granite.csrf.standalone'}"/>
-    <sly data-sly-call="${clientlib.js @ categories='epam.mentoring.event.form'}"/>
+    <sly data-sly-call="${clientlib.js @ categories='epam.mentoring.forms'}"/>
 </sly>

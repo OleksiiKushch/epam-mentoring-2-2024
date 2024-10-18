@@ -34,8 +34,8 @@ import java.util.Objects;
  * </ul>
  * <b>Example Requests:</b>
  * <ul>
- *   <li>GET /bin/events</li>
- *   <li>GET /bin/events?now=2024-10-16T12:45</li>
+ *   <li>GET /bin/epam-mentoring-2-2024/epamevents</li>
+ *   <li>GET /bin/epam-mentoring-2-2024/epamevents?now=2024-10-16T12:45</li>
  * </ul>
  */
 @Component(
@@ -43,7 +43,7 @@ import java.util.Objects;
         property = {
                 ServletResolverConstants.SLING_SERVLET_PATHS + GeneralConstants.EQUAL_SIGN + "/bin/epam-mentoring-2-2024/epamevents",
                 ServletResolverConstants.SLING_SERVLET_METHODS + GeneralConstants.EQUAL_SIGN + HttpConstants.METHOD_GET,
-                ServletResolverConstants.SLING_SERVLET_EXTENSIONS + GeneralConstants.EQUAL_SIGN + GeneralConstants.JSON_EXTENSION,
+                ServletResolverConstants.SLING_SERVLET_EXTENSIONS + GeneralConstants.EQUAL_SIGN + GeneralConstants.Extensions.JSON,
         }
 )
 public class CurrentEventsServlet extends SlingSafeMethodsServlet {
@@ -58,7 +58,7 @@ public class CurrentEventsServlet extends SlingSafeMethodsServlet {
 
     @Override
     protected void doGet(SlingHttpServletRequest request, SlingHttpServletResponse response) throws IOException {
-        response.setContentType(GeneralConstants.APPLICATION_JSON_MEDIA_TYPE);
+        response.setContentType(GeneralConstants.MediaTypes.APPLICATION_JSON);
 
         LocalDateTime now;
         String nowParam = request.getParameter(EventsConstants.NOW_PARAMETER);

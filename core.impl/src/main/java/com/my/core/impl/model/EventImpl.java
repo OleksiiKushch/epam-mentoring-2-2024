@@ -47,11 +47,11 @@ public class EventImpl implements Event {
 
     @PostConstruct
     public void init() {
-        this.link = resource.getPath() + GeneralConstants.HTML_EXTENSION_WITH_DOT;
+        this.link = resource.getPath() + GeneralConstants.HTML_EXTENSION;
         if (Objects.nonNull(request)) {
             String[] selectors = request.getRequestPathInfo().getSelectors();
-            this.isRtl = ArrayUtils.contains(selectors, GeneralConstants.RTL_SELECTOR);
-            this.isPreview = ArrayUtils.contains(selectors, GeneralConstants.PREVIEW_SELECTOR);
+            this.isRtl = ArrayUtils.contains(selectors, GeneralConstants.Selectors.RTL);
+            this.isPreview = ArrayUtils.contains(selectors, GeneralConstants.Selectors.PREVIEW);
         }
     }
 

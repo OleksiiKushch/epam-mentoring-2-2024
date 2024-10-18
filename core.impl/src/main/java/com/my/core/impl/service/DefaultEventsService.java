@@ -5,7 +5,6 @@ import com.my.core.impl.utils.GeneralUtils;
 import com.my.core.model.Event;
 import com.my.core.service.EventsService;
 import org.apache.sling.api.resource.LoginException;
-import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.resource.ResourceResolver;
 import org.apache.sling.api.resource.ResourceResolverFactory;
 import org.osgi.framework.ServiceException;
@@ -19,8 +18,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
 
 @Component (
         service = EventsService.class,
@@ -36,16 +35,13 @@ public class DefaultEventsService implements EventsService {
     @Override
     public List<Event> getCurrentEvents(LocalDateTime now) {
         try (ResourceResolver resourceResolver = resourceResolverFactory.getServiceResourceResolver(getServiceUserParam())) {
-            Resource eventsResource = resourceResolver.getResource(EventsConstants.EVENTS_ROOT_NODE_PATH);
-            if (Objects.nonNull(eventsResource)) {
-                return StreamSupport.stream(eventsResource.getChildren().spliterator(), false)
-                        .map(resource -> resource.adaptTo(Event.class))
-                        .filter(Objects::nonNull)
-                        .filter(event -> now.isBefore(GeneralUtils.toLocalDateTime(event.getEndDate())))
-                        .collect(Collectors.toList());
-            } else {
-                return new ArrayList<>();
-            }
+            return Optional.ofNullable(resourceResolver.getResource(EventsConstants.EVENTS_ROOT_NODE_PATH))
+                    .map(rootNode -> GeneralUtils.toStream(rootNode.getChildren())
+                            .map(resource -> resource.adaptTo(Event.class))
+                            .filter(Objects::nonNull)
+                            .filter(event -> now.isBefore(GeneralUtils.toLocalDateTime(event.getEndDate())))
+                            .collect(Collectors.toList())
+                    ).orElseGet(ArrayList::new);
         } catch (LoginException exception) {
             LOGGER.error(exception.getMessage());
             throw new ServiceException(exception.getMessage());

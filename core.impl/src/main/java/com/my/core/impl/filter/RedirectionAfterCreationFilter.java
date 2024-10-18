@@ -39,7 +39,7 @@ public class RedirectionAfterCreationFilter implements Filter {
 
         filterChain.doFilter(servletRequest, wrappedResponse);
 
-        slingResponse.sendRedirect((slingResponse).getHeader(HttpHeaders.LOCATION) + GeneralConstants.HTML_EXTENSION_WITH_DOT);
+        slingResponse.sendRedirect((slingResponse).getHeader(HttpHeaders.LOCATION) + GeneralConstants.HTML_EXTENSION);
     }
 
     @Override
