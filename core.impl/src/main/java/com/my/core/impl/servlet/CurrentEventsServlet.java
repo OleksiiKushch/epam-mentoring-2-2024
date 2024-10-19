@@ -59,24 +59,32 @@ public class CurrentEventsServlet extends SlingSafeMethodsServlet {
     @Override
     protected void doGet(SlingHttpServletRequest request, SlingHttpServletResponse response) throws IOException {
         response.setContentType(GeneralConstants.MediaTypes.APPLICATION_JSON);
-
+        String nowParameter = request.getParameter(EventsConstants.NOW_PARAMETER);
         LocalDateTime now;
-        String nowParam = request.getParameter(EventsConstants.NOW_PARAMETER);
-        if (Objects.nonNull(nowParam)) {
-            try {
-                now = LocalDateTime.parse(nowParam, DateTimeFormatter.ISO_LOCAL_DATE_TIME);
-            } catch (DateTimeParseException exception) {
-                String errorMessage = String.format(INVALID_DATE_FORMAT_ERROR_MESSAGE, nowParam,
-                                                    EventsConstants.EVENT_DATE_FROMAT);
-                LOGGER.error(errorMessage);
-                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-                response.getWriter().write(errorMessage);
-                return;
-            }
-        } else {
-            now = LocalDateTime.now();
+        try {
+            now = processParameter(nowParameter);
+        } catch (DateTimeParseException exception) {
+            processBadRequest(response, nowParameter);
+            return;
         }
+        response.getWriter().write(new ObjectMapper().writeValueAsString(
+                eventsService.getCurrentEvents(now)));
+    }
 
-        response.getWriter().write(new ObjectMapper().writeValueAsString(eventsService.getCurrentEvents(now)));
+    private LocalDateTime processParameter(String nowParam) {
+        return Objects.isNull(nowParam) ?
+                LocalDateTime.now() :
+                LocalDateTime.parse(nowParam, DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+    }
+
+    private void processBadRequest(SlingHttpServletResponse response, String nowParam) throws IOException {
+        String errorMessage = formErrorMessage(nowParam);
+        LOGGER.error(errorMessage);
+        response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+        response.getWriter().write(errorMessage);
+    }
+
+    private String formErrorMessage(String nowParam) {
+        return String.format(INVALID_DATE_FORMAT_ERROR_MESSAGE, nowParam, EventsConstants.EVENT_DATE_FROMAT);
     }
 }
