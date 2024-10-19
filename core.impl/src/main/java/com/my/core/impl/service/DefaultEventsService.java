@@ -2,6 +2,7 @@ package com.my.core.impl.service;
 
 import com.my.core.impl.constants.EventsConstants;
 import com.my.core.impl.utils.GeneralUtils;
+import com.my.core.impl.utils.ValidationUtils;
 import com.my.core.model.Event;
 import com.my.core.service.EventsService;
 import org.apache.sling.api.resource.LoginException;
@@ -29,11 +30,14 @@ public class DefaultEventsService implements EventsService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DefaultEventsService.class);
 
+    private static final String NOW_IS_NULL_ERROR_MESSAGE = "The argument \"now\" cannot be null.";
+
     @Reference
     private ResourceResolverFactory resourceResolverFactory;
 
     @Override
     public List<Event> getCurrentEvents(LocalDateTime now) {
+        ValidationUtils.notNull(now, NOW_IS_NULL_ERROR_MESSAGE);
         try (ResourceResolver resourceResolver = resourceResolverFactory.getServiceResourceResolver(getServiceUserParam())) {
             return Optional.ofNullable(resourceResolver.getResource(EventsConstants.EVENTS_ROOT_NODE_PATH))
                     .map(rootNode -> GeneralUtils.toStream(rootNode.getChildren())
