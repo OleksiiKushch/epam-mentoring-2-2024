@@ -1,7 +1,6 @@
 package com.my.core.impl.service;
 
 import org.apache.commons.lang3.ArrayUtils;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -60,5 +59,4 @@ class InternalMessageProviderTest {
 
         assertEquals(DEFAULT_MESSAGE, actualResult);
     }
-
 }
