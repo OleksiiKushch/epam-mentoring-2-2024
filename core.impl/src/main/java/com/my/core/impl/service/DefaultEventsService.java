@@ -16,6 +16,7 @@ import org.slf4j.LoggerFactory;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -46,7 +47,7 @@ public class DefaultEventsService implements EventsService {
                             .filter(event -> Objects.isNull(event.getEndDate()) ||
                                     now.isBefore(GeneralUtils.toLocalDateTime(event.getEndDate())))
                             .collect(Collectors.toList())
-                    ).orElseGet(ArrayList::new);
+                    ).orElseGet(Collections::emptyList);
         } catch (LoginException exception) {
             LOGGER.error(exception.getMessage());
             throw new ServiceException(exception.getMessage());

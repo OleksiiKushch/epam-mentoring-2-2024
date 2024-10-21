@@ -7,8 +7,8 @@ import com.my.core.service.EventsService;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
 import org.apache.sling.api.servlets.HttpConstants;
-import org.apache.sling.api.servlets.ServletResolverConstants;
 import org.apache.sling.api.servlets.SlingSafeMethodsServlet;
+import org.apache.sling.servlets.annotations.SlingServletResourceTypes;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
@@ -38,13 +38,11 @@ import java.util.Objects;
  *   <li>GET /bin/epam-mentoring-2-2024/epamevents?now=2024-10-16T12:45</li>
  * </ul>
  */
-@Component(
-        service = {Servlet.class},
-        property = {
-                ServletResolverConstants.SLING_SERVLET_PATHS + GeneralConstants.EQUAL_SIGN + "/bin/epam-mentoring-2-2024/epamevents",
-                ServletResolverConstants.SLING_SERVLET_METHODS + GeneralConstants.EQUAL_SIGN + HttpConstants.METHOD_GET,
-                ServletResolverConstants.SLING_SERVLET_EXTENSIONS + GeneralConstants.EQUAL_SIGN + GeneralConstants.Extensions.JSON,
-        }
+@Component(service = Servlet.class)
+@SlingServletResourceTypes (
+        resourceTypes = "epam-mentoring-2-2024/currentevents",
+        methods = HttpConstants.METHOD_GET,
+        extensions = GeneralConstants.Extensions.JSON
 )
 public class CurrentEventsServlet extends SlingSafeMethodsServlet {
 
