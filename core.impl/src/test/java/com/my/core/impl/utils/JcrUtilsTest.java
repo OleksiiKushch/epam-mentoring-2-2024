@@ -1,6 +1,6 @@
 package com.my.core.impl.utils;
 
-import com.my.core.impl.constants.Constants;
+import com.my.core.impl.constants.GeneralConstants;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.jackrabbit.JcrConstants;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,8 +40,8 @@ class JcrUtilsTest {
     private static final String PATH_SEGMENT_2 = "my";
     private static final String OLD_NAME = "old-name";
     private static final String NEW_NAME = "new-name";
-    private static final String OLD_PATH = VALID_PATH + Constants.SLASH + OLD_NAME;
-    private static final String NEW_PATH = VALID_PATH + Constants.SLASH + NEW_NAME;
+    private static final String OLD_PATH = VALID_PATH + GeneralConstants.SLASH + OLD_NAME;
+    private static final String NEW_PATH = VALID_PATH + GeneralConstants.SLASH + NEW_NAME;
     private static final String PROPERTY_WITHOUT_NAMESPACE = "pages";
     private static final String JCR_TITLE_PROPERTY = "jcr:title";
     private static final String LIVE_RELATIONSHIP_MIXIN_TYPE = "cq:LiveRelationship";

@@ -1,6 +1,6 @@
 package com.my.core.impl.constants;
 
-public class Constants {
+public class GeneralConstants {
 
     public static final String SLASH = "/";
     public static final String COLON = ":";

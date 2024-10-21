@@ -1,6 +1,6 @@
 package com.my.core.impl.service;
 
-import com.my.core.impl.constants.Constants;
+import com.my.core.impl.constants.GeneralConstants;
 import com.my.core.impl.exception.JcrVersionServiceException;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.jackrabbit.JcrConstants;
@@ -46,8 +46,8 @@ class JcrVersionServiceTest {
     private static final String ROOT_PATH = "/var/versions";
     private static final String VERSION_HISTORY_UUID = "fff08639-8204-478a-a2fd-2e2acc912d81";
     private static final String VERSION_HISTORY_NODE_PAHT_BEFORE_RENAME =
-            ROOT_PATH + Constants.SLASH + "0988d735-82a3-4164-831d-8adec7137b2f";
-    private static final String VERSION_HISTORY_NODE_PAHT_AFTER_RENAME = ROOT_PATH + Constants.SLASH + VERSION_HISTORY_UUID;
+            ROOT_PATH + GeneralConstants.SLASH + "0988d735-82a3-4164-831d-8adec7137b2f";
+    private static final String VERSION_HISTORY_NODE_PAHT_AFTER_RENAME = ROOT_PATH + GeneralConstants.SLASH + VERSION_HISTORY_UUID;
     private static final String VERSIONED_NODE_PATH = "/content/we-retail/us/en/men/jcr:content";
 
     private static final String EXPECTED_PRIMARY_TYPE_PROPERTY_NAME = "vpp:jcr_primaryType";
@@ -60,7 +60,7 @@ class JcrVersionServiceTest {
             "Version node with name \"" + VERSION_NAME + "\" already exists.";
     private static final String REPOSITORY_EXCEPTION_ERROR_MESSAGE = "Something went wrong (repository exception).";
     private static final String EXPECTED_REPOSITORY_EXCEPTION_ERROR_MESSAGE =
-            RepositoryException.class.getName() + Constants.COLON + StringUtils.SPACE + REPOSITORY_EXCEPTION_ERROR_MESSAGE;
+            RepositoryException.class.getName() + GeneralConstants.COLON + StringUtils.SPACE + REPOSITORY_EXCEPTION_ERROR_MESSAGE;
     private static final String VERSION_HISTORY_DOES_NOT_EXIST_ERROR_MESSAGE =
             "No version history present for node (path: \"" + VERSIONED_NODE_PATH + "\").";
     private static final String VERSION_DOES_NOT_EXIST_ERROR_MESSAGE =

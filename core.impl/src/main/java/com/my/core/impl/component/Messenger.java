@@ -76,8 +76,8 @@ public class Messenger {
     }
 
     @ObjectClassDefinition (
-            name = "My Messenger Configuration",
-            description = "Configuration for My Messenger."
+            name = "Messenger Configuration",
+            description = "Configuration for Messenger."
     )
     @interface Configuration {
 
