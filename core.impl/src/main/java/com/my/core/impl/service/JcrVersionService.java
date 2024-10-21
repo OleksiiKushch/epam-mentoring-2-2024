@@ -1,6 +1,6 @@
 package com.my.core.impl.service;
 
-import com.my.core.impl.constants.Constants;
+import com.my.core.impl.constants.GeneralConstants;
 import com.my.core.impl.exception.JcrVersionServiceException;
 import com.my.core.impl.utils.JcrUtils;
 import com.my.core.impl.utils.ValidationUtils;
@@ -113,7 +113,7 @@ public class JcrVersionService implements VersionService {
     }
 
     private String getVersionedProtectedPropertyName(String currentName) {
-        return VERSIONED_PROTECTED_PROPERTY_NAMESPACE + Constants.COLON + currentName.replace(Constants.COLON, Constants.UNDERSCORE);
+        return VERSIONED_PROTECTED_PROPERTY_NAMESPACE + GeneralConstants.COLON + currentName.replace(GeneralConstants.COLON, GeneralConstants.UNDERSCORE);
     }
 
     @Override

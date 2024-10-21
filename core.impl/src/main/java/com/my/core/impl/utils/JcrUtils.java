@@ -1,6 +1,6 @@
 package com.my.core.impl.utils;
 
-import com.my.core.impl.constants.Constants;
+import com.my.core.impl.constants.GeneralConstants;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.jcr.Node;
@@ -31,7 +31,7 @@ public class JcrUtils {
 
     private static Node createNodeByPath(Session session, String path) throws RepositoryException {
         Node currentNode = session.getRootNode();
-        for (String segment : StringUtils.split(path, Constants.SLASH)) {
+        for (String segment : StringUtils.split(path, GeneralConstants.SLASH)) {
             if (currentNode.hasNode(segment)) {
                 currentNode = currentNode.getNode(segment);
             } else {
@@ -57,13 +57,13 @@ public class JcrUtils {
                 .getParent()
                 .resolve(newNameOfLastSegment)
                 .toString()
-                .replace(File.separator, Constants.SLASH);
+                .replace(File.separator, GeneralConstants.SLASH);
     }
 
     public static String getNamespace(Property property) throws RepositoryException {
         ValidationUtils.notNull(property, PROPERTY_IS_NULL_ERROR_MESSAGE);
-        if (property.getName().contains(Constants.COLON)) {
-            return Arrays.stream(property.getName().split(Constants.COLON))
+        if (property.getName().contains(GeneralConstants.COLON)) {
+            return Arrays.stream(property.getName().split(GeneralConstants.COLON))
                     .findFirst().orElse(StringUtils.EMPTY);
         }
         return StringUtils.EMPTY;
