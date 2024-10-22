@@ -5,21 +5,14 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.my.core.impl.constants.EventsConstants;
 import com.my.core.impl.constants.GeneralConstants;
 import com.my.core.model.Event;
-import org.apache.commons.lang3.ArrayUtils;
-import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.resource.Resource;
 import org.apache.sling.models.annotations.Model;
-import org.apache.sling.models.annotations.injectorspecific.InjectionStrategy;
-import org.apache.sling.models.annotations.injectorspecific.ScriptVariable;
-import org.apache.sling.models.annotations.injectorspecific.SlingObject;
 import org.apache.sling.models.annotations.injectorspecific.ValueMapValue;
 
-import javax.annotation.PostConstruct;
 import java.util.Date;
-import java.util.Objects;
 
 @Model (
-        adaptables = { Resource.class, SlingHttpServletRequest.class },
+        adaptables = Resource.class,
         adapters = Event.class
 )
 public class EventImpl implements Event {
@@ -33,26 +26,10 @@ public class EventImpl implements Event {
     @ValueMapValue
     private Date endDate;
 
-    private String link;
+    private final String link;
 
-    private boolean isRtl;
-
-    private boolean isPreview;
-
-    @SlingObject
-    private Resource resource;
-
-    @ScriptVariable(injectionStrategy = InjectionStrategy.OPTIONAL)
-    private SlingHttpServletRequest request;
-
-    @PostConstruct
-    public void init() {
-        this.link = resource.getPath() + GeneralConstants.HTML_EXTENSION;
-        if (Objects.nonNull(request)) {
-            String[] selectors = request.getRequestPathInfo().getSelectors();
-            this.isRtl = ArrayUtils.contains(selectors, GeneralConstants.Selectors.RTL);
-            this.isPreview = ArrayUtils.contains(selectors, GeneralConstants.Selectors.PREVIEW);
-        }
+    public EventImpl(Resource resource) {
+        link = resource.getPath() + GeneralConstants.HTML_EXTENSION;
     }
 
     @Override
@@ -81,17 +58,5 @@ public class EventImpl implements Event {
     @JsonIgnore
     public String getDateFormat() {
         return EventsConstants.EVENT_DATE_FROMAT;
-    }
-
-    @Override
-    @JsonIgnore
-    public boolean isRtl() {
-        return isRtl;
-    }
-
-    @Override
-    @JsonIgnore
-    public boolean isPreview() {
-        return isPreview;
     }
 }
