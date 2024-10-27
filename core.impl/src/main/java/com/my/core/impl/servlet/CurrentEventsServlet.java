@@ -38,7 +38,7 @@ import java.util.Objects;
  *   <li>GET /bin/epam-mentoring-2-2024/epamevents?now=2024-10-16T12:45</li>
  * </ul>
  */
-@Component(service = Servlet.class)
+@Component (service = Servlet.class)
 @SlingServletResourceTypes (
         resourceTypes = "epam-mentoring-2-2024/currentevents",
         methods = HttpConstants.METHOD_GET,

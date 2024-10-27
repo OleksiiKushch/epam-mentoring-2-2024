@@ -11,10 +11,7 @@ import org.apache.sling.models.annotations.injectorspecific.ValueMapValue;
 
 import java.util.Date;
 
-@Model (
-        adaptables = Resource.class,
-        adapters = Event.class
-)
+@Model (adaptables = Resource.class, adapters = Event.class)
 public class EventImpl implements Event {
 
     @ValueMapValue

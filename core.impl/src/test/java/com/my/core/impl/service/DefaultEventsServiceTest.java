@@ -1,5 +1,6 @@
 package com.my.core.impl.service;
 
+import com.my.core.config.EventsConfiguration;
 import com.my.core.impl.constants.EventsConstants;
 import com.my.core.model.Event;
 import org.apache.sling.api.resource.LoginException;
@@ -64,6 +65,8 @@ class DefaultEventsServiceTest {
     @Mock
     private ResourceResolverFactory resourceResolverFactory;
 
+    @Mock
+    private EventsConfiguration eventsConfiguration;
     @Mock
     private ResourceResolver resourceResolver;
     @Mock
@@ -149,7 +152,8 @@ class DefaultEventsServiceTest {
     @Test
     public void shouldNotReturnEvents_whenEndDateSameAsCurrentDate() throws LoginException {
         when(resourceResolverFactory.getServiceResourceResolver(anyMap())).thenReturn(resourceResolver);
-        when(resourceResolver.getResource(EventsConstants.EVENTS_ROOT_NODE_PATH)).thenReturn(eventsRootNode);
+        when(eventsConfiguration.getRootPath()).thenReturn(EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH);
+        when(resourceResolver.getResource(EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH)).thenReturn(eventsRootNode);
         events = List.of(completedEventResource);
         when(completedEventResource.adaptTo(Event.class)).thenReturn(completedEvent);
         when(completedEvent.getEndDate()).thenReturn(NOW_DATE);
@@ -164,7 +168,8 @@ class DefaultEventsServiceTest {
     @Test
     public void shouldReturnCurrentEvents_whenFoundedResourceNotAdaptableToEvent() throws LoginException {
         when(resourceResolverFactory.getServiceResourceResolver(anyMap())).thenReturn(resourceResolver);
-        when(resourceResolver.getResource(EventsConstants.EVENTS_ROOT_NODE_PATH)).thenReturn(eventsRootNode);
+        when(eventsConfiguration.getRootPath()).thenReturn(EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH);
+        when(resourceResolver.getResource(EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH)).thenReturn(eventsRootNode);
         events = List.of(someResource);
         when(someResource.adaptTo(Event.class)).thenReturn(null);
         when(eventsRootNode.getChildren()).thenReturn(events);
@@ -178,7 +183,8 @@ class DefaultEventsServiceTest {
     @Test
     public void shouldReturnCurrentEvents_whenEndDateIsNotDefined() throws LoginException {
         when(resourceResolverFactory.getServiceResourceResolver(anyMap())).thenReturn(resourceResolver);
-        when(resourceResolver.getResource(EventsConstants.EVENTS_ROOT_NODE_PATH)).thenReturn(eventsRootNode);
+        when(eventsConfiguration.getRootPath()).thenReturn(EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH);
+        when(resourceResolver.getResource(EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH)).thenReturn(eventsRootNode);
         events = List.of(notCompletedEventResource);
         when(notCompletedEventResource.adaptTo(Event.class)).thenReturn(notCompletedEvent);
         when(notCompletedEvent.getEndDate()).thenReturn(null);
@@ -193,7 +199,8 @@ class DefaultEventsServiceTest {
     @Test
     public void shouldReturnEmptyList_whenRootEventsNodeNotFound() throws LoginException {
         when(resourceResolverFactory.getServiceResourceResolver(anyMap())).thenReturn(resourceResolver);
-        when(resourceResolver.getResource(EventsConstants.EVENTS_ROOT_NODE_PATH)).thenReturn(null);
+        when(eventsConfiguration.getRootPath()).thenReturn(EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH);
+        when(resourceResolver.getResource(EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH)).thenReturn(null);
 
         List<Event> actualResult = testInstance.getCurrentEvents(NOW);
 
@@ -223,7 +230,8 @@ class DefaultEventsServiceTest {
 
     private void prepareHappyPath() throws LoginException {
         when(resourceResolverFactory.getServiceResourceResolver(anyMap())).thenReturn(resourceResolver);
-        when(resourceResolver.getResource(EventsConstants.EVENTS_ROOT_NODE_PATH)).thenReturn(eventsRootNode);
+        when(eventsConfiguration.getRootPath()).thenReturn(EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH);
+        when(resourceResolver.getResource(EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH)).thenReturn(eventsRootNode);
         events = List.of(completedEventResource, notCompletedEventResource);
         when(completedEventResource.adaptTo(Event.class)).thenReturn(completedEvent);
         when(notCompletedEventResource.adaptTo(Event.class)).thenReturn(notCompletedEvent);

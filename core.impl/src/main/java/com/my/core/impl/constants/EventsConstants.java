@@ -3,7 +3,13 @@ package com.my.core.impl.constants;
 public class EventsConstants {
 
     public static final String NOW_PARAMETER = "now";
+
+    // It's not recommended to make this configurable,
+    // because the input field with the `datetime-local` type on the frontend has this exact format,
+    // and it's very difficult to change it on the frontend (required hard JavaScript customization).
     public static final String EVENT_DATE_FROMAT = "yyyy-MM-dd'T'HH:mm";
-    public static final String EVENTS_ROOT_NODE_PATH = "/content/epam-mentoring-2-2024/epamevents/jcr:content";
+
+    public static final String DEFAULT_EVENTS_ROOT_NODE_PATH = "/content/epam-mentoring-2-2024/epamevents/jcr:content";
+
     public static final String SERVICE_USER = "epameventsserviceuser";
 }

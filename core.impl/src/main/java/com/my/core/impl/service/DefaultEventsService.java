@@ -1,5 +1,6 @@
 package com.my.core.impl.service;
 
+import com.my.core.config.EventsConfiguration;
 import com.my.core.impl.constants.EventsConstants;
 import com.my.core.impl.utils.GeneralUtils;
 import com.my.core.impl.utils.ValidationUtils;
@@ -15,7 +16,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -23,10 +23,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-@Component (
-        service = EventsService.class,
-        immediate = true
-)
+@Component (service = EventsService.class, immediate = true)
 public class DefaultEventsService implements EventsService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DefaultEventsService.class);
@@ -35,12 +32,14 @@ public class DefaultEventsService implements EventsService {
 
     @Reference
     private ResourceResolverFactory resourceResolverFactory;
+    @Reference
+    private EventsConfiguration eventsConfiguration;
 
     @Override
     public List<Event> getCurrentEvents(LocalDateTime now) {
         ValidationUtils.notNull(now, NOW_IS_NULL_ERROR_MESSAGE);
         try (ResourceResolver resourceResolver = resourceResolverFactory.getServiceResourceResolver(getServiceUserParam())) {
-            return Optional.ofNullable(resourceResolver.getResource(EventsConstants.EVENTS_ROOT_NODE_PATH))
+            return Optional.ofNullable(resourceResolver.getResource(eventsConfiguration.getRootPath()))
                     .map(rootNode -> GeneralUtils.toStream(rootNode.getChildren())
                             .map(resource -> resource.adaptTo(Event.class))
                             .filter(Objects::nonNull)

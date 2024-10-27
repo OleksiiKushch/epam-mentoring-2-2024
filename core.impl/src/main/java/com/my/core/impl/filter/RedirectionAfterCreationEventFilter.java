@@ -6,7 +6,8 @@ import org.apache.http.HttpHeaders;
 import org.apache.sling.api.SlingHttpServletResponse;
 import org.apache.sling.api.servlets.HttpConstants;
 import org.apache.sling.api.wrappers.SlingHttpServletResponseWrapper;
-import org.apache.sling.engine.EngineConstants;
+import org.apache.sling.servlets.annotations.SlingServletFilter;
+import org.apache.sling.servlets.annotations.SlingServletFilterScope;
 import org.osgi.service.component.annotations.Component;
 
 import javax.servlet.Filter;
@@ -19,13 +20,14 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
 
-@Component (service = Filter.class,
-        property = {
-                EngineConstants.SLING_FILTER_SCOPE  + GeneralConstants.EQUAL_SIGN + EngineConstants.FILTER_SCOPE_REQUEST,
-                EngineConstants.SLING_FILTER_PATTERN + GeneralConstants.EQUAL_SIGN + EventsConstants.EVENTS_ROOT_NODE_PATH + GeneralConstants.CATCH_ALL,
-                EngineConstants.SLING_FILTER_METHODS + GeneralConstants.EQUAL_SIGN + HttpConstants.METHOD_POST
-        })
-public class RedirectionAfterCreationFilter implements Filter {
+// TODO: Investigate how it works and possibly find a better solution.
+@Component (service = Filter.class)
+@SlingServletFilter (
+        scope = SlingServletFilterScope.REQUEST,
+        pattern = EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH + GeneralConstants.CATCH_ALL,
+        methods = HttpConstants.METHOD_POST
+)
+public class RedirectionAfterCreationEventFilter implements Filter {
 
     @Override
     public void init(FilterConfig filterConfig) {
