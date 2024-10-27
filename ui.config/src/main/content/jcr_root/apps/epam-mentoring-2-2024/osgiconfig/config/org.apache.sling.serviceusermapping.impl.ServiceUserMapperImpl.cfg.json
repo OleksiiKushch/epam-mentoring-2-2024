@@ -1,0 +1,5 @@
+{
+  "user.mapping": [
+    "epam-mentoring-2-2024.core.impl:epameventsserviceuser=epam-events-service-user"
+  ]
+}
