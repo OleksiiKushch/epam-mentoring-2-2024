@@ -12,6 +12,11 @@
     <artifactId>epam-mentoring-2-2024.core.impl</artifactId>
     <name>EPAM AEM Mentoring Program: Intermediate (season 2, year 2024) - Core implementation</name>
     <description>Core implementation bundle for EPAM AEM Mentoring Program: Intermediate (season 2, year 2024)</description>
+
+    <properties>
+        <jackson.version>2.18.0</jackson.version>
+    </properties>
+
     <build>
         <plugins>
             <plugin>
@@ -100,6 +105,16 @@ Bundle-Activator: com.my.core.impl.activator.CoreImplBundleActivator
         <dependency>
             <groupId>com.adobe.aem</groupId>
             <artifactId>uber-jar</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.sling</groupId>
+            <artifactId>org.apache.sling.servlets.annotations</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
         </dependency>
 
         <!-- Testing -->
