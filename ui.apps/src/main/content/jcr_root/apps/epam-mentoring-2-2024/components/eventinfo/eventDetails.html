@@ -1,0 +1,5 @@
+<sly data-sly-template.eventDetails="${ @ event }">
+    <h2>Event Name: ${event.name @ context='text'}</h2>
+    <p>Start Date: ${event.dateFormat @ format=event.startDate, type='date'}</p>
+    <p>End Date: ${event.dateFormat @ format=event.endDate, type='date'}</p>
+</sly>

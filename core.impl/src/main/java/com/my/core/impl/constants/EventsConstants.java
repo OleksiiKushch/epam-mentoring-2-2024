@@ -9,6 +9,8 @@ public class EventsConstants {
     // and it's very difficult to change it on the frontend (required hard JavaScript customization).
     public static final String EVENT_DATE_FROMAT = "yyyy-MM-dd'T'HH:mm";
 
+    public static final String EVENT_INFO_DATE_FROMAT = "EEEE, MMMM d 'at' hh:mm a, yyyy";
+
     public static final String DEFAULT_EVENTS_ROOT_NODE_PATH = "/content/epam-mentoring-2-2024/epamevents/jcr:content";
 
     public static final String SERVICE_USER = "epameventsserviceuser";

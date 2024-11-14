@@ -1,0 +1,12 @@
+<!DOCTYPE HTML>
+<html data-sly-use.page="com.adobe.cq.wcm.core.components.models.Page" lang="${page.language}"
+      data-sly-use.head="head.html"
+      data-sly-use.header="header.html"
+      data-sly-use.footer="footer.html">
+    <head data-sly-call="${head.head @ title = page.title}"></head>
+    <body>
+        <header data-sly-call="${header.header @ title = page.title}"></header>
+        <sly data-sly-include="content.html"></sly>
+        <footer data-sly-call="${footer.footer @ copyRightsMsg = 'EPAM AEM Mentoring Program.'}"></footer>
+    </body>
+</html>
