@@ -1,18 +1,5 @@
 <jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0" xmlns:cq="http://www.day.com/jcr/cq/1.0"
           xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:nt="http://www.jcp.org/jcr/nt/1.0" xmlns:rep="internal"
           jcr:mixinTypes="[rep:AccessControllable]" jcr:primaryType="cq:Page">
-    <wcm jcr:primaryType="nt:unstructured">
-        <foundation jcr:primaryType="nt:unstructured">
-            <components jcr:primaryType="nt:unstructured">
-                <responsivegrid jcr:primaryType="nt:unstructured">
-                    <epam-mentoring-2-2024 jcr:primaryType="nt:unstructured"
-                                           sling:resourceType="wcm/core/components/policy/policy"
-                                           components="[/libs/wcm/foundation/components/responsivegrid,group:EPAM AEM Mentoring Program: Intermediate (season 2, year 2024) - Content]"
-                                           policyResourceType="wcm/foundation/components/responsivegrid">
-                    </epam-mentoring-2-2024>
-                </responsivegrid>
-            </components>
-        </foundation>
-    </wcm>
     <rep:policy/>
 </jcr:root>
