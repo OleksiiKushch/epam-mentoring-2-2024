@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0" xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
+    jcr:primaryType="cq:Page">
+    <jcr:content
+        cq:deviceGroups="[mobile/groups/responsive]"
+        cq:template="/conf/epam-mentoring-2-2024/settings/wcm/templates/home-page"
+        jcr:primaryType="cq:PageContent"
+        sling:resourceType="epam-mentoring-2-2024/components/contentpage">
+        <cq:responsive jcr:primaryType="nt:unstructured">
+            <breakpoints jcr:primaryType="nt:unstructured">
+                <phone
+                    jcr:primaryType="nt:unstructured"
+                    title="Smaller Screen"
+                    width="{Long}768"/>
+                <tablet
+                    jcr:primaryType="nt:unstructured"
+                    title="Tablet"
+                    width="{Long}1200"/>
+            </breakpoints>
+        </cq:responsive>
+        <iparsys
+            jcr:primaryType="nt:unstructured"
+            sling:resourceType="wcm/foundation/components/iparsys">
+            <title
+                jcr:primaryType="nt:unstructured"
+                jcr:title="This is from the structure of the Home Page editable template."
+                sling:resourceType="wcm/foundation/components/title"
+                type="h2"/>
+            <image
+                jcr:description="The Northern Lights light up the night sky with glowing shades of green."
+                jcr:primaryType="nt:unstructured"
+                jcr:title="Northern Lights"
+                sling:resourceType="wcm/foundation/components/image"
+                alt="northern-lights"
+                fileReference="/content/dam/we-retail/en/experiences/arctic-surfing-in-lofoten/northern-lights.jpg"
+                height="540"
+                width="810"/>
+            <text
+                jcr:primaryType="nt:unstructured"
+                sling:resourceType="wcm/foundation/components/text"
+                text="&lt;p>An &lt;b>aurora&lt;/b> (pl. &lt;b>&lt;i>aurorae&lt;/i>&lt;/b> or &lt;b>&lt;i>auroras&lt;/i>&lt;/b>), also commonly known as the &lt;b>northern lights&lt;/b> (&lt;b>&lt;i>aurora borealis&lt;/i>&lt;/b>) or &lt;b>southern lights&lt;/b> (&lt;b>&lt;i>aurora australis&lt;/i>&lt;/b>), is a natural light display&amp;nbsp;in&amp;nbsp;&lt;a href=&quot;https://en.wikipedia.org/wiki/Earth&quot; title=&quot;Earth&quot;>Earth&lt;/a>'s sky, predominantly seen in&amp;nbsp;&lt;a href=&quot;https://en.wikipedia.org/wiki/Polar_regions_of_Earth&quot;>high-latitude regions&lt;/a>&amp;nbsp;(around the&amp;nbsp;&lt;a href=&quot;https://en.wikipedia.org/wiki/Arctic&quot; title=&quot;Arctic&quot;>Arctic&lt;/a>&amp;nbsp;and&amp;nbsp;&lt;a href=&quot;https://en.wikipedia.org/wiki/Antarctic&quot; title=&quot;Antarctic&quot;>Antarctic&lt;/a>). Auroras display dynamic patterns of brilliant lights that appear as curtains, rays, spirals, or dynamic flickers covering &lt;u>the entire sky&lt;/u>.&lt;/p>&#xa;"
+                textIsRich="true"/>
+            <textimage
+                jcr:primaryType="nt:unstructured"
+                sling:resourceType="wcm/foundation/components/textimage"
+                alignment="right"
+                text="&lt;p>Auroras are the result of disturbances in the Earth's&amp;nbsp;&lt;a href=&quot;https://en.wikipedia.org/wiki/Magnetosphere&quot; title=&quot;Magnetosphere&quot;>magnetosphere&lt;/a>&amp;nbsp;caused by the&amp;nbsp;&lt;a href=&quot;https://en.wikipedia.org/wiki/Solar_wind&quot; title=&quot;Solar wind&quot;>solar wind&lt;/a>. Major disturbances result from enhancements in the speed of the solar wind from&amp;nbsp;&lt;a href=&quot;https://en.wikipedia.org/wiki/Coronal_holes&quot; title=&quot;Coronal holes&quot;>coronal holes&lt;/a>&amp;nbsp;and&amp;nbsp;&lt;a href=&quot;https://en.wikipedia.org/wiki/Coronal_mass_ejections&quot; title=&quot;Coronal mass ejections&quot;>coronal mass ejections&lt;/a>. These disturbances alter the trajectories of&amp;nbsp;&lt;a href=&quot;https://en.wikipedia.org/wiki/Charged_particle&quot; title=&quot;Charged particle&quot;>charged particles&lt;/a>&amp;nbsp;in the magnetospheric&amp;nbsp;&lt;a href=&quot;https://en.wikipedia.org/wiki/Plasma_(physics)&quot; title=&quot;Plasma (physics)&quot;>plasma&lt;/a>. These particles, mainly&amp;nbsp;&lt;a href=&quot;https://en.wikipedia.org/wiki/Electron&quot; title=&quot;Electron&quot;>electrons&lt;/a>&amp;nbsp;and&amp;nbsp;&lt;a href=&quot;https://en.wikipedia.org/wiki/Proton&quot; title=&quot;Proton&quot;>protons&lt;/a>,&amp;nbsp;&lt;a href=&quot;https://en.wikipedia.org/wiki/Electron_precipitation&quot; title=&quot;Electron precipitation&quot;>precipitate&lt;/a>&amp;nbsp;into the upper atmosphere (&lt;a href=&quot;https://en.wikipedia.org/wiki/Thermosphere&quot; title=&quot;Thermosphere&quot;>thermosphere&lt;/a>/&lt;a href=&quot;https://en.wikipedia.org/wiki/Exosphere&quot; title=&quot;Exosphere&quot;>exosphere&lt;/a>). The resulting&amp;nbsp;&lt;a href=&quot;https://en.wikipedia.org/wiki/Ionization&quot; title=&quot;Ionization&quot;>ionization&lt;/a>&amp;nbsp;and excitation of atmospheric constituents emit light of varying colour and complexity. The form of the aurora, occurring within bands around both polar regions, is also dependent on the amount of acceleration imparted to the precipitating particles.&lt;/p>&#xa;"
+                textIsRich="true">
+                <image
+                    jcr:primaryType="nt:unstructured"
+                    jcr:title="Aurora"
+                    sling:resourceType="wcm/foundation/components/image"
+                    alt="aurora"
+                    fileReference="/content/dam/we-retail/en/experiences/arctic-surfing-in-lofoten/northern-lights.jpg"
+                    imageCrop="5,4,1276,383"
+                    imageRotate="180"/>
+            </textimage>
+            <text_2012992762
+                jcr:primaryType="nt:unstructured"
+                sling:resourceType="wcm/foundation/components/text"
+                text="&lt;p>&lt;i>Most of the&amp;nbsp;&lt;a href=&quot;https://en.wikipedia.org/wiki/Planet&quot; title=&quot;Planet&quot;>planets&lt;/a>&amp;nbsp;in the&amp;nbsp;&lt;a href=&quot;https://en.wikipedia.org/wiki/Solar_System&quot; title=&quot;Solar System&quot;>Solar System&lt;/a>, some&amp;nbsp;&lt;a href=&quot;https://en.wikipedia.org/wiki/Natural_satellite&quot; title=&quot;Natural satellite&quot;>natural satellites&lt;/a>,&amp;nbsp;&lt;a href=&quot;https://en.wikipedia.org/wiki/Brown_dwarf&quot; title=&quot;Brown dwarf&quot;>brown dwarfs&lt;/a>, and even&amp;nbsp;&lt;a href=&quot;https://en.wikipedia.org/wiki/Comet&quot; title=&quot;Comet&quot;>comets&lt;/a>&amp;nbsp;also host auroras.&lt;/i>&lt;/p>&#xa;"
+                textIsRich="true"/>
+        </iparsys>
+    </jcr:content>
+</jcr:root>

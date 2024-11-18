@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0" xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
+    jcr:primaryType="cq:Page">
+    <jcr:content
+        cq:deviceGroups="[mobile/groups/responsive]"
+        cq:template="/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page"
+        jcr:primaryType="cq:PageContent"
+        sling:resourceType="epam-mentoring-2-2024/components/contentpage">
+        <cq:responsive jcr:primaryType="nt:unstructured">
+            <breakpoints jcr:primaryType="nt:unstructured">
+                <phone
+                    jcr:primaryType="nt:unstructured"
+                    title="Smaller Screen"
+                    width="{Long}768"/>
+                <tablet
+                    jcr:primaryType="nt:unstructured"
+                    title="Tablet"
+                    width="{Long}1200"/>
+            </breakpoints>
+        </cq:responsive>
+        <iparsys
+            jcr:primaryType="nt:unstructured"
+            sling:resourceType="wcm/foundation/components/iparsys">
+            <title
+                jcr:primaryType="nt:unstructured"
+                sling:resourceType="wcm/foundation/components/title"/>
+            <text
+                jcr:primaryType="nt:unstructured"
+                sling:resourceType="wcm/foundation/components/text"
+                text="&lt;p>The &lt;b>Event Page Template&lt;/b> is a custom template designed to streamline the creation and management of event-related content in AEM. This template leverages the &lt;b>Event Info&lt;/b> component, enabling content authors to easily add and display event details dynamically.&lt;/p>&#xa;"
+                textIsRich="true"/>
+            <eventinfowithimage
+                jcr:primaryType="nt:unstructured"
+                sling:resourceType="epam-mentoring-2-2024/components/eventinfowithimage"/>
+        </iparsys>
+    </jcr:content>
+</jcr:root>

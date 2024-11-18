@@ -6,6 +6,10 @@
     <head data-sly-call="${head.head @ title = page.title}"></head>
     <body>
         <header data-sly-call="${header.header @ title = page.title}"></header>
+        <sly data-sly-include="body.html"></sly> <!--/* This allows the display of content (components) within other components,
+        particularly for types like "container" (e.g., parsys or responsive grids) on pages. It happens when components
+        cannot be locked to the template structure. For example, components from HTL scripts used for the "page component"
+        (included via data-sly-resource) are unlocked by default. */-->
         <sly data-sly-include="content.html"></sly>
         <footer data-sly-call="${footer.footer @ copyRightsMsg = 'EPAM AEM Mentoring Program.'}"></footer>
     </body>

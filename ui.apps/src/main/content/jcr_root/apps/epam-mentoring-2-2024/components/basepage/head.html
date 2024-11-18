@@ -5,5 +5,9 @@
     <sly data-sly-test="${!wcmmode.disabled}" data-sly-call="${clientlib.all @ categories = [
         'cq.authoring.page',
         'cq.shared'
-        ]}"></sly>
+        ]}"></sly> <!--/* Clientlibs that ensure components are displayed correctly in editing mode (for authors).
+        First of all, this includes component containers such as the responsive grid and parsys. */-->
+    <sly data-sly-call="${clientlib.css @ categories=['wcm.foundation.components.parsys.allowedcomponents']}"></sly>
+    <!--/* Clientlibs that ensure the correct display of a component after unlocking,
+    for types like "container", such as parsys or responsive grid. */-->
 </template>

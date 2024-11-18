@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jcr:root xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0"
+    jcr:primaryType="cq:Template">
+    <jcr:content
+        cq:templateType="/conf/epam-mentoring-2-2024/settings/wcm/template-types/content-page"
+        jcr:description="Page editable template based on &quot;content page&quot; component, that contains components with test data, including header and footer content (test data based on core wcm components text, text and image, title and other)."
+        jcr:primaryType="cq:PageContent"
+        jcr:title="Home Page"
+        status="enabled"/>
+</jcr:root>
