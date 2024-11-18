@@ -15,6 +15,7 @@
 
     <properties>
         <jackson.version>2.18.0</jackson.version>
+        <jetbrains.annotations>26.0.1</jetbrains.annotations>
     </properties>
 
     <build>
@@ -115,6 +116,11 @@ Bundle-Activator: com.my.core.impl.activator.CoreImplBundleActivator
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
             <version>${jackson.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.jetbrains</groupId>
+            <artifactId>annotations</artifactId>
+            <version>${jetbrains.annotations}</version>
         </dependency>
 
         <!-- Testing -->

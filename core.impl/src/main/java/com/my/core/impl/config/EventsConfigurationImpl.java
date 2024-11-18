@@ -48,6 +48,7 @@ public class EventsConfigurationImpl implements EventsConfiguration {
 
     private void updateRedirectionAfterCreationFilterConfiguration() throws IOException {
         org.osgi.service.cm.Configuration config = configAdmin.getConfiguration(RedirectionAfterCreationEventFilter.class.getName());
+        // TODO: add logging
         if (Objects.nonNull(config)) {
             Dictionary<String, Object> properties = config.getProperties();
             if (Objects.nonNull(properties)) {
@@ -62,6 +63,7 @@ public class EventsConfigurationImpl implements EventsConfiguration {
         // but instead creates a separate configuration.
         org.osgi.service.cm.Configuration config = configAdmin.getFactoryConfiguration(
                 GeneralConstants.ACS_ENSURE_SERVICE_USER_CLASS_NAME, EventsConstants.SERVICE_USER, null);
+        // TODO: add logging
         if (Objects.nonNull(config)) {
             Dictionary<String, Object> properties = config.getProperties();
             if (Objects.nonNull(properties)) {
