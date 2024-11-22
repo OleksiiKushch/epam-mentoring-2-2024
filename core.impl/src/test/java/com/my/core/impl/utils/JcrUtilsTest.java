@@ -110,6 +110,7 @@ class JcrUtilsTest {
         Exception exception = assertThrows(IllegalArgumentException.class, () ->
                 JcrUtils.getOrCreateNode(null, VALID_PATH));
 
+        assertNotNull(exception);
         assertEquals(SESSION_IS_NULL_ERROR_MESSAGE, exception.getMessage());
     }
 
@@ -118,6 +119,7 @@ class JcrUtilsTest {
         Exception exception = assertThrows(IllegalArgumentException.class, () ->
                 JcrUtils.getOrCreateNode(session, null));
 
+        assertNotNull(exception);
         assertEquals(PATH_IS_EMPTY_ERROR_MESSAGE, exception.getMessage());
     }
 
@@ -126,6 +128,7 @@ class JcrUtilsTest {
         Exception exception = assertThrows(IllegalArgumentException.class, () ->
                 JcrUtils.getOrCreateNode(session, StringUtils.EMPTY));
 
+        assertNotNull(exception);
         assertEquals(PATH_IS_EMPTY_ERROR_MESSAGE, exception.getMessage());
     }
 
@@ -134,6 +137,7 @@ class JcrUtilsTest {
         Exception exception = assertThrows(IllegalArgumentException.class, () ->
                 JcrUtils.getOrCreateNode(session, StringUtils.SPACE));
 
+        assertNotNull(exception);
         assertEquals(PATH_IS_EMPTY_ERROR_MESSAGE, exception.getMessage());
     }
 
@@ -153,6 +157,7 @@ class JcrUtilsTest {
         Exception exception = assertThrows(IllegalArgumentException.class, () ->
                 JcrUtils.renameNode(null, node, NEW_NAME));
 
+        assertNotNull(exception);
         assertEquals(SESSION_IS_NULL_ERROR_MESSAGE, exception.getMessage());
     }
 
@@ -161,6 +166,7 @@ class JcrUtilsTest {
         Exception exception = assertThrows(IllegalArgumentException.class, () ->
                 JcrUtils.renameNode(session, null, NEW_NAME));
 
+        assertNotNull(exception);
         assertEquals(NODE_IS_NULL_ERROR_MESSAGE, exception.getMessage());
     }
 
@@ -169,6 +175,7 @@ class JcrUtilsTest {
         Exception exception = assertThrows(IllegalArgumentException.class, () ->
                 JcrUtils.renameNode(session, node, null));
 
+        assertNotNull(exception);
         assertEquals(NAME_IS_EMPTY_ERROR_MESSAGE, exception.getMessage());
     }
 
@@ -177,6 +184,7 @@ class JcrUtilsTest {
         Exception exception = assertThrows(IllegalArgumentException.class, () ->
                 JcrUtils.renameNode(session, node, StringUtils.EMPTY));
 
+        assertNotNull(exception);
         assertEquals(NAME_IS_EMPTY_ERROR_MESSAGE, exception.getMessage());
     }
 
@@ -185,6 +193,7 @@ class JcrUtilsTest {
         Exception exception = assertThrows(IllegalArgumentException.class, () ->
                 JcrUtils.renameNode(session, node, StringUtils.SPACE));
 
+        assertNotNull(exception);
         assertEquals(NAME_IS_EMPTY_ERROR_MESSAGE, exception.getMessage());
     }
 
@@ -211,6 +220,7 @@ class JcrUtilsTest {
         Exception exception = assertThrows(IllegalArgumentException.class,
                                            () -> JcrUtils.getNamespace(null));
 
+        assertNotNull(exception);
         assertEquals(PROPERTY_IS_NULL_ERROR_MESSAGE, exception.getMessage());
     }
 
@@ -239,6 +249,7 @@ class JcrUtilsTest {
         Exception exception = assertThrows(IllegalArgumentException.class,
                                            () -> JcrUtils.copyProperty(null, JCR_TITLE_PROPERTY, node));
 
+        assertNotNull(exception);
         assertEquals(PROPERTY_IS_NULL_ERROR_MESSAGE, exception.getMessage());
     }
 
@@ -247,6 +258,7 @@ class JcrUtilsTest {
         Exception exception = assertThrows(IllegalArgumentException.class,
                                            () -> JcrUtils.copyProperty(property, null, node));
 
+        assertNotNull(exception);
         assertEquals(PROPERTY_NAME_IS_EMPTY_ERROR_MESSAGE, exception.getMessage());
     }
 
@@ -255,6 +267,7 @@ class JcrUtilsTest {
         Exception exception = assertThrows(IllegalArgumentException.class,
                                            () -> JcrUtils.copyProperty(property, StringUtils.EMPTY, node));
 
+        assertNotNull(exception);
         assertEquals(PROPERTY_NAME_IS_EMPTY_ERROR_MESSAGE, exception.getMessage());
     }
 
@@ -263,6 +276,7 @@ class JcrUtilsTest {
         Exception exception = assertThrows(IllegalArgumentException.class,
                                            () -> JcrUtils.copyProperty(property, StringUtils.SPACE, node));
 
+        assertNotNull(exception);
         assertEquals(PROPERTY_NAME_IS_EMPTY_ERROR_MESSAGE, exception.getMessage());
     }
 
@@ -271,6 +285,7 @@ class JcrUtilsTest {
         Exception exception = assertThrows(IllegalArgumentException.class,
                                            () -> JcrUtils.copyProperty(property, JCR_TITLE_PROPERTY, null));
 
+        assertNotNull(exception);
         assertEquals(TARGET_NODE_IS_NULL_ERROR_MESSAGE, exception.getMessage());
     }
 
@@ -300,6 +315,7 @@ class JcrUtilsTest {
         Exception exception = assertThrows(IllegalArgumentException.class,
                                            () -> JcrUtils.copyMixinTypes(null, targetNode));
 
+        assertNotNull(exception);
         assertEquals(SOURCE_NODE_IS_NULL_ERROR_MESSAGE, exception.getMessage());
     }
 
@@ -308,6 +324,7 @@ class JcrUtilsTest {
         Exception exception = assertThrows(IllegalArgumentException.class,
                                            () -> JcrUtils.copyMixinTypes(node, null));
 
+        assertNotNull(exception);
         assertEquals(TARGET_NODE_IS_NULL_ERROR_MESSAGE, exception.getMessage());
     }
 
@@ -337,6 +354,7 @@ class JcrUtilsTest {
         Exception exception = assertThrows(IllegalArgumentException.class,
                                            () -> JcrUtils.removeMixinTypes(null));
 
+        assertNotNull(exception);
         assertEquals(NODE_IS_NULL_ERROR_MESSAGE, exception.getMessage());
     }
 }
