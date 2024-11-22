@@ -7,7 +7,9 @@
         'cq.shared'
         ]}"></sly> <!--/* Clientlibs that ensure components are displayed correctly in editing mode (for authors).
         First of all, this includes component containers such as the responsive grid and parsys. */-->
-    <sly data-sly-call="${clientlib.css @ categories=['wcm.foundation.components.parsys.allowedcomponents']}"></sly>
+    <sly data-sly-call="${clientlib.css @ categories='wcm.foundation.components.parsys.allowedcomponents'}"></sly>
     <!--/* Clientlibs that ensure the correct display of a component after unlocking,
     for types like "container", such as parsys or responsive grid. */-->
+    <sly data-sly-call="${clientlib.css @ categories='epam.mentoring.base'}"></sly>
+    <sly data-sly-include="customfooterlibs.html"></sly>
 </template>

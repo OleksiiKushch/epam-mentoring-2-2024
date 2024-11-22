@@ -1,6 +1,11 @@
 package com.my.core.model;
 
-public interface EventInfo extends Event {
+import java.util.Date;
 
-    String imageLink();
+public interface EventInfo {
+
+    String getName();
+    Date getStartDate();
+    Date getEndDate();
+    String getDateFormat();
 }

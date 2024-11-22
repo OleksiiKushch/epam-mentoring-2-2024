@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0" xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
-    jcr:primaryType="cq:Page">
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0"
+          xmlns:cq="http://www.day.com/jcr/cq/1.0"
+          xmlns:jcr="http://www.jcp.org/jcr/1.0"
+          xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
+          jcr:primaryType="cq:Page">
     <jcr:content
-        jcr:primaryType="nt:unstructured"
-        sling:resourceType="wcm/core/components/policies/mappings">
-        <iparsys
-            cq:policy="wcm/foundation/components/iparsys/policy_1731889929179"
             jcr:primaryType="nt:unstructured"
-            sling:resourceType="wcm/core/components/policies/mapping"/>
+            sling:resourceType="wcm/core/components/policies/mappings">
+        <top-responsivegrid
+                cq:policy="wcm/foundation/components/top-responsivegrid/policy_someGeneral"
+                jcr:primaryType="nt:unstructured"
+                sling:resourceType="wcm/core/components/policies/mapping"/>
+        <bottom-responsivegrid
+                cq:policy="wcm/foundation/components/bottom-responsivegrid/policy_someGeneral_epamEvents"
+                jcr:primaryType="nt:unstructured"
+                sling:resourceType="wcm/core/components/policies/mapping"/>
     </jcr:content>
 </jcr:root>

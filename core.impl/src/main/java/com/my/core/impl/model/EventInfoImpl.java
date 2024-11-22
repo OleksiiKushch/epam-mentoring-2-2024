@@ -21,8 +21,6 @@ import java.util.Objects;
 )
 public class EventInfoImpl implements EventInfo {
 
-    @ValueMapValue
-    private String imageLink;
     @ValueMapValue(name = "event")
     private String resourcePath;
 
@@ -32,7 +30,6 @@ public class EventInfoImpl implements EventInfo {
     private String name;
     private Date startDate;
     private Date endDate;
-    private String link;
 
     @PostConstruct
     public void init() {
@@ -43,7 +40,6 @@ public class EventInfoImpl implements EventInfo {
                 name = event.getName();
                 startDate = event.getStartDate();
                 endDate = event.getEndDate();
-                link = event.getLink();
             }
         }
     }
@@ -64,17 +60,7 @@ public class EventInfoImpl implements EventInfo {
     }
 
     @Override
-    public String getLink() {
-        return link;
-    }
-
-    @Override
     public String getDateFormat() {
         return EventsConstants.EVENT_INFO_DATE_FROMAT;
-    }
-
-    @Override
-    public String imageLink() {
-        return imageLink;
     }
 }
