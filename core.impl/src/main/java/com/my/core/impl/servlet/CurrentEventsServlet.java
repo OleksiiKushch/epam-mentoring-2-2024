@@ -9,6 +9,7 @@ import org.apache.sling.api.SlingHttpServletResponse;
 import org.apache.sling.api.servlets.HttpConstants;
 import org.apache.sling.api.servlets.SlingSafeMethodsServlet;
 import org.apache.sling.servlets.annotations.SlingServletResourceTypes;
+import org.jetbrains.annotations.NotNull;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
@@ -55,7 +56,7 @@ public class CurrentEventsServlet extends SlingSafeMethodsServlet {
     private EventsService eventsService;
 
     @Override
-    protected void doGet(SlingHttpServletRequest request, SlingHttpServletResponse response) throws IOException {
+    protected void doGet(@NotNull SlingHttpServletRequest request, @NotNull SlingHttpServletResponse response) throws IOException {
         response.setContentType(GeneralConstants.MediaTypes.APPLICATION_JSON);
         String nowParameter = request.getParameter(EventsConstants.NOW_PARAMETER);
         LocalDateTime now;

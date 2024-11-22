@@ -7,5 +7,4 @@
             sling:resourceType="core/wcm/components/page/v3/page">
     </jcr:content>
     <epamevents/>
-    <currentevents/>
 </jcr:root>
