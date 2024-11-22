@@ -2,9 +2,10 @@
 
 ## Modules
 
-* [core:](core/README.md) Java bundle containing all core functionality like OSGi services, listeners or schedulers, as well as component-related Java code such as servlets or request filters.
-* [ui.apps:](ui.apps/README.md) contains the /apps (and /etc) parts of the project, ie JS&CSS clientlibs, components, and templates
-* [ui.content:](ui.content/README.md) contains sample content using the components from the ui.apps
+* core: Java bundle ("API" bundle) containing the contracts (Java interfaces) for core functionality.
+* core.impl: Java bundle containing all implementations of the core bundle functionality and more. This includes OSGi services, listeners or schedulers, as well as component-related Java code such as servlets or request filters.
+* ui.apps: contains the /apps (and /etc) parts of the project, ie JS&CSS clientlibs, components, and templates
+* ui.content: contains sample content using the components from the ui.apps
 * ui.config: contains runmode specific OSGi configs for the project
 * all: a single content package that embeds all of the compiled modules (bundles and content packages) including any vendor dependencies
 
@@ -50,6 +51,7 @@ The frontend module is made available using an [AEM ClientLib](https://helpx.ado
 A ClientLib will consist of the following files and directories:
 
 - `css/`: CSS files which can be requested in the HTML
+- `less/`: LESS (CSS preprocessor) files which can be requested in the HTML (like css/)
 - `css.txt` (tells AEM the order and names of files in `css/` so they can be merged)
 - `js/`: JavaScript files which can be requested in the HTML
 - `js.txt` (tells AEM the order and names of files in `js/` so they can be merged
