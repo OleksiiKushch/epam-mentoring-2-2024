@@ -1,37 +1,6 @@
-@import (reference) "/apps/epam-mentoring-2-2024/clientlibs/common/variables.less";
 @import "/libs/wcm/foundation/clientlibs/grid/grid_base.less";
 
-/* maximum amount of grid cells to be provided */
-@max_col: 12;
-
-/* default breakpoint */
 .aem-Grid {
-    .generate-grid(default, @max_col);
+    .generate-grid(default, 12);
     width: auto;
-}
-
-/* phone breakpoint */
-@media (max-width: 650px) {
-    .aem-Grid {
-        .generate-grid(phone, @max_col);
-    }
-}
-
-/* tablet breakpoint */
-@media (min-width: 651px) and (max-width: 1200px) {
-    .aem-Grid {
-        .generate-grid(tablet, @max_col);
-    }
-}
-
-.aem-GridColumn {
-    padding: 0 @grid-gutter-width/2;
-}
-
-/* TODO: find a better place for this */
-/* additional styling for components in grid */
-
-.aem-GridColumn.text.parbase p {
-    *padding: 0 20px;
-    text-align: justify;
 }
