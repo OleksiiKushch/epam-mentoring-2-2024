@@ -1,0 +1,47 @@
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0"
+          xmlns:cq="http://www.day.com/jcr/cq/1.0"
+          xmlns:jcr="http://www.jcp.org/jcr/1.0"
+          xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
+          xmlns:rep="internal"
+          jcr:mixinTypes="[rep:AccessControllable]"
+          jcr:primaryType="cq:Page">
+    <wcm jcr:primaryType="nt:unstructured">
+        <foundation jcr:primaryType="nt:unstructured">
+            <components jcr:primaryType="nt:unstructured">
+                <iparsys jcr:primaryType="nt:unstructured">
+                    <policy_someGeneral
+                            jcr:description="Policy that allows adding some general core components into the iparsys."
+                            jcr:primaryType="nt:unstructured"
+                            jcr:title="Some General Components"
+                            sling:resourceType="wcm/core/components/policy/policy"
+                            components="[/libs/wcm/foundation/components/image,/libs/wcm/foundation/components/textimage,/libs/wcm/foundation/components/text,/libs/wcm/foundation/components/title]">
+                        <jcr:content jcr:primaryType="nt:unstructured"/>
+                        <section jcr:primaryType="nt:unstructured"/>
+                    </policy_someGeneral>
+                </iparsys>
+                <top-responsivegrid jcr:primaryType="nt:unstructured">
+                    <policy_someGeneral
+                            jcr:description="Policy that allows adding some general core components into the responsivegrid."
+                            jcr:primaryType="nt:unstructured"
+                            jcr:title="Some General Components"
+                            sling:resourceType="wcm/core/components/policy/policy"
+                            components="[/libs/wcm/foundation/components/image,/libs/wcm/foundation/components/textimage,/libs/wcm/foundation/components/text,/libs/wcm/foundation/components/title]">
+                        <jcr:content jcr:primaryType="nt:unstructured"/>
+                        <section jcr:primaryType="nt:unstructured"/>
+                    </policy_someGeneral>
+                </top-responsivegrid>
+                <bottom-responsivegrid jcr:primaryType="nt:unstructured">
+                    <policy_someGeneral_epamEvents
+                            jcr:description="Policy that allows adding some general core and EPAM events (Event Info / With Image Component) components into the responsivegrid."
+                            jcr:primaryType="nt:unstructured"
+                            jcr:title="Some General and EPAM Events Components"
+                            sling:resourceType="wcm/core/components/policy/policy"
+                            components="[/libs/wcm/foundation/components/image,/libs/wcm/foundation/components/textimage,/libs/wcm/foundation/components/text,/libs/wcm/foundation/components/title,group:EPAM AEM Mentoring Program: Intermediate (season 2\, year 2024) - Content]">
+                        <jcr:content jcr:primaryType="nt:unstructured"/>
+                        <section jcr:primaryType="nt:unstructured"/>
+                    </policy_someGeneral_epamEvents>
+                </bottom-responsivegrid>
+            </components>
+        </foundation>
+    </wcm>
+</jcr:root>
