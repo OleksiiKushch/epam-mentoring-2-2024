@@ -2,6 +2,7 @@
           data-sly-use.clientlib="core/wcm/components/commons/v1/templates/clientlib.html">
     <meta charset="UTF-8">
     <title>${title}</title>
+    <sly data-sly-include="customheaderlibs.html"></sly>
     <sly data-sly-test="${!wcmmode.disabled}" data-sly-call="${clientlib.all @ categories = [
         'cq.authoring.page',
         'cq.shared'
@@ -11,5 +12,4 @@
     <!--/* Clientlibs that ensure the correct display of a component after unlocking,
     for types like "container", such as parsys or responsive grid. */-->
     <sly data-sly-call="${clientlib.css @ categories='epam.mentoring.base'}"></sly>
-    <sly data-sly-include="customfooterlibs.html"></sly>
 </template>
