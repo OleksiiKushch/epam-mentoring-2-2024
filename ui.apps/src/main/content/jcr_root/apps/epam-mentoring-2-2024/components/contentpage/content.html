@@ -1,0 +1,13 @@
+<div class="content">
+    <sly data-sly-test="${wcmmode.edit}">
+        <sly data-sly-use.templates="templates.html">
+            <div data-sly-call="${templates.currentPagePathTitle @ currentPagePath = currentPage.path}"></div>
+        </sly>
+    </sly>
+
+    <div data-sly-resource="${'./top-responsivegrid' @ resourceType='wcm/foundation/components/responsivegrid'}"></div>
+
+    <div data-sly-resource="${'./iparsys' @ resourceType='wcm/foundation/components/iparsys'}"></div>
+
+    <div data-sly-resource="${'./bottom-responsivegrid' @ resourceType='wcm/foundation/components/responsivegrid'}"></div>
+</div>
