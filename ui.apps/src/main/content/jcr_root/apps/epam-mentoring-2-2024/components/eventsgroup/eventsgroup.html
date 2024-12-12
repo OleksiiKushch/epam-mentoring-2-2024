@@ -1,0 +1,7 @@
+<sly data-sly-use.event="com.my.core.model.EventsGrop">
+    <div class="events-group">
+        <h2>Events Group Title: ${eventsGroup.title @ context='text'}</h2>
+        <p>Events Group Description: ${event.dateFormat @ format=event.startDate, type='date'}</p>
+    </div>
+</sly>
+

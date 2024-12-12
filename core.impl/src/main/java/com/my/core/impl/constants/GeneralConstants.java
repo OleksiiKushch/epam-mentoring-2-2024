@@ -7,6 +7,7 @@ public class GeneralConstants {
     public static final String UNDERSCORE = "_";
     public static final String DOT = ".";
     public static final String ASTERISK = "*";
+    public static final String EQUALS = "=";
 
     public static final String HTML_EXTENSION = DOT + Extensions.HTML;
     public static final String CATCH_ALL = SLASH + ASTERISK;
