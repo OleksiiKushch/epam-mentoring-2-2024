@@ -34,20 +34,10 @@ $(document).on('foundation-contentloaded', (event) => {
   function registerSubmitHandler() {
     const dialogSubmit = $target.find('.cq-dialog-submit').get(FIRST_INDEX);
     $(dialogSubmit).on('click', () => {
-
-        let allMultifieldItemsValid = true;
-        const $multifieldItems = $target.find('.coral3-Multifield-item');
-        $multifieldItems.each(function() {
-            if ($(this).find('.is-invalid').length > 0) {
-                allMultifieldItemsValid = false;
-                return false;
-            }
-        });
-
-        if (!allMultifieldItemsValid) {
-            console.error('Invalid form submission.');
-            return;
-        }
+      const $invalidDialogTabs = $target.find('.coral3-Tab[invalid]');
+      if ($invalidDialogTabs.length > 0) {
+        return;
+      }
 
       const $multifieldChangedItems = $target
         .find('.eventselector-multifield')
@@ -89,8 +79,8 @@ $(document).on('foundation-contentloaded', (event) => {
         const path = $(e.target).val();
 
         if (!isValidatePath(path)) {
-        return;
-      }
+          return;
+        }
 
         $.ajax({
           url: `${path}.json`,
@@ -114,13 +104,13 @@ $(document).on('foundation-contentloaded', (event) => {
     return $target.get(FIRST_INDEX).classList.contains('eventselector-multifield');
   }
 
-  // Simple validation before making AJAX requests to prevent them if the path is empty
-  // TODO: Maybe add some additional validation, such as checking for prohibited characters
+  // Simple validation before making AJAX requests to prevent them if the path is empty.
+  // TODO: Maybe add some additional validation, such as checking for prohibited characters.
   function isValidatePath(path) {
     if (!path) {
-    return false;
-  }
-  return true;
+      return false;
+    }
+    return true;
   }
 
   function prepareRequestDataForSaveEvent($multifieldItem) {

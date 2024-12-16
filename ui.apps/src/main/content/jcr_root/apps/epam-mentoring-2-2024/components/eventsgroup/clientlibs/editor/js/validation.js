@@ -69,9 +69,22 @@
     }
   }
 
+  const dialogStack = [];
+
   function showErrorDialog(title, message) {
+    const dialog = createErrorDialog(title, message);
+
+    const MAX_VISIBLE_DIALOGS = 3;
+    const visibleDialogCount = Math.min(dialogStack.length, MAX_VISIBLE_DIALOGS);
+    adjustDialogOffsets(dialogStack, visibleDialogCount);
+
+    document.body.appendChild(dialog);
+    dialog.show();
+  }
+
+  function createErrorDialog(title, message) {
     const dialog = new Coral.Dialog().set({
-      id: 'validation-error-dialog',
+      id: `validation-error-dialog-${dialogStack.length}`,
       variant: 'error',
       closable: 'on',
       header: {
@@ -85,7 +98,24 @@
       },
     });
 
-    document.body.appendChild(dialog);
-    dialog.show();
+    dialog.on('coral-overlay:close', () => {
+      dialogStack.shift();
+    });
+
+    dialogStack.unshift(dialog);
+
+    return dialog;
+  }
+
+  function adjustDialogOffsets(stack, count) {
+    const TOP_OFFSET = 8;
+    let topOffset = (count - 1) * TOP_OFFSET;
+    let leftOffset = count - 1;
+
+    for (let i = 0; i < count; i++) {
+      stack[i].style.cssText = `top: ${topOffset}%; left: ${leftOffset}%;`;
+      topOffset -= TOP_OFFSET;
+      leftOffset--;
+    }
   }
 })();
