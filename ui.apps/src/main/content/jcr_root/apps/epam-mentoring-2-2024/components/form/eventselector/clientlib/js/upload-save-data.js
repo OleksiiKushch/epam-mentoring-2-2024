@@ -5,37 +5,61 @@ $(document).on('foundation-contentloaded', (event) => {
   let $eventSelectorMultifields;
   if (isEventselectorMultifield($target)) {
     $eventSelectorMultifields = $target;
+    const $newMultifieldItem = $eventSelectorMultifields.find('.coral3-Multifield-item').last();
+    $newMultifieldItem.addClass('changed');
+    registerUploadDataHandler($newMultifieldItem);
   } else {
     $eventSelectorMultifields = $target.find('.eventselector-multifield');
-    markExistsEventsAsNotChanged($eventSelectorMultifields);
+    registerChangeItemHandler($eventSelectorMultifields);
     registerSubmitHandler();
-  }
-  registerUploadDataHandler($eventSelectorMultifields);
-
-  function markExistsEventsAsNotChanged($eventSelectorMultifields) {
-    $eventSelectorMultifields.addClass('not_changed');
+    registerUploadDataHandler($eventSelectorMultifields.find('.coral3-Multifield-item'));
   }
 
-  // Remove the `not_changed` class if a field within `eventSelectorMultifield` with this class has been modified
+  function registerChangeItemHandler($eventSelectorMultifields) {
+    $eventSelectorMultifields.find('.coral-Form-field').each(function () {
+      const $multifieldItemField = $(this);
+      $multifieldItemField.data('initial-value', $multifieldItemField.val());
+      $multifieldItemField.on('change', function (e) {
+        const $self = $(e.target);
+        const initialValue = $self.data('initial-value');
+        const currentValue = $self.val();
+        if (initialValue !== currentValue) {
+          const $multifieldItem = $(e.target.closest('.coral3-Multifield-item'));
+          $multifieldItem.addClass('changed');
+        }
+      });
+    });
+  }
 
   function registerSubmitHandler() {
     const dialogSubmit = $target.find('.cq-dialog-submit').get(FIRST_INDEX);
     $(dialogSubmit).on('click', () => {
 
-      // check if dialog is valid
+        let allMultifieldItemsValid = true;
+        const $multifieldItems = $target.find('.coral3-Multifield-item');
+        $multifieldItems.each(function() {
+            if ($(this).find('.is-invalid').length > 0) {
+                allMultifieldItemsValid = false;
+                return false;
+            }
+        });
 
-      const $multifieldItems = $target
-        .find('.eventselector-multifield:not(.not-changed)') // .eventselector-multifield.changed
-        .find('.coral3-Multifield-item');
-      saveEventData($multifieldItems);
+        if (!allMultifieldItemsValid) {
+            console.error('Invalid form submission.');
+            return;
+        }
 
-      async function saveEventData($multifieldItems) {
-        for (let i = 0; i < $multifieldItems.length; i++) {
-          const $multifieldItem = $($multifieldItems[i]);
+      const $multifieldChangedItems = $target
+        .find('.eventselector-multifield')
+        .find('.coral3-Multifield-item.changed');
+      saveEventData($multifieldChangedItems);
+
+      async function saveEventData($multifieldChangedItems) {
+        for (let i = 0; i < $multifieldChangedItems.length; i++) {
+          const $multifieldItem = $($multifieldChangedItems.get(i));
           const path = getEventPath($multifieldItem).value;
 
-          // Validate path
-          if (!path) {
+          if (!isValidatePath(path)) {
             return;
           }
 
@@ -57,17 +81,16 @@ $(document).on('foundation-contentloaded', (event) => {
     });
   }
 
-  function registerUploadDataHandler($eventSelectorMultifields) {
-    $eventSelectorMultifields.find('.coral3-Multifield-item').each(function () {
+  function registerUploadDataHandler($multifieldItem) {
+    $multifieldItem.each(function () {
       const $multifieldItem = $(this);
       const eventPath = getEventPath($multifieldItem);
       $(eventPath).on('change', (e) => {
         const path = $(e.target).val();
 
-        // Validate path
-        if (!path) {
-          return;
-        }
+        if (!isValidatePath(path)) {
+        return;
+      }
 
         $.ajax({
           url: `${path}.json`,
@@ -89,6 +112,15 @@ $(document).on('foundation-contentloaded', (event) => {
 
   function isEventselectorMultifield($target) {
     return $target.get(FIRST_INDEX).classList.contains('eventselector-multifield');
+  }
+
+  // Simple validation before making AJAX requests to prevent them if the path is empty
+  // TODO: Maybe add some additional validation, such as checking for prohibited characters
+  function isValidatePath(path) {
+    if (!path) {
+    return false;
+  }
+  return true;
   }
 
   function prepareRequestDataForSaveEvent($multifieldItem) {

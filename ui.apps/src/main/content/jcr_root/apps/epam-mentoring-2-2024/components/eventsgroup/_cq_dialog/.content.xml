@@ -180,6 +180,7 @@
                                                                     type="datetime"
                                                                     displayedFormat="ddd MMM DD yyyy HH:mm:ss [GMT]Z"
                                                                     required="{Boolean}true"
+                                                                    validation="event-endDate-validation"
                                                                     name="eventEndDate"/>
                                                         </eventselector>
                                                     </items>
