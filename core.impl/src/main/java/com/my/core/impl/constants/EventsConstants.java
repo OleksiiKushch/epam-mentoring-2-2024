@@ -18,4 +18,17 @@ public class EventsConstants {
     public static final String EPM_EVENT = "epm:event";
 
     public static final String EPM_EVENT_NODE_PREDICATE = "epmEventNodePredicate";
+
+    public static final String EVENT_NAME_PROPERTY = "name";
+    public static final String EVENT_START_DATE_PROPERTY = "startDate";
+    public static final String EVENT_END_DATE_PROPERTY = "endDate";
+
+    public static final String EVENTS_GROUP_ITEMS_ROOT_NODE_NAME = "events";
+
+    public static final String EVENTS_GROUP_ITEM_PATH_PROPERTY = "eventPath";
+    public static final String EVENTS_GROUP_ITEM_NAME_PROPERTY = "eventName";
+    public static final String EVENTS_GROUP_ITEM_START_DATE_PROPERTY = "eventStartDate";
+    public static final String EVENTS_GROUP_ITEM_END_DATE_PROPERTY = "eventEndDate";
+
+    public static final String EVENTS_GROUP_SLING_RESOURCE_TYPE = "epam-mentoring-2-2024/components/eventsgroup";
 }

@@ -2,7 +2,9 @@ package com.my.core.impl.utils;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.Calendar;
 import java.util.Date;
+import java.util.GregorianCalendar;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
@@ -21,5 +23,11 @@ public class GeneralUtils {
         return date.toInstant()
                 .atZone(ZoneId.systemDefault())
                 .toLocalDateTime();
+    }
+
+    public static Calendar toGregorianCalendar(Date date) {
+        Calendar result = new GregorianCalendar();
+        result.setTime(date);
+        return result;
     }
 }

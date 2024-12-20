@@ -20,11 +20,17 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
 
+// TODO: add some documentation
 // TODO: Investigate how it works and possibly find a better solution.
+// TODO: After reloading the bundle (for example, build and deploy new code from the project, or simply stop and run the AEM instance),
+//  it doesn't work. Possible problems:
+//  - dynamic pattern;
+//  - incorrect pattern;
+//  - second filter related to this request (this).
 @Component (service = Filter.class)
 @SlingServletFilter (
         scope = SlingServletFilterScope.REQUEST,
-        pattern = EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH + GeneralConstants.CATCH_ALL,
+        pattern = EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH,
         methods = HttpConstants.METHOD_POST
 )
 public class RedirectionAfterCreationEventFilter implements Filter {

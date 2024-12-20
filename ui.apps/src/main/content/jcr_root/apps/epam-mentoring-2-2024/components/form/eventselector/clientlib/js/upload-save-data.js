@@ -53,6 +53,15 @@ $(document).on('foundation-contentloaded', (event) => {
             return;
           }
 
+          // Consider making an additional request to fetch the actual event data and compare it with the current values in the dialog fields.
+          // This can help avoid unnecessary requests to update event data and prevent updating all existing responsive components associated with the same event,
+          // if the data has not actually changed (e.g., when changes are reverted to their original state before submission).
+          // This issue also occurs when a new item (event) is added, and the data is pulled by path.
+          // In such cases, the dialog fields are updated with the fetched data, even though this data is already current and unchanged.
+          // To address this, we could ensure that a multifield item is not marked as changed immediately after upload,
+          // but only after an actual modification to one of the item's fields.
+          // However, in this case, we also need to handle the scenario where a new event is added (e.g., the path changes),
+          // and the data needs to be saved as new event.
           try {
             const response = await $.ajax({
               url: path,
@@ -106,6 +115,7 @@ $(document).on('foundation-contentloaded', (event) => {
 
   // Simple validation before making AJAX requests to prevent them if the path is empty.
   // TODO: Maybe add some additional validation, such as checking for prohibited characters.
+  // TODO: Perform normal validation, because by default, before submission, it doesn't highlight empty required fields as errors. This only happens after submission.
   function isValidatePath(path) {
     if (!path) {
       return false;
@@ -118,7 +128,9 @@ $(document).on('foundation-contentloaded', (event) => {
       'jcr:primaryType': 'epm:event',
       name: getEventName($multifieldItem).value,
       startDate: getEventStartDate($multifieldItem).value,
+      'startDate@TypeHint': 'Date',
       endDate: getEventEndDate($multifieldItem).value,
+      'endDate@TypeHint': 'Date',
     };
   }
 
