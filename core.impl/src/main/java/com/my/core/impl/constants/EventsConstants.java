@@ -25,6 +25,8 @@ public class EventsConstants {
 
     public static final String EVENTS_GROUP_ITEMS_ROOT_NODE_NAME = "events";
 
+    public static final String ROOT_PATH_EVENTS_GROUP_DIALOG_VARIABLE = "eventsRootPath";
+
     public static final String EVENTS_GROUP_ITEM_PATH_PROPERTY = "eventPath";
     public static final String EVENTS_GROUP_ITEM_NAME_PROPERTY = "eventName";
     public static final String EVENTS_GROUP_ITEM_START_DATE_PROPERTY = "eventStartDate";

@@ -4,6 +4,7 @@ import com.my.core.config.EventsConfiguration;
 import com.my.core.impl.constants.EventsConstants;
 import com.my.core.impl.constants.GeneralConstants;
 import com.my.core.impl.filter.RedirectionAfterCreationEventFilter;
+import com.my.core.impl.filter.SyncEventsAfterUpdateFilter;
 import org.apache.sling.engine.EngineConstants;
 import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.component.annotations.Activate;
@@ -32,7 +33,7 @@ public class EventsConfigurationImpl implements EventsConfiguration {
     protected void activate(Configuration configuration) throws IOException {
         // TODO: Validate configuration attributes, and use default values where possible if they are incorrect (invalid).
         //  `rootPath`
-        //   The path should exist, or, if it does not exist, may be attempt to prepare (complete) the path
+        //   The path should exist, or, if it does not exist, an attempt may be made to prepare (complete) the path
         //   by creating missing segments (recommended node type: `nt:unstructured` or `sling:Folder`).
         //   So, additional validation restrictions:
         //   - Must start with a slash (`/`);
@@ -43,6 +44,7 @@ public class EventsConfigurationImpl implements EventsConfiguration {
         //   - Should not be in the root path (`/`), so it should have at least one segment, e.g., `/var`.
         this.configuration = configuration;
         updateRedirectionAfterCreationFilterConfiguration();
+        updateSyncEventsAfterUpdateFilterConfiguration();
         updateEnsureServiceUser();
     }
 
@@ -52,7 +54,20 @@ public class EventsConfigurationImpl implements EventsConfiguration {
         if (Objects.nonNull(config)) {
             Dictionary<String, Object> properties = config.getProperties();
             if (Objects.nonNull(properties)) {
-                properties.put(EngineConstants.SLING_FILTER_PATTERN, formUpdatedRootPath());
+                properties.put(EngineConstants.SLING_FILTER_PATTERN, configuration.rootPath());
+            }
+            config.update(properties);
+        }
+    }
+
+    // TODO: Refactor this to remove duplication (common) code.
+    private void updateSyncEventsAfterUpdateFilterConfiguration() throws IOException {
+        org.osgi.service.cm.Configuration config = configAdmin.getConfiguration(SyncEventsAfterUpdateFilter.class.getName());
+        // TODO: add logging
+        if (Objects.nonNull(config)) {
+            Dictionary<String, Object> properties = config.getProperties();
+            if (Objects.nonNull(properties)) {
+                properties.put(EngineConstants.SLING_FILTER_PATTERN, configuration.rootPath() + GeneralConstants.CATCH_ALL);
             }
             config.update(properties);
         }
@@ -72,10 +87,6 @@ public class EventsConfigurationImpl implements EventsConfiguration {
                 config.update(properties);
             }
         }
-    }
-
-    private String formUpdatedRootPath() {
-        return configuration.rootPath() + GeneralConstants.CATCH_ALL;
     }
 
     @Override
