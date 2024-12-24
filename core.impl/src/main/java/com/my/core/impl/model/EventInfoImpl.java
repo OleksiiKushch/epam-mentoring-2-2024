@@ -17,6 +17,7 @@ import java.util.Objects;
 @Model (
         adaptables = Resource.class,
         adapters = EventInfo.class,
+        resourceType = "epam-mentoring-2-2024/components/eventinfo",
         defaultInjectionStrategy = DefaultInjectionStrategy.OPTIONAL
 )
 public class EventInfoImpl implements EventInfo {

@@ -1,7 +1,21 @@
-<sly data-sly-use.event="com.my.core.model.EventsGrop">
-    <div class="events-group">
-        <h2>Events Group Title: ${eventsGroup.title @ context='text'}</h2>
-        <p>Events Group Description: ${event.dateFormat @ format=event.startDate, type='date'}</p>
-    </div>
+<sly data-sly-use.eventsGroup="com.my.core.model.EventsGrop"
+     data-sly-use.templates="core/wcm/components/commons/v1/templates.html">
+    <sly data-sly-test="${eventsGroup.title}">
+        <div class="events-group">
+            <h2><span class="label">Events Group Title:</span> <span class="value">${eventsGroup.title @ context='text'}</span></h2>
+            <span class="label">Events Group Description:</span>
+            <div class="value">${eventsGroup.description ? eventsGroup.description : '<p>...</p>' @ context='html'}</div>
+            <ul>
+                <sly data-sly-list.eventInfo="${eventsGroup.events}">
+                    <li>
+                        <h3><span class="label">Event Name:</span> <span class="value">${eventInfo.name @ context='text'}</span></h3>
+                        <p><span class="label">Event Start Date:</span> <span class="value">${eventInfo.dateFormat @ format=eventInfo.startDate, type='date'}</span></p>
+                        <p><span class="label">Event End Date:</span> <span class="value">${eventInfo.dateFormat @ format=eventInfo.endDate, type='date'}</span></p>
+                    </li>
+                </sly>
+            </ul>
+        </div>
+    </sly>
 </sly>
+<sly data-sly-call="${templates.placeholder @ isEmpty = !eventsGroup.title}"></sly>
 
