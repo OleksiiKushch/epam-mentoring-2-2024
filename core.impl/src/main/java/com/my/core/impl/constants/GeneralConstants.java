@@ -33,12 +33,13 @@ public class GeneralConstants {
 
     public static class DefaultSlingPostServlet {
         public static final String OPERATION_PARAM = ":operation";
-        public static final String REDIRECT_PARAM = ":redirect";
     }
 
     public static final String ACS_ENSURE_SERVICE_USER_CLASS_NAME = "com.adobe.acs.commons.users.impl.EnsureServiceUser";
     public static final String ACES_ACS_ENSURE_SERVICE_USER_CONFIG_ATTR = "aces";
     public static final String ALLOW_READ_ACES_TEMPLATE = "type=allow;privileges=jcr:read;path=";
+
+    public static final String PREDICATE_NAME_PROPERTY = "predicate.name";
 
     public static final String SLING_RESOURCE_TYPE_PROPERTY = "sling:resourceType";
 

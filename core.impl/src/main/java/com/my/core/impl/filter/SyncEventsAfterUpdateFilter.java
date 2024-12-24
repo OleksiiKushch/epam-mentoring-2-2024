@@ -40,7 +40,15 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
 
-// TODO: add some documentation
+/**
+ * A filter that handles requests for <b>updating</b> nodes (events) using the <i>Sling Default POST Servlet</i>.
+ * <p>
+ * It listens for requests on specific paths, applying a default value defined by the {@code pattern} filter property.
+ * This default value can be dynamically modified through OSGi configuration.
+ * </p>
+ * @see     com.my.core.impl.config.EventsConfigurationImpl
+ * @see     com.my.core.impl.filter.RedirectionAfterCreationEventFilter
+ */
 @Component (service = Filter.class)
 @SlingServletFilter (
         scope = SlingServletFilterScope.REQUEST,
@@ -96,27 +104,12 @@ public class SyncEventsAfterUpdateFilter implements Filter {
     }
 
     private boolean isUpdateRequest(SlingHttpServletRequest slingRequest, int status) {
-
         // Update requests with the Sling Default POST Servlet don't have the `:operation` parameter.
         // It is guaranteed that this is not a `delete` operation with the Sling Default POST Servlet.
         if (Objects.isNull(slingRequest.getParameter(GeneralConstants.DefaultSlingPostServlet.OPERATION_PARAM))) {
-
             // It is also not a `create` operation because it returns a 201 status code, not a 200 (OK) status code like an `update` operation.
-            if (status == HttpServletResponse.SC_OK) {
-                return true;
-            }
-
-            // Also, if it's a redirect (302), it usually does not redirect to a different location and stays with the same resource.
-            // However, this is optional, and I think it should not be considered and should be removed.
-            if (status == HttpServletResponse.SC_FOUND) {
-                String redirectPath = slingRequest.getParameter(GeneralConstants.DefaultSlingPostServlet.REDIRECT_PARAM);
-                if (Objects.nonNull(redirectPath)) {
-                    return redirectPath.startsWith(slingRequest.getResource().getPath());
-                }
-                return false;
-            }
+            return status == HttpServletResponse.SC_OK;
         }
-
         return false;
     }
 

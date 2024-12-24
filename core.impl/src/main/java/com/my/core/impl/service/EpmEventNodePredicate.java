@@ -19,7 +19,7 @@ import javax.jcr.RepositoryException;
         property = {
                 Constants.SERVICE_DESCRIPTION + GeneralConstants.EQUALS +
                         "Predicate for nodes where `jcr:primaryType` is `epm:event`.",
-                "predicate.name" + GeneralConstants.EQUALS + EventsConstants.EPM_EVENT_NODE_PREDICATE
+                GeneralConstants.PREDICATE_NAME_PROPERTY + GeneralConstants.EQUALS + EventsConstants.EPM_EVENT_NODE_PREDICATE
         }
 )
 public class EpmEventNodePredicate extends AbstractNodePredicate implements Predicate {

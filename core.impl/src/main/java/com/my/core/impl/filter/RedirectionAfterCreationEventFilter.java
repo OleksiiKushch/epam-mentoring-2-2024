@@ -20,13 +20,17 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
 
-// TODO: add some documentation
-// TODO: Investigate how it works and possibly find a better solution.
-// TODO: After reloading the bundle (for example, build and deploy new code from the project, or simply stop and run the AEM instance),
-//  it doesn't work. Possible problems:
-//  - dynamic pattern;
-//  - incorrect pattern;
-//  - second filter related to this request (this).
+// TODO: Investigate how it works and possibly find a better solution (see also: com.my.core.impl.filter.SyncEventsAfterUpdateFilter).
+
+/**
+ * A filter that handles requests for <b>creating</b> nodes (events) using the <i>Sling Default POST Servlet</i>.
+ * <p>
+ * It listens for requests on specific paths, applying a default value defined by the {@code pattern} filter property.
+ * This default value can be dynamically modified through OSGi configuration.
+ * </p>
+ * @see     com.my.core.impl.config.EventsConfigurationImpl
+ * @see     com.my.core.impl.filter.SyncEventsAfterUpdateFilter
+ */
 @Component (service = Filter.class)
 @SlingServletFilter (
         scope = SlingServletFilterScope.REQUEST,

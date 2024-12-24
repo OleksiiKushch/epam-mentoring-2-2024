@@ -62,6 +62,9 @@ $(document).on('foundation-contentloaded', (event) => {
           // but only after an actual modification to one of the item's fields.
           // However, in this case, we also need to handle the scenario where a new event is added (e.g., the path changes),
           // and the data needs to be saved as new event.
+          // TODO: Restrict path selection in some way (validate it or limit subsequent processing),
+          //  because the current implementation can create a new node (event) anywhere along any path,
+          //  or update any existing node (overwriting existing properties and adding new ones).
           try {
             const response = await $.ajax({
               url: path,
