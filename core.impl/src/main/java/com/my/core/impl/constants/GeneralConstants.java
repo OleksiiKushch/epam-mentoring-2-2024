@@ -10,7 +10,9 @@ public class GeneralConstants {
     public static final String EQUALS = "=";
 
     public static final String HTML_EXTENSION = DOT + Extensions.HTML;
-    public static final String CATCH_ALL = SLASH + DOT + ASTERISK;
+    public static final String WILDCARD_ANY_SUFFIX = DOT + ASTERISK;
+    public static final String WILDCARD_ANY_SEGMENT = SLASH + WILDCARD_ANY_SUFFIX;
+    public static final String WILDCARD_ANY_AMOUNT_OF_SEGMENTS = WILDCARD_ANY_SEGMENT + SLASH;
 
     public static class Extensions {
         public static final String HTML = "html";

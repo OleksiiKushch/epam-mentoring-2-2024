@@ -67,7 +67,7 @@ public class EventsConfigurationImpl implements EventsConfiguration {
         if (Objects.nonNull(config)) {
             Dictionary<String, Object> properties = config.getProperties();
             if (Objects.nonNull(properties)) {
-                properties.put(EngineConstants.SLING_FILTER_PATTERN, configuration.rootPath() + GeneralConstants.CATCH_ALL);
+                properties.put(EngineConstants.SLING_FILTER_PATTERN, configuration.rootPath() + GeneralConstants.WILDCARD_ANY_SEGMENT);
             }
             config.update(properties);
         }

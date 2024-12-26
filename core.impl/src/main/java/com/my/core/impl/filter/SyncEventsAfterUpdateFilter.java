@@ -52,7 +52,7 @@ import java.util.Objects;
 @Component (service = Filter.class)
 @SlingServletFilter (
         scope = SlingServletFilterScope.REQUEST,
-        pattern = EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH + GeneralConstants.CATCH_ALL,
+        pattern = EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH + GeneralConstants.WILDCARD_ANY_SEGMENT,
         methods = HttpConstants.METHOD_POST
 )
 public class SyncEventsAfterUpdateFilter implements Filter {

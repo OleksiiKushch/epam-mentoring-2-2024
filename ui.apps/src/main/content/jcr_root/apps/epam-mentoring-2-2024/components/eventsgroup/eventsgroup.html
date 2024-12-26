@@ -3,8 +3,10 @@
     <sly data-sly-test="${eventsGroup.title}">
         <div class="events-group">
             <h2><span class="label">Events Group Title:</span> <span class="value">${eventsGroup.title @ context='text'}</span></h2>
-            <span class="label">Events Group Description:</span>
-            <div class="value">${eventsGroup.description ? eventsGroup.description : '<p>...</p>' @ context='html'}</div>
+            <sly data-sly-test="${eventsGroup.description}">
+                <span class="label">Events Group Description:</span>
+                <div class="value">${eventsGroup.description @ context='html'}</div>
+            </sly>
             <ul>
                 <sly data-sly-list.eventInfo="${eventsGroup.events}">
                     <li>

@@ -32,5 +32,6 @@ public class EventsConstants {
     public static final String EVENTS_GROUP_ITEM_START_DATE_PROPERTY = "eventStartDate";
     public static final String EVENTS_GROUP_ITEM_END_DATE_PROPERTY = "eventEndDate";
 
-    public static final String EVENTS_GROUP_SLING_RESOURCE_TYPE = "epam-mentoring-2-2024/components/eventsgroup";
+    public static final String EVENTSGROUP_COMPONENT_NAME = "eventsgroup";
+    public static final String EVENTS_GROUP_SLING_RESOURCE_TYPE = "epam-mentoring-2-2024/components/" + EVENTSGROUP_COMPONENT_NAME;
 }
