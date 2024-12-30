@@ -108,7 +108,19 @@ public class SyncEventsAfterUpdateFilter implements Filter {
         // It is guaranteed that this is not a `delete` operation with the Sling Default POST Servlet.
         if (Objects.isNull(slingRequest.getParameter(GeneralConstants.DefaultSlingPostServlet.OPERATION_PARAM))) {
             // It is also not a `create` operation because it returns a 201 status code, not a 200 (OK) status code like an `update` operation.
-            return status == HttpServletResponse.SC_OK;
+            if (status == HttpServletResponse.SC_OK) {
+                return true;
+            }
+
+            // Request to update from old console (`/content/epam-mentoring-2-2024/epamevents/_jcr_content/<event_id>.html`).
+            if (status == HttpServletResponse.SC_FOUND) {
+                String redirectPath = slingRequest.getParameter(GeneralConstants.DefaultSlingPostServlet.REDIRECT_PARAM);
+                if (Objects.nonNull(redirectPath)) {
+                    // On the following page, it does not redirect to a different location and stays with the same resource.
+                    return redirectPath.startsWith(slingRequest.getResource().getPath());
+                }
+                return false;
+            }
         }
         return false;
     }

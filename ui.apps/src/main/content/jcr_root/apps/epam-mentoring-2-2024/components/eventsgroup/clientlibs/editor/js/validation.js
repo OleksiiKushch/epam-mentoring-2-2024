@@ -1,5 +1,28 @@
 (function () {
+  const FIRST_INDEX = 0;
+  const EMPTY_STRING = '';
+
   const registry = $(window).adaptTo('foundation-registry');
+
+  // TODO: Trigger validation after delete item.
+  registry.register('foundation.validation.validator', {
+    selector: '[data-validation=event-path-validation]',
+    validate: function (element) {
+      return validatePath(element);
+    },
+  });
+
+  registry.register('foundation.validation.validator', {
+    selector: '[data-validation=event-name-validation]',
+    validate: function (element) {
+      const $element = $(element);
+      const value = $element.val();
+
+      if (value.trim() === EMPTY_STRING) {
+        return 'The name cannot be blank.';
+      }
+    },
+  });
 
   registry.register('foundation.validation.validator', {
     selector: '[data-validation=event-startDate-validation]',
@@ -25,6 +48,47 @@
     },
   });
 
+  function validatePath(element) {
+    const $element = $(element);
+    const value = $element.val();
+
+    if (value.trim() === EMPTY_STRING) {
+      return 'The path cannot be blank.';
+    }
+
+    // TODO: Maybe add some additional validation, such as checking for prohibited characters.
+
+    return validateDuplicationItemsByPath($element);
+  }
+
+  // TODO: Correct / refactoring / improve handling
+  function validateDuplicationItemsByPath($element) {
+    const value = $element.val();
+
+    const multifieldItemId = $element.closest('coral-multifield-item').get(FIRST_INDEX).id;
+    const $multifield = $element.closest('coral-multifield');
+
+    const $otherEventsPathFields = $multifield
+      .find(`coral-multifield-item:not([id="${multifieldItemId}"])`)
+      .find('input[name$="eventPath"]');
+
+    let isInvalid = false;
+    $otherEventsPathFields.each(function () {
+      const $otherEventPathField = $(this);
+      if ($otherEventPathField.val() === value) {
+        showErrorDialog(
+          'Event Is Already Selected',
+          `An event with the path '${value}' is already present in this event group!`
+        );
+        isInvalid = true;
+      }
+    });
+
+    if (isInvalid) {
+      return EVENT_ALREADY_SELECTED_ERROR_MESSAGE;
+    }
+  }
+
   function validateDate(element, relatedDateSelector, compareFn, errorMessage) {
     const $element = $(element);
     const value = $element.val();
@@ -45,30 +109,30 @@
           return errorFromDatesDifference;
         }
 
-        if (!$relatedDatePicker.data('manual-trigger') && relatedDateValue !== value) {
-          $relatedDatePicker.data('manual-trigger', true);
-          $relatedDatePicker.trigger('change');
-          $relatedDatePicker.data('manual-trigger', false);
-        }
+        // Manual trigger validation to remove the backlight error if it was present before.
+        // TODO: Or somehow make it valid without triggering anything.
+        manualTriggerChanges($relatedDatePicker);
       }
     }
   }
 
   function validateDifferenceBetweenDates(firstDateStr, secondDateStr) {
-    const DAY_IN_MILLISECONDS = 1000 * 3600 * 24;
-    const ERROR_MESSAGE = 'The difference between the start and end dates must not exceed 3 days.';
+    const DAY_IN_MILLISECONDS = 86_400_000; // 1000 ms * 60 sec * 60 min * 24 hr
+    const MAX_EVENT_DURATION_DAYS = 3;
+    const ERROR_MESSAGE = `The difference between the start and end dates must not exceed ${MAX_EVENT_DURATION_DAYS} days.`;
 
     const firstDate = new Date(firstDateStr);
     const secondDate = new Date(secondDateStr);
     const diffInTime = Math.abs(secondDate.getTime() - firstDate.getTime());
     const diffInDays = diffInTime / DAY_IN_MILLISECONDS;
 
-    if (diffInDays > 3) {
+    if (diffInDays > MAX_EVENT_DURATION_DAYS) {
       showErrorDialog('Invalid Date Range', ERROR_MESSAGE);
       return ERROR_MESSAGE;
     }
   }
 
+  // TODO: Move to separate client lib.
   const dialogStack = [];
 
   function showErrorDialog(title, message) {

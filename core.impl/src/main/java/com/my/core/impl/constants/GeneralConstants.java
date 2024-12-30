@@ -35,6 +35,7 @@ public class GeneralConstants {
 
     public static class DefaultSlingPostServlet {
         public static final String OPERATION_PARAM = ":operation";
+        public static final String REDIRECT_PARAM = ":redirect";
     }
 
     public static final String ACS_ENSURE_SERVICE_USER_CLASS_NAME = "com.adobe.acs.commons.users.impl.EnsureServiceUser";

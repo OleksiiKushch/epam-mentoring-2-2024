@@ -157,12 +157,14 @@
                                                                     rootPath="${eventsRootPath}"
                                                                     predicate="epmEventNodePredicate"
                                                                     required="{Boolean}true"
+                                                                    validation="event-path-validation"
                                                                     name="eventPath"/>
                                                             <eventName
                                                                     jcr:primaryType="nt:unstructured"
                                                                     sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
                                                                     emptyText="Event Name"
                                                                     required="{Boolean}true"
+                                                                    validation="event-name-validation"
                                                                     name="eventName"/>
                                                             <eventStartDate
                                                                     jcr:primaryType="nt:unstructured"
