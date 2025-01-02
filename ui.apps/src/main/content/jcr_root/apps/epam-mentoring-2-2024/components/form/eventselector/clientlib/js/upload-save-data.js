@@ -53,12 +53,15 @@ const EVENT_ALREADY_SELECTED_ERROR_MESSAGE = 'An event with this path is already
     if (isEventselectorMultifield($target)) {
       $eventSelectorMultifields = $target;
       const $newMultifieldItem = $eventSelectorMultifields.find('.coral3-Multifield-item').last();
-      registerChangeItemHandler($newMultifieldItem);
+      registerChangeItemHandler($newMultifieldItem.find('.coral-Form-field'));
+      registerRemoveMultifieldItemHandler($newMultifieldItem);
       registerUploadDataHandler($newMultifieldItem);
     } else {
       $eventSelectorMultifields = $target.find('.eventselector-multifield');
       registerChangeItemHandler($eventSelectorMultifields.find('.coral-Form-field'));
-      registerUploadDataHandler($eventSelectorMultifields.find('.coral3-Multifield-item'));
+      const $multifieldItems = $eventSelectorMultifields.find('.coral3-Multifield-item');
+      registerRemoveMultifieldItemHandler($multifieldItems);
+      registerUploadDataHandler($multifieldItems);
     }
 
     function registerChangeItemHandler($eventSelectorMultifieldFields) {
@@ -77,12 +80,37 @@ const EVENT_ALREADY_SELECTED_ERROR_MESSAGE = 'An event with this path is already
       });
     }
 
+    function registerRemoveMultifieldItemHandler($multifieldItems) {
+      $multifieldItems.each(function () {
+        // TODO: Improve the following code and trigger revalidation only if the target field was invalid (need to get the target field before it is removed).
+        const $multifieldItem = $(this);
+        const removeMultifieldItem = $multifieldItem
+          .find('.coral3-Multifield-remove')
+          .get(FIRST_INDEX);
+        // TODO: Check if it is possible to create an on-click handler on this element right away without calling the `get` method.
+        $(removeMultifieldItem).on('click', (e) => {
+          const target = $(e.target)
+            .closest('coral-multifield-item')
+            .find('input[name$="eventPath"]')
+            .get(FIRST_INDEX);
+          target.value = '';
+          const targetId = target.id;
+          $eventSelectorMultifields
+            .find('input[name$="eventPath"]')
+            .not(`[id="${targetId}"]`)
+            .each(function () {
+              manualTriggerChanges($(this));
+            });
+        });
+      });
+    }
+
     // TODO: May be making this handler based on the validation register and perform it immediately after the validation logic.
     //  This prevents additional validation checks that are present in the current implementation, which based on the "on change" listener.
     //  The problem is that the validation register calls for all fields (for each item in the multifield) instead of only the field that was changed.
     //  This happens because all of them share the same validation class, which the selector uses in validation register.
-    function registerUploadDataHandler($multifieldItem) {
-      $multifieldItem.each(function () {
+    function registerUploadDataHandler($multifieldItems) {
+      $multifieldItems.each(function () {
         const $multifieldItem = $(this);
         const eventPath = getEventPath($multifieldItem);
         $(eventPath).on('change', (e) => {
@@ -91,7 +119,7 @@ const EVENT_ALREADY_SELECTED_ERROR_MESSAGE = 'An event with this path is already
           const pathFieldValidation = $pathField.adaptTo('foundation-validation');
           if (!pathFieldValidation.checkValidity()) {
             if (pathFieldValidation.message !== EVENT_ALREADY_SELECTED_ERROR_MESSAGE) {
-                return;
+              return;
             }
           }
 
@@ -166,9 +194,9 @@ const EVENT_ALREADY_SELECTED_ERROR_MESSAGE = 'An event with this path is already
 
 // TODO: Move to separate client lib (like dialog utilities).
 function manualTriggerChanges($field) {
-    if (!$field.data('manual-trigger')) {
-      $field.data('manual-trigger', true);
-      $field.trigger('change');
-      $field.data('manual-trigger', false);
-    }
+  if (!$field.data('manual-trigger')) {
+    $field.data('manual-trigger', true);
+    $field.trigger('change');
+    $field.data('manual-trigger', false);
   }
+}

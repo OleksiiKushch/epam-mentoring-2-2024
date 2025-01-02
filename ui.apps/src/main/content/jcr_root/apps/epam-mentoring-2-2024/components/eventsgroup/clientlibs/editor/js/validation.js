@@ -4,7 +4,6 @@
 
   const registry = $(window).adaptTo('foundation-registry');
 
-  // TODO: Trigger validation after delete item.
   registry.register('foundation.validation.validator', {
     selector: '[data-validation=event-path-validation]',
     validate: function (element) {
@@ -61,7 +60,6 @@
     return validateDuplicationItemsByPath($element);
   }
 
-  // TODO: Correct / refactoring / improve handling
   function validateDuplicationItemsByPath($element) {
     const value = $element.val();
 
@@ -75,13 +73,28 @@
     let isInvalid = false;
     $otherEventsPathFields.each(function () {
       const $otherEventPathField = $(this);
+
       if ($otherEventPathField.val() === value) {
-        showErrorDialog(
-          'Event Is Already Selected',
-          `An event with the path '${value}' is already present in this event group!`
-        );
+        let isTargetPathProcessed = false;
+        for (const dialog of dialogStack) {
+          const dialogContent = dialog.querySelector('coral-dialog-content')?.innerText;
+          if (dialogContent && dialogContent.includes(value)) {
+            isTargetPathProcessed = true;
+            break;
+          }
+        }
+
+        if (!isTargetPathProcessed) {
+          showErrorDialog(
+            'Event Is Already Selected',
+            `An event with the path '${value}' is already present in this event group!`
+          );
+        }
+
         isInvalid = true;
       }
+
+      // manualTriggerChanges($otherEventPathField);   // TODO: This creates performance issues (Infinity Loop). Try to fix it.
     });
 
     if (isInvalid) {
