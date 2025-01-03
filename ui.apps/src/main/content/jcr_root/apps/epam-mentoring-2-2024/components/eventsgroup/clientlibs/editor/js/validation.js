@@ -2,16 +2,18 @@
   const FIRST_INDEX = 0;
   const EMPTY_STRING = '';
 
+  const FOUNDATION_VALIDATION_VALIDATOR = 'foundation.validation.validator'
+
   const registry = $(window).adaptTo('foundation-registry');
 
-  registry.register('foundation.validation.validator', {
+  registry.register(FOUNDATION_VALIDATION_VALIDATOR, {
     selector: '[data-validation=event-path-validation]',
     validate: function (element) {
       return validatePath(element);
     },
   });
 
-  registry.register('foundation.validation.validator', {
+  registry.register(FOUNDATION_VALIDATION_VALIDATOR, {
     selector: '[data-validation=event-name-validation]',
     validate: function (element) {
       const $element = $(element);
@@ -23,7 +25,7 @@
     },
   });
 
-  registry.register('foundation.validation.validator', {
+  registry.register(FOUNDATION_VALIDATION_VALIDATOR, {
     selector: '[data-validation=event-startDate-validation]',
     validate: function (element) {
       return validateDate(
@@ -35,7 +37,7 @@
     },
   });
 
-  registry.register('foundation.validation.validator', {
+  registry.register(FOUNDATION_VALIDATION_VALIDATOR, {
     selector: '[data-validation=event-endDate-validation]',
     validate: function (element) {
       return validateDate(
@@ -94,7 +96,7 @@
         isInvalid = true;
       }
 
-      // manualTriggerChanges($otherEventPathField);   // TODO: This creates performance issues (Infinity Loop). Try to fix it.
+      // manualTriggerChanges($otherEventPathField);   // TODO: This creates performance issues. Try to fix it.
     });
 
     if (isInvalid) {
