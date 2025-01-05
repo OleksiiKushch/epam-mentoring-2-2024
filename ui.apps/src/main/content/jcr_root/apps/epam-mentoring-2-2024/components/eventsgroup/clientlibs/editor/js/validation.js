@@ -1,18 +1,7 @@
 (function () {
   const EMPTY_STRING = '';
 
-  const MAX_EVENT_DURATION_DAYS = 3;
-
   const FOUNDATION_VALIDATION_VALIDATOR = 'foundation.validation.validator';
-
-  const START_DATE_MUST_BE_BEFORE_END_DATE_ERROR_MESSAGE = 'The start date must be before the end date.';
-  const END_DATE_MUST_BE_AFTER_START_DATE_ERROR_MESSAGE = 'The end date must be after the start date.';
-  const DIFFERENCE_BETWEEN_ERROR_MESSAGE = `The difference between the start and end dates must not exceed ${MAX_EVENT_DURATION_DAYS} days.`;
-  const RELATED_DATES_ERROR_MESSAGES = [
-    START_DATE_MUST_BE_BEFORE_END_DATE_ERROR_MESSAGE,
-    END_DATE_MUST_BE_AFTER_START_DATE_ERROR_MESSAGE,
-    DIFFERENCE_BETWEEN_ERROR_MESSAGE,
-  ];
 
   const registry = $(window).adaptTo('foundation-registry');
 
@@ -42,7 +31,7 @@
         element,
         'coral-datepicker[name$="eventEndDate"]',
         (start, end) => start > end,
-        START_DATE_MUST_BE_BEFORE_END_DATE_ERROR_MESSAGE
+        'The start date must be before the end date.'
       );
     },
   });
@@ -54,7 +43,7 @@
         element,
         'coral-datepicker[name$="eventStartDate"]',
         (end, start) => end < start,
-        END_DATE_MUST_BE_AFTER_START_DATE_ERROR_MESSAGE
+        'The end date must be after the start date.'
       );
     },
   });
@@ -106,7 +95,7 @@
         isInvalid = true;
       }
 
-      // Maybe also instantly error-highlight the related date picker.
+      // Maybe also instantly error-highlight the related (other) event path field.
 
       const otherEventPathFieldValidation = $otherEventPathField.adaptTo('foundation-validation');
       if (!otherEventPathFieldValidation.getValidity().isValid()) {
@@ -140,11 +129,10 @@
           return errorFromDatesDifference;
         }
 
-        // Maybe also instantly error-highlight the related date picker.
+        // Maybe also instantly error-highlight the related date picker (event start / end date field).
 
         const relatedDatePickerValidation = $relatedDatePicker.adaptTo('foundation-validation');
-        const relatedDatePickerValidationErrorMessage = relatedDatePickerValidation.getValidationMessage();
-        if (RELATED_DATES_ERROR_MESSAGES.includes(relatedDatePickerValidationErrorMessage)) {
+        if (!relatedDatePickerValidation.getValidity().isValid()) {
           relatedDatePickerValidation.checkValidity();
           relatedDatePickerValidation.updateUI();
         }
@@ -154,6 +142,8 @@
 
   function validateDifferenceBetweenDates(firstDateStr, secondDateStr) {
     const DAY_IN_MILLISECONDS = 86_400_000; // 1000 ms * 60 sec * 60 min * 24 hr
+    const MAX_EVENT_DURATION_DAYS = 3;
+    const ERROR_MESSAGE = `The difference between the start and end dates must not exceed ${MAX_EVENT_DURATION_DAYS} days.`;
 
     const firstDate = new Date(firstDateStr);
     const secondDate = new Date(secondDateStr);
@@ -161,8 +151,8 @@
     const diffInDays = diffInTime / DAY_IN_MILLISECONDS;
 
     if (diffInDays > MAX_EVENT_DURATION_DAYS) {
-      showErrorDialog('Invalid Date Range', DIFFERENCE_BETWEEN_ERROR_MESSAGE);
-      return DIFFERENCE_BETWEEN_ERROR_MESSAGE;
+      showErrorDialog('Invalid Date Range', ERROR_MESSAGE);
+      return ERROR_MESSAGE;
     }
   }
 })();
