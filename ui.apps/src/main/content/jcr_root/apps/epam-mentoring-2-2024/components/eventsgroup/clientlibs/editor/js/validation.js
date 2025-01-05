@@ -1,8 +1,18 @@
 (function () {
-  const FIRST_INDEX = 0;
   const EMPTY_STRING = '';
 
-  const FOUNDATION_VALIDATION_VALIDATOR = 'foundation.validation.validator'
+  const MAX_EVENT_DURATION_DAYS = 3;
+
+  const FOUNDATION_VALIDATION_VALIDATOR = 'foundation.validation.validator';
+
+  const START_DATE_MUST_BE_BEFORE_END_DATE_ERROR_MESSAGE = 'The start date must be before the end date.';
+  const END_DATE_MUST_BE_AFTER_START_DATE_ERROR_MESSAGE = 'The end date must be after the start date.';
+  const DIFFERENCE_BETWEEN_ERROR_MESSAGE = `The difference between the start and end dates must not exceed ${MAX_EVENT_DURATION_DAYS} days.`;
+  const RELATED_DATES_ERROR_MESSAGES = [
+    START_DATE_MUST_BE_BEFORE_END_DATE_ERROR_MESSAGE,
+    END_DATE_MUST_BE_AFTER_START_DATE_ERROR_MESSAGE,
+    DIFFERENCE_BETWEEN_ERROR_MESSAGE,
+  ];
 
   const registry = $(window).adaptTo('foundation-registry');
 
@@ -32,7 +42,7 @@
         element,
         'coral-datepicker[name$="eventEndDate"]',
         (start, end) => start > end,
-        'The start date must be before the end date.'
+        START_DATE_MUST_BE_BEFORE_END_DATE_ERROR_MESSAGE
       );
     },
   });
@@ -44,7 +54,7 @@
         element,
         'coral-datepicker[name$="eventStartDate"]',
         (end, start) => end < start,
-        'The end date must be after the start date.'
+        END_DATE_MUST_BE_AFTER_START_DATE_ERROR_MESSAGE
       );
     },
   });
@@ -65,7 +75,7 @@
   function validateDuplicationItemsByPath($element) {
     const value = $element.val();
 
-    const multifieldItemId = $element.closest('coral-multifield-item').get(FIRST_INDEX).id;
+    const multifieldItemId = $element.closest('coral-multifield-item').attr('id');
     const $multifield = $element.closest('coral-multifield');
 
     const $otherEventsPathFields = $multifield
@@ -96,7 +106,13 @@
         isInvalid = true;
       }
 
-      // manualTriggerChanges($otherEventPathField);   // TODO: This creates performance issues. Try to fix it.
+      // Maybe also instantly error-highlight the related date picker.
+
+      const otherEventPathFieldValidation = $otherEventPathField.adaptTo('foundation-validation');
+      if (!otherEventPathFieldValidation.getValidity().isValid()) {
+        otherEventPathFieldValidation.checkValidity();
+        otherEventPathFieldValidation.updateUI();
+      }
     });
 
     if (isInvalid) {
@@ -124,17 +140,20 @@
           return errorFromDatesDifference;
         }
 
-        // Manual trigger validation to remove the backlight error if it was present before.
-        // TODO: Or somehow make it valid without triggering anything.
-        manualTriggerChanges($relatedDatePicker);
+        // Maybe also instantly error-highlight the related date picker.
+
+        const relatedDatePickerValidation = $relatedDatePicker.adaptTo('foundation-validation');
+        const relatedDatePickerValidationErrorMessage = relatedDatePickerValidation.getValidationMessage();
+        if (RELATED_DATES_ERROR_MESSAGES.includes(relatedDatePickerValidationErrorMessage)) {
+          relatedDatePickerValidation.checkValidity();
+          relatedDatePickerValidation.updateUI();
+        }
       }
     }
   }
 
   function validateDifferenceBetweenDates(firstDateStr, secondDateStr) {
     const DAY_IN_MILLISECONDS = 86_400_000; // 1000 ms * 60 sec * 60 min * 24 hr
-    const MAX_EVENT_DURATION_DAYS = 3;
-    const ERROR_MESSAGE = `The difference between the start and end dates must not exceed ${MAX_EVENT_DURATION_DAYS} days.`;
 
     const firstDate = new Date(firstDateStr);
     const secondDate = new Date(secondDateStr);
@@ -142,59 +161,8 @@
     const diffInDays = diffInTime / DAY_IN_MILLISECONDS;
 
     if (diffInDays > MAX_EVENT_DURATION_DAYS) {
-      showErrorDialog('Invalid Date Range', ERROR_MESSAGE);
-      return ERROR_MESSAGE;
-    }
-  }
-
-  // TODO: Move to separate client lib.
-  const dialogStack = [];
-
-  function showErrorDialog(title, message) {
-    const dialog = createErrorDialog(title, message);
-
-    const MAX_VISIBLE_DIALOGS = 3;
-    const visibleDialogCount = Math.min(dialogStack.length, MAX_VISIBLE_DIALOGS);
-    adjustDialogOffsets(dialogStack, visibleDialogCount);
-
-    document.body.appendChild(dialog);
-    dialog.show();
-  }
-
-  function createErrorDialog(title, message) {
-    const dialog = new Coral.Dialog().set({
-      id: `validation-error-dialog-${dialogStack.length}`,
-      variant: 'error',
-      closable: 'on',
-      header: {
-        innerHTML: title,
-      },
-      content: {
-        innerHTML: `<p>${message}</p>`,
-      },
-      footer: {
-        innerHTML: '<button is="coral-button" variant="primary" coral-close>Close</button>',
-      },
-    });
-
-    dialog.on('coral-overlay:close', () => {
-      dialogStack.shift();
-    });
-
-    dialogStack.unshift(dialog);
-
-    return dialog;
-  }
-
-  function adjustDialogOffsets(stack, count) {
-    const TOP_OFFSET = 8;
-    let topOffset = (count - 1) * TOP_OFFSET;
-    let leftOffset = count - 1;
-
-    for (let i = 0; i < count; i++) {
-      stack[i].style.cssText = `top: ${topOffset}%; left: ${leftOffset}%;`;
-      topOffset -= TOP_OFFSET;
-      leftOffset--;
+      showErrorDialog('Invalid Date Range', DIFFERENCE_BETWEEN_ERROR_MESSAGE);
+      return DIFFERENCE_BETWEEN_ERROR_MESSAGE;
     }
   }
 })();

@@ -1,12 +1,17 @@
+// TODO: Remove or somehow hide the following constant from the global scope.
+//  Maybe create a separate client library for this and other constants (for sharing them between client libraries that need them).
 const EVENT_ALREADY_SELECTED_ERROR_MESSAGE = 'An event with this path is already selected.';
 
 (function () {
-  const FIRST_INDEX = 0;
   const EMPTY_STRING = '';
-
+  const CLASS_SELECTOR = '.';
+  const CHANGED_CUSTOM_CLASS = 'changed';
   const EVENTSELECTOR_MULTIFIELD_SELECTOR = '.eventselector-multifield';
   const CORAL3_MULTIFIELD_ITEM_SELECTOR = '.coral3-Multifield-item';
   const CORAL_FORM_FIELD_SELECTOR = '.coral-Form-field';
+  const FOUNDATION_VALIDATION = 'foundation-validation';
+  const FOUNDATION_FIELD = 'foundation-field';
+  const INITIAL_VALUE = 'initial-value';
 
   const registry = $(window).adaptTo('foundation-registry');
 
@@ -16,7 +21,7 @@ const EVENT_ALREADY_SELECTED_ERROR_MESSAGE = 'An event with this path is already
       const $formElement = $(formElement);
       const $multifieldChangedItems = $formElement
         .find(EVENTSELECTOR_MULTIFIELD_SELECTOR)
-        .find(CORAL3_MULTIFIELD_ITEM_SELECTOR + '.changed');
+        .find(CORAL3_MULTIFIELD_ITEM_SELECTOR + CLASS_SELECTOR + CHANGED_CUSTOM_CLASS);
 
       saveEventData($multifieldChangedItems);
 
@@ -36,7 +41,7 @@ const EVENT_ALREADY_SELECTED_ERROR_MESSAGE = 'An event with this path is already
 
         for (let i = 0; i < $multifieldChangedItems.length; i++) {
           const $multifieldItem = $($multifieldChangedItems.get(i));
-          const path = getEventPath($multifieldItem).value;
+          const path = getFieldValue(getEventPath($multifieldItem));
 
           // May be make an additional request to fetch the actual event data and compare it with the current values in the dialog fields.
           // This can help avoid unnecessary requests to update event data and prevent updating all existing responsive components associated with the same event,
@@ -83,14 +88,14 @@ const EVENT_ALREADY_SELECTED_ERROR_MESSAGE = 'An event with this path is already
     function registerChangeItemHandler($eventSelectorMultifieldFields) {
       $eventSelectorMultifieldFields.each(function () {
         const $multifieldItemField = $(this);
-        $multifieldItemField.data('initial-value', $multifieldItemField.val());
+        $multifieldItemField.data(INITIAL_VALUE, $multifieldItemField.val());
         $multifieldItemField.on('change', function (e) {
           const $self = $(e.target);
-          const initialValue = $self.data('initial-value');
+          const initialValue = $self.data(INITIAL_VALUE);
           const currentValue = $self.val();
           if (initialValue !== currentValue) {
             const $multifieldItem = $(e.target.closest(CORAL3_MULTIFIELD_ITEM_SELECTOR));
-            $multifieldItem.addClass('changed');
+            $multifieldItem.addClass(CHANGED_CUSTOM_CLASS);
           }
         });
       });
@@ -98,17 +103,21 @@ const EVENT_ALREADY_SELECTED_ERROR_MESSAGE = 'An event with this path is already
 
     function registerRemoveMultifieldItemHandler($multifieldItems) {
       $multifieldItems.each(function () {
-        $(this).find('.coral3-Multifield-remove').on('click', (e) => {
-          const $targetMultifieldItem = $(e.target).closest(CORAL3_MULTIFIELD_ITEM_SELECTOR);
-          const targetEventPathField = getEventPath($targetMultifieldItem)
-          targetEventPathField.value = EMPTY_STRING;
-          $eventSelectorMultifields
-            .find('input[name$="eventPath"]')
-            .not(`[id="${targetEventPathField.id}"]`)
-            .each(function () {
-              manualTriggerChanges($(this));
-            });
-        });
+        $(this)
+          .find('.coral3-Multifield-remove')
+          .on('click', (e) => {
+            const $targetMultifieldItem = $(e.target).closest(CORAL3_MULTIFIELD_ITEM_SELECTOR);
+            const $targetEventPathField = getEventPath($targetMultifieldItem);
+            const targetEventPathFieldId = $targetEventPathField.attr('id');
+            setFieldValue($targetEventPathField, EMPTY_STRING); // At this point the target item has not yet been deleted and
+            // this will affect the corresponding item duplication validation (by the `eventPath`), so the value needs to be reset.
+            $eventSelectorMultifields
+              .find('input[name$="eventPath"]')
+              .not(`[id="${targetEventPathFieldId}"]`)
+              .each(function () {
+                validateField($(this));
+              });
+          });
       });
     }
 
@@ -117,11 +126,11 @@ const EVENT_ALREADY_SELECTED_ERROR_MESSAGE = 'An event with this path is already
     function registerUploadDataHandler($multifieldItems) {
       $multifieldItems.each(function () {
         const $multifieldItem = $(this);
-        const eventPath = getEventPath($multifieldItem);
-        $(eventPath).on('change', (e) => {
+        const $eventPath = getEventPath($multifieldItem);
+        $eventPath.on('change', (e) => {
           const $pathField = $(e.target);
 
-          const pathFieldValidation = $pathField.adaptTo('foundation-validation');
+          const pathFieldValidation = $pathField.adaptTo(FOUNDATION_VALIDATION);
           if (!pathFieldValidation.checkValidity()) {
             if (pathFieldValidation.message !== EVENT_ALREADY_SELECTED_ERROR_MESSAGE) {
               return;
@@ -135,7 +144,7 @@ const EVENT_ALREADY_SELECTED_ERROR_MESSAGE = 'An event with this path is already
             type: 'GET',
             success: (response) => {
               fillEventSelectorFields($multifieldItem, response);
-              $multifieldItem.removeClass('changed');
+              $multifieldItem.removeClass(CHANGED_CUSTOM_CLASS);
             },
             error: (response, textStatus, jqXHR) => {
               if (jqXHR === 'Not Found') {
@@ -151,57 +160,63 @@ const EVENT_ALREADY_SELECTED_ERROR_MESSAGE = 'An event with this path is already
   });
 
   function isEventselectorMultifield($target) {
-    return $target.get(FIRST_INDEX).classList.contains('eventselector-multifield');
+    return $target.hasClass('eventselector-multifield');
   }
 
   function prepareRequestDataForSaveEvent($multifieldItem) {
     return {
       'jcr:primaryType': 'epm:event',
-      name: getEventName($multifieldItem).value,
-      startDate: getEventStartDate($multifieldItem).value,
+      name: getFieldValue(getEventName($multifieldItem)),
+      startDate: getFieldValue(getEventStartDate($multifieldItem)),
       'startDate@TypeHint': 'Date',
-      endDate: getEventEndDate($multifieldItem).value,
+      endDate: getFieldValue(getEventEndDate($multifieldItem)),
       'endDate@TypeHint': 'Date',
     };
   }
 
   function fillEventSelectorFields($multifieldItem, response) {
-    const eventNameField = getEventName($multifieldItem);
-    eventNameField.value = response.name ?? '';
+    const $eventNameField = getEventName($multifieldItem);
+    const $eventStartDateField = getEventStartDate($multifieldItem);
+    const $eventEndDateField = getEventEndDate($multifieldItem);
 
-    const eventStartDateField = getEventStartDate($multifieldItem);
-    eventStartDateField.value = response.startDate;
+    setFieldValue($eventNameField, response.name ?? EMPTY_STRING);
+    setFieldValue($eventStartDateField, response.startDate);
+    setFieldValue($eventEndDateField, response.endDate);
 
-    const eventEndDateField = getEventEndDate($multifieldItem);
-    eventEndDateField.value = response.endDate;
+    validateField($eventNameField);
+    validateField($eventStartDateField);
+    validateField($eventEndDateField);
+  }
 
-    manualTriggerChanges($(eventNameField));
-    manualTriggerChanges($(eventStartDateField));
-    manualTriggerChanges($(eventEndDateField));
+  function getFieldValue($field) {
+    const foundationField = $field.adaptTo(FOUNDATION_FIELD);
+    return foundationField.getValue();
+  }
+
+  function setFieldValue($field, value) {
+    const foundationField = $field.adaptTo(FOUNDATION_FIELD);
+    foundationField.setValue(value);
+  }
+
+  function validateField($field) {
+    const fieldFoundationValidation = $field.adaptTo(FOUNDATION_VALIDATION);
+    fieldFoundationValidation.checkValidity();
+    fieldFoundationValidation.updateUI();
   }
 
   function getEventPath($multifieldItem) {
-    return $multifieldItem.find('input[name$="eventPath"]').get(FIRST_INDEX);
+    return $multifieldItem.find('input[name$="eventPath"]');
   }
 
   function getEventName($multifieldItem) {
-    return $multifieldItem.find('input[name$="eventName"]').get(FIRST_INDEX);
+    return $multifieldItem.find('input[name$="eventName"]');
   }
 
   function getEventStartDate($multifieldItem) {
-    return $multifieldItem.find('coral-datepicker[name$="eventStartDate"]').get(FIRST_INDEX);
+    return $multifieldItem.find('coral-datepicker[name$="eventStartDate"]');
   }
 
   function getEventEndDate($multifieldItem) {
-    return $multifieldItem.find('coral-datepicker[name$="eventEndDate"]').get(FIRST_INDEX);
+    return $multifieldItem.find('coral-datepicker[name$="eventEndDate"]');
   }
 })();
-
-// TODO: Move to separate client lib (like dialog utilities).
-function manualTriggerChanges($field) {
-  if (!$field.data('manual-trigger')) {
-    $field.data('manual-trigger', true);
-    $field.trigger('change');
-    $field.data('manual-trigger', false);
-  }
-}
