@@ -72,8 +72,8 @@
       .find('input[name$="eventPath"]');
 
     let isInvalid = false;
-    $otherEventsPathFields.each(function () {
-      const $otherEventPathField = $(this);
+    for (const otherEventPathField of $otherEventsPathFields) {
+      const $otherEventPathField = $(otherEventPathField);
 
       if ($otherEventPathField.val() === value) {
         let isTargetPathProcessed = false;
@@ -95,14 +95,24 @@
         isInvalid = true;
       }
 
-      // Maybe also instantly error-highlight the related (other) event path field.
+      // Revalidate all related fields and mark them as valid if they are invalid and the related (target) field is already valid.
+      // This is necessary because if one related field is invalid, the other is also considered invalid. Likewise, if one field is valid, the other should be valid too.
+      // Important: If a field has both related errors and individual (non-related) errors, such as spelling or formatting mistakes specific to that field, this logic should only apply to related errors.
+      // Revalidation should happen only if the current error is related. In this case, all event path validations are related or affected , so we can revalidate the related field if it's just invalid.
+      // TODO: Create test cases for when there is one invalid field displayed on the UI (an already selected event with a repeated path)
+      //  and we change the related field to fix this error, but specify another existing path.
+      //  As a result, the initial error highlighting should disappear, and a new one should appear on the updated field.
+      //  Notes: This test requires three items (events). The item with the initial error should be the third,
+      //  the related item should be the first, and the path set for the related field should come from the second item.
+      //  This test also demonstrates why we need to revalidate all fields. It might seem that we could simply exit as soon as the first duplication is found
+      //  (using `return ERROR_MESSAGE;` instead of `isInvalid = true;`), and revalidate before checking for duplication (`if ($otherEventPathField.val() === value) {`).
+      //  The behavior in most cases would seem fine (even if similar errors already exist in the dialog, and we are fixing the initial error by providing a unique path).
+      //  However, in this particular case, it will not clear the initial error.
+      revalidateFieldIfInvalid($otherEventPathField);
 
-      const otherEventPathFieldValidation = $otherEventPathField.adaptTo('foundation-validation');
-      if (!otherEventPathFieldValidation.getValidity().isValid()) {
-        otherEventPathFieldValidation.checkValidity();
-        otherEventPathFieldValidation.updateUI();
-      }
-    });
+      // Maybe also instantly error-highlight the related (other) event path field.
+      // It currently highlights only after submission (when all fields are revalidated).
+    }
 
     if (isInvalid) {
       return EVENT_ALREADY_SELECTED_ERROR_MESSAGE;
@@ -129,13 +139,17 @@
           return errorFromDatesDifference;
         }
 
-        // Maybe also instantly error-highlight the related date picker (event start / end date field).
+        // Revalidate the related date picker (event start / end date field) and make it valid if it's invalid and
+        // the related (target) field is already valid. This is necessary because if one related field is invalid,
+        // the other is also considered invalid. Likewise, if one field is valid, the other should be valid too.
+        // Important: If a field has both related errors and individual (non-related) errors, such as spelling
+        // or formatting mistakes specific to that field, this logic should only apply to related errors.
+        // Revalidation should happen only if the current error is related.
+        // In this case, all date picker validations are related, so we can revalidate the related field if it's just invalid.
+        revalidateFieldIfInvalid($relatedDatePicker);
 
-        const relatedDatePickerValidation = $relatedDatePicker.adaptTo('foundation-validation');
-        if (!relatedDatePickerValidation.getValidity().isValid()) {
-          relatedDatePickerValidation.checkValidity();
-          relatedDatePickerValidation.updateUI();
-        }
+        // Maybe also instantly error-highlight the related date picker (event start / end date field).
+        // It currently highlights only after submission (when all fields are revalidated).
       }
     }
   }
@@ -153,6 +167,14 @@
     if (diffInDays > MAX_EVENT_DURATION_DAYS) {
       showErrorDialog('Invalid Date Range', ERROR_MESSAGE);
       return ERROR_MESSAGE;
+    }
+  }
+
+  function revalidateFieldIfInvalid($field) {
+    const fieldValidation = $field.adaptTo('foundation-validation');
+    if (!fieldValidation.getValidity().isValid()) {
+      fieldValidation.checkValidity();
+      fieldValidation.updateUI();
     }
   }
 })();
