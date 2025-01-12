@@ -1,7 +1,7 @@
 package com.my.core.impl.model;
 
 import com.my.core.impl.constants.EventsConstants;
-import com.my.core.model.EventInfo;
+import com.my.core.model.EventFromGroupInfo;
 import com.my.core.model.EventsGrop;
 import org.apache.sling.api.resource.Resource;
 import org.apache.sling.models.annotations.DefaultInjectionStrategy;
@@ -25,7 +25,7 @@ public class EventsGropImpl implements EventsGrop {
     @ValueMapValue
     private String description;
 
-    private final List<EventInfo> events;
+    private final List<EventFromGroupInfo> events;
 
     public EventsGropImpl(Resource resource) {
         events = new ArrayList<>();
@@ -33,7 +33,7 @@ public class EventsGropImpl implements EventsGrop {
         if (Objects.nonNull(itemsResource)) {
             Iterable<Resource> eventResources = itemsResource.getChildren();
             for (Resource eventResource : eventResources) {
-                EventInfo eventInfo = eventResource.adaptTo(EventInfo.class);
+                EventFromGroupInfo eventInfo = eventResource.adaptTo(EventFromGroupInfo.class);
                 if (Objects.nonNull(eventInfo)) {
                     events.add(eventInfo);
                 }
@@ -52,9 +52,8 @@ public class EventsGropImpl implements EventsGrop {
     }
 
     @Override
-    public List<EventInfo> events() {
+    public List<EventFromGroupInfo> events() {
         return events;
     }
-
 
 }
