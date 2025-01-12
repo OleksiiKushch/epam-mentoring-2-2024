@@ -4,7 +4,7 @@ import com.my.core.impl.constants.EventsConstants;
 import com.my.core.impl.constants.GeneralConstants;
 import com.my.core.impl.utils.GeneralUtils;
 import com.my.core.model.EventFromGroupInfo;
-import com.my.core.model.EventsGrop;
+import com.my.core.model.EventsGroup;
 import com.my.core.service.EventsGroupService;
 import org.apache.commons.lang3.time.FastDateFormat;
 import org.apache.sling.api.SlingHttpServletRequest;
@@ -62,7 +62,7 @@ public class SyncEventsAfterUpdateFilter implements Filter {
     private static final String COMMITTED_SUCCESSFULLY_LOG_MESSAGE = "All changes have been committed successfully.";
     private static final String FAILED_TO_COMMIT_CHANGES_ERROR_LOG_MESSAGE = "An error occurred while committing changes: {}";
 
-    // TODO: Create a separate provider as an OSGi service that provides the following date formatter.
+    // TODO: Maybe create a separate provider for this as an OSGi service that provides the following date formatter.
     private static final FastDateFormat dateFormat = FastDateFormat.getInstance(EventsConstants.EVENT_DATE_FROMAT);
 
     @Reference
@@ -135,21 +135,22 @@ public class SyncEventsAfterUpdateFilter implements Filter {
 
         ResourceResolver resourceResolver = slingRequest.getResourceResolver();
 
-        List<EventsGrop> eventsGroups = eventsGroupService.findAllEventsGroupComponents(resourceResolver);
+        List<EventsGroup> eventsGroups = eventsGroupService.findAllEventsGroupComponents(resourceResolver);
 
         if (eventsGroups.isEmpty()) {
-            LOGGER.info(EVENTS_GROUP_COMPONENTS_NOT_FOUND_LOG_MESSAGE);
+            LOGGER.debug(EVENTS_GROUP_COMPONENTS_NOT_FOUND_LOG_MESSAGE);
             return;
         }
 
-        // TODO: Since the same events can't appear in groups more than once, there's no need to check further after finding the matching event.
         List<EventFromGroupInfo> eventsInfo = eventsGroups.stream()
-                .flatMap(eventsGroup -> eventsGroup.events().stream())
-                .filter(eventInfo -> Objects.equals(eventInfo.getEventPath(), eventChangeData.getPath()))
+                .map(eventsGroup -> eventsGroup.getEvents().stream()
+                        .filter(eventInfo -> Objects.equals(eventInfo.getEventPath(), eventChangeData.getPath()))
+                        .findFirst()
+                        .orElse(null))
+                .filter(Objects::nonNull)
                 .collect(Collectors.toList());
 
         if (!eventsInfo.isEmpty()) {
-            resourceResolver.refresh(); // TODO: Investigate whether it is required or not.
             LOGGER.info(BEGIN_UPDATE_LOG_MESSAGE, eventChangeData.getPath());
             eventsInfo.forEach(eventInfo -> updateEventData(eventInfo, eventChangeData));
         } else {

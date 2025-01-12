@@ -6,7 +6,7 @@ import com.day.cq.search.QueryBuilder;
 import com.day.cq.search.result.SearchResult;
 import com.my.core.impl.constants.EventsConstants;
 import com.my.core.impl.constants.GeneralConstants;
-import com.my.core.model.EventsGrop;
+import com.my.core.model.EventsGroup;
 import com.my.core.service.EventsGroupService;
 import org.apache.jackrabbit.JcrConstants;
 import org.apache.sling.api.resource.Resource;
@@ -32,7 +32,7 @@ public class DefaultEventsGroupService implements EventsGroupService {
     private static final String QUERY_BUILDER_IS_UNAVAILABLE_ERROR_LOG_MESSAGE = "QueryBuilder is unavailable.";
 
     @Override
-    public List<EventsGrop> findAllEventsGroupComponents(ResourceResolver resourceResolver) {
+    public List<EventsGroup> findAllEventsGroupComponents(ResourceResolver resourceResolver) {
         QueryBuilder queryBuilder = resourceResolver.adaptTo(QueryBuilder.class);
 
         if (Objects.nonNull(queryBuilder)) {
@@ -48,9 +48,9 @@ public class DefaultEventsGroupService implements EventsGroupService {
 
             Iterator<Resource> resources = searchResult.getResources();
 
-            List<EventsGrop> result = new ArrayList<>();
+            List<EventsGroup> result = new ArrayList<>();
             resources.forEachRemaining(resource -> {
-                EventsGrop eventGroup = resource.adaptTo(EventsGrop.class);
+                EventsGroup eventGroup = resource.adaptTo(EventsGroup.class);
                 if (eventGroup != null) {
                     result.add(eventGroup);
                 }
