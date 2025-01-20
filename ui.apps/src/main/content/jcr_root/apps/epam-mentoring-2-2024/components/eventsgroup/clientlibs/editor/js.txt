@@ -1,4 +1,3 @@
 #base=js
 
-rte-highlighting.js
 validation.js

@@ -1,9 +1,8 @@
-// TODO: Remove or somehow hide the following constant from the global scope.
-//  Maybe create a separate client library for this and other constants (for sharing them between client libraries that need them).
-const EVENT_ALREADY_SELECTED_ERROR_MESSAGE = 'An event with this path is already selected.';
-
 (function () {
-  const EMPTY_STRING = '';
+
+  const constants = EPAM.mentoring.events.constants.general;
+  const messages = EPAM.mentoring.events.constants.messages;
+
   const CLASS_SELECTOR = '.';
   const CHANGED_CUSTOM_CLASS = 'changed';
   const EVENTSELECTOR_MULTIFIELD_SELECTOR = '.eventselector-multifield';
@@ -13,7 +12,7 @@ const EVENT_ALREADY_SELECTED_ERROR_MESSAGE = 'An event with this path is already
   const FOUNDATION_FIELD = 'foundation-field';
   const INITIAL_VALUE = 'initial-value';
 
-  const registry = $(window).adaptTo('foundation-registry');
+  const registry = $(window).adaptTo(constants.FOUNDATION_REGISTRY);
 
   registry.register('foundation.form.submit', {
     selector: 'form.cq-dialog',
@@ -109,7 +108,7 @@ const EVENT_ALREADY_SELECTED_ERROR_MESSAGE = 'An event with this path is already
             const $targetMultifieldItem = $(e.target).closest(CORAL3_MULTIFIELD_ITEM_SELECTOR);
             const $targetEventPathField = getEventPath($targetMultifieldItem);
             const targetEventPathFieldId = $targetEventPathField.attr('id');
-            setFieldValue($targetEventPathField, EMPTY_STRING); // At this point the target item has not yet been deleted and
+            setFieldValue($targetEventPathField, constants.EMPTY_STRING); // At this point the target item has not yet been deleted and
             // this will affect the corresponding item duplication validation (by the `eventPath`), so the value needs to be reset.
             $eventSelectorMultifields
               .find('input[name$="eventPath"]')
@@ -132,7 +131,7 @@ const EVENT_ALREADY_SELECTED_ERROR_MESSAGE = 'An event with this path is already
 
           const pathFieldValidation = $pathField.adaptTo(FOUNDATION_VALIDATION);
           if (!pathFieldValidation.checkValidity()) {
-            if (pathFieldValidation.message !== EVENT_ALREADY_SELECTED_ERROR_MESSAGE) {
+            if (pathFieldValidation.message !== messages.EVENT_ALREADY_SELECTED_ERROR_MESSAGE) {
               return;
             }
           }
@@ -179,7 +178,7 @@ const EVENT_ALREADY_SELECTED_ERROR_MESSAGE = 'An event with this path is already
     const $eventStartDateField = getEventStartDate($multifieldItem);
     const $eventEndDateField = getEventEndDate($multifieldItem);
 
-    setFieldValue($eventNameField, response.name ?? EMPTY_STRING);
+    setFieldValue($eventNameField, response.name ?? constants.EMPTY_STRING);
     setFieldValue($eventStartDateField, response.startDate);
     setFieldValue($eventEndDateField, response.endDate);
 

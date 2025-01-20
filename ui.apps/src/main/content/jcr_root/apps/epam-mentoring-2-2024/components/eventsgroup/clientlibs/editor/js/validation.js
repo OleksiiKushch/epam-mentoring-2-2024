@@ -1,5 +1,7 @@
 (function () {
-  const EMPTY_STRING = '';
+
+  const constants = EPAM.mentoring.events.constants.general;
+  const messages = EPAM.mentoring.events.constants.messages;
 
   const MAX_EVENT_DURATION_DAYS = 3;
 
@@ -14,9 +16,9 @@
     DIFFERENCE_BETWEEN_ERROR_MESSAGE,
   ];
 
-  const EVENT_PATH_RELATED_ERRORS_MESSAGES = [EVENT_ALREADY_SELECTED_ERROR_MESSAGE];
+  const EVENT_PATH_RELATED_ERRORS_MESSAGES = [messages.EVENT_ALREADY_SELECTED_ERROR_MESSAGE];
 
-  const registry = $(window).adaptTo('foundation-registry');
+  const registry = $(window).adaptTo(EPAM.mentoring.events.constants.general.FOUNDATION_REGISTRY);
 
   registry.register(FOUNDATION_VALIDATION_VALIDATOR, {
     selector: '[data-validation=event-path-validation]',
@@ -31,7 +33,7 @@
       const $element = $(element);
       const value = $element.val();
 
-      if (value.trim() === EMPTY_STRING) {
+      if (value.trim() === constants.EMPTY_STRING) {
         return 'The name cannot be blank.';
       }
     },
@@ -65,7 +67,7 @@
     const $element = $(element);
     const value = $element.val();
 
-    if (value.trim() === EMPTY_STRING) {
+    if (value.trim() === constants.EMPTY_STRING) {
       return 'The path cannot be blank.';
     }
 
@@ -90,7 +92,7 @@
 
       if ($otherEventPathField.val() === value) {
         let isTargetPathProcessed = false;
-        for (const dialog of dialogStack) {
+        for (const dialog of EPAM.mentoring.events.dialog.dialogStack) {
           const dialogContent = dialog.querySelector('coral-dialog-content')?.innerText;
           if (dialogContent && dialogContent.includes(value)) {
             isTargetPathProcessed = true;
@@ -99,7 +101,7 @@
         }
 
         if (!isTargetPathProcessed) {
-          showErrorDialog(
+          EPAM.mentoring.events.dialog.showErrorDialog(
             'Event Is Already Selected',
             `An event with the path '${value}' is already present in this event group!`
           );
@@ -112,7 +114,7 @@
     }
 
     if (isInvalid) {
-      return EVENT_ALREADY_SELECTED_ERROR_MESSAGE;
+      return messages.EVENT_ALREADY_SELECTED_ERROR_MESSAGE;
     }
   }
 
@@ -150,7 +152,7 @@
     const diffInDays = diffInTime / DAY_IN_MILLISECONDS;
 
     if (diffInDays > MAX_EVENT_DURATION_DAYS) {
-      showErrorDialog('Invalid Date Range', DIFFERENCE_BETWEEN_ERROR_MESSAGE);
+      EPAM.mentoring.events.dialog.showErrorDialog('Invalid Date Range', DIFFERENCE_BETWEEN_ERROR_MESSAGE);
       return DIFFERENCE_BETWEEN_ERROR_MESSAGE;
     }
   }
