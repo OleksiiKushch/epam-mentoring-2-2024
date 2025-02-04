@@ -14,6 +14,7 @@ public class EventsConstants {
     public static final String DEFAULT_EVENTS_ROOT_NODE_PATH = "/content/epam-mentoring-2-2024/epamevents/jcr:content";
 
     public static final String SERVICE_USER = "epameventsserviceuser";
+    public static final String EVENTS_SERVICE_USER_PRINCIPAL_NAME = "epam-events-service-user";
 
     public static final String EPM_EVENT = "epm:event";
 

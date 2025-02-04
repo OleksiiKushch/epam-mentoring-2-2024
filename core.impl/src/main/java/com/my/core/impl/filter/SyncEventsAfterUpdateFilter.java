@@ -48,7 +48,11 @@ import java.util.stream.Collectors;
  * @see com.my.core.impl.filter.RedirectionAfterCreationEventFilter
  */
 @Component (service = Filter.class)
-@SlingServletFilter (scope = SlingServletFilterScope.REQUEST, pattern = EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH + GeneralConstants.WILDCARD_ANY_SEGMENT, methods = HttpConstants.METHOD_POST)
+@SlingServletFilter (
+        scope = SlingServletFilterScope.REQUEST,
+        pattern = EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH + GeneralConstants.WILDCARD_ANY_SEGMENT,
+        methods = HttpConstants.METHOD_POST
+)
 public class SyncEventsAfterUpdateFilter implements Filter {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SyncEventsAfterUpdateFilter.class);

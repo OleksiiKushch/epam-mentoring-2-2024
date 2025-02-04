@@ -17,8 +17,35 @@ import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 
 import java.io.IOException;
 import java.util.Dictionary;
+import java.util.Hashtable;
+import java.util.Map;
 import java.util.Objects;
 
+/**
+ * <p>
+ * This configuration was previously created to allow changing the events root path property through the OSGi configuration web console (admin) at runtime.
+ * Since this property depends on settings from other configurations, changing it requires updating the related properties in those configurations as well.
+ * This implementation automates that process.
+ * </p>
+ * <p>
+ * This approach is not a best practice because modifying OSGi configurations at runtime is not recommended.
+ * For example, in the cloud environment (AEMaaCS), it is generally not possible.
+ * </p>
+ * <p>
+ * A generally better approach is to create (or use an existing) configuration file in the project (`apps/<site>/osgiconfig`) for each dependent configuration
+ * and manage it manually. For example, if you need to change the events root path, you must update the related properties in each dependent configuration.
+ * </p>
+ * <p>
+ * <b>Important:</b> The following classes (see also) cannot be updated via a configuration file because their configurations are always overridden.
+ * If you need to set additional properties for these configurations, you must add them in this class using the corresponding methods.
+ * For example, the method `updateEnsureServiceUser` updates the configuration for `EnsureServiceUser`.
+ * Besides updating the target property (`aces`), it also updates another property, `principalName`, which is used in another function.
+ * In this example, `principalName` is required for the function, but this is not always the case. Sometimes, it may only be needed for a separate functionality.
+ * </p>
+ * @see     com.my.core.impl.filter.RedirectionAfterCreationEventFilter
+ * @see     com.my.core.impl.filter.SyncEventsAfterUpdateFilter
+ * @see     <a href="https://github.com/Adobe-Consulting-Services/acs-aem-commons/blob/master/bundle/src/main/java/com/adobe/acs/commons/users/impl/EnsureServiceUser.java">EnsureServiceUser</a>.
+ */
 @Component (service = EventsConfiguration.class, immediate = true)
 @Designate (ocd = EventsConfigurationImpl.Configuration.class)
 public class EventsConfigurationImpl implements EventsConfiguration {
@@ -35,6 +62,15 @@ public class EventsConfigurationImpl implements EventsConfiguration {
         //  `rootPath`
         //   The path should exist, or, if it does not exist, an attempt may be made to prepare (complete) the path
         //   by creating missing segments (recommended node type: `nt:unstructured` or `sling:Folder`).
+        //   If the specified path does not exist during the creation of a new event, for example,
+        //   using the general implementation via the Sling Default POST Servlet, it attempts to create the path.
+        //   However, if there are insufficient permissions to create a responsive segment in the path
+        //   (e.g., in the `/content` directory where specific permissions are required), an error is thrown.
+        //   Interestingly, if the path can be created without requiring any special permissions (e.g., in the `/var` directory),
+        //   it successfully creates the path, and the event creation proceeds as expected.
+        //   However, redirection via the `RedirectionAfterCreationEventFilter` does not work in this case,
+        //   and the reason for this behavior needs to be investigated.
+        //   All subsequent requests will work as expected, including redirection, since the path will already exist.
         //   So, additional validation restrictions:
         //   - Must start with a slash (`/`);
         //   - Cannot end with a slash (`/`), for example, it’s incorrect: `/content/events/`;
@@ -55,8 +91,11 @@ public class EventsConfigurationImpl implements EventsConfiguration {
             Dictionary<String, Object> properties = config.getProperties();
             if (Objects.nonNull(properties)) {
                 properties.put(EngineConstants.SLING_FILTER_PATTERN, configuration.rootPath());
+                config.update(properties);
+            } else {
+                config.update(new Hashtable<>(Map.of(EngineConstants.SLING_FILTER_PATTERN,
+                                                     configuration.rootPath())));
             }
-            config.update(properties);
         }
     }
 
@@ -68,8 +107,11 @@ public class EventsConfigurationImpl implements EventsConfiguration {
             Dictionary<String, Object> properties = config.getProperties();
             if (Objects.nonNull(properties)) {
                 properties.put(EngineConstants.SLING_FILTER_PATTERN, configuration.rootPath() + GeneralConstants.WILDCARD_ANY_SEGMENT);
+                config.update(properties);
+            } else {
+                config.update(new Hashtable<>(Map.of(EngineConstants.SLING_FILTER_PATTERN,
+                                                     configuration.rootPath() + GeneralConstants.WILDCARD_ANY_SEGMENT)));
             }
-            config.update(properties);
         }
     }
 
@@ -84,7 +126,14 @@ public class EventsConfigurationImpl implements EventsConfiguration {
             if (Objects.nonNull(properties)) {
                 properties.put(GeneralConstants.ACES_ACS_ENSURE_SERVICE_USER_CONFIG_ATTR,
                                GeneralConstants.ALLOW_READ_ACES_TEMPLATE + configuration.rootPath());
+                properties.put(GeneralConstants.PRINCIPAL_NAME_ACS_ENSURE_SERVICE_USER_CONFIG_ATTR,
+                               EventsConstants.EVENTS_SERVICE_USER_PRINCIPAL_NAME);
                 config.update(properties);
+            } else {
+                config.update(new Hashtable<>(Map.of(GeneralConstants.ACES_ACS_ENSURE_SERVICE_USER_CONFIG_ATTR,
+                                                     GeneralConstants.ALLOW_READ_ACES_TEMPLATE + configuration.rootPath(),
+                                                     GeneralConstants.PRINCIPAL_NAME_ACS_ENSURE_SERVICE_USER_CONFIG_ATTR,
+                                                     EventsConstants.EVENTS_SERVICE_USER_PRINCIPAL_NAME)));
             }
         }
     }
