@@ -17,12 +17,9 @@ import java.util.Objects;
 @Model (
         adaptables = Resource.class,
         adapters = EventInfo.class,
-        resourceType = EventInfoImpl.RESOURCE_TYPE,
         defaultInjectionStrategy = DefaultInjectionStrategy.OPTIONAL
 )
 public class EventInfoImpl implements EventInfo {
-
-    protected static final String RESOURCE_TYPE = "epam-mentoring-2-2024/components/eventinfo";
 
     @ValueMapValue(name = "event")
     private String resourcePath;
@@ -37,6 +34,7 @@ public class EventInfoImpl implements EventInfo {
     @PostConstruct
     public void init() {
         Resource resource = resourceResolver.getResource(resourcePath);
+
         if (Objects.nonNull(resource)) {
             Event event = resource.adaptTo(Event.class);
             if (Objects.nonNull(event)) {

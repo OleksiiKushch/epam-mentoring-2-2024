@@ -1,4 +1,16 @@
-<sly data-sly-resource="${'./eventPath'}"></sly>
-<sly data-sly-resource="${'./eventName'}"></sly>
-<sly data-sly-resource="${'./eventStartDate'}"></sly>
-<sly data-sly-resource="${'./eventEndDate'}"></sly>
+<div>
+    <sly data-sly-resource="${'event'}"></sly>
+    <input is="coral-textfield" name="eventName" class="custom-coral-Form-field" placeholder="Event Name" required>
+    <div class="event-datetime-selection">
+        <div class="custom-coral-Form-field">
+            <label for="eventStartDate" class="custom-coral-Form-fieldlabel">Start Date-Time *</label>
+            <coral-calendar name="eventStartDate" id="eventStartDate" required></coral-calendar> <!-- `required` don't work -->
+        </div>
+        <div class="custom-coral-Form-field">
+            <label for="eventEndDate" class="custom-coral-Form-fieldlabel">End Date-Time *</label>
+            <coral-calendar name="eventEndDate" id="eventEndDate" required></coral-calendar> <!-- `required` don't work -->
+        </div>
+        <coral-clock name="eventStartTime" class="custom-coral-Form-field" required></coral-clock>
+        <coral-clock name="eventEndTime" class="custom-coral-Form-field" required></coral-clock>
+    </div>
+</div>

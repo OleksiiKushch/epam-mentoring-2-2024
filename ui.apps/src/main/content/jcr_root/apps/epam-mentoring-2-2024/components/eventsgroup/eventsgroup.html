@@ -2,20 +2,29 @@
      data-sly-use.templates="core/wcm/components/commons/v1/templates.html">
     <sly data-sly-test="${eventsGroup.title}">
         <div class="events-group">
-            <h2><span class="label">Events Group Title:</span> <span class="value">${eventsGroup.title @ context='text'}</span></h2>
+            <section class="coral-light">
+                <h1 class="coral-Heading coral-Heading--1">Events Group Title: ${eventsGroup.title @ context='text'}</h1>
+            </section>
+            <br/>
             <sly data-sly-test="${eventsGroup.description}">
-                <span class="label">Events Group Description:</span>
-                <div class="value">${eventsGroup.description @ context='html'}</div>
+                <section class="u-columnMedium">
+                    <h4 class="coral-Heading coral-Heading--4">Events Group Description:</h4>
+                    <div class="coral-Well">${eventsGroup.description @ context='html'}</div>
+                </section>
             </sly>
-            <ul>
+            <br/>
+            <coral-accordion>
                 <sly data-sly-list.eventInfo="${eventsGroup.events}">
-                    <li>
-                        <h3><span class="label">Event Name:</span> <span class="value">${eventInfo.name @ context='text'}</span></h3>
-                        <p><span class="label">Event Start Date:</span> <span class="value">${eventInfo.dateFormat @ format=eventInfo.startDate, type='date'}</span></p>
-                        <p><span class="label">Event End Date:</span> <span class="value">${eventInfo.dateFormat @ format=eventInfo.endDate, type='date'}</span></p>
-                    </li>
+                    <coral-accordion-item>
+                        <coral-accordion-item-label>${eventInfo.name @ context='text'}</coral-accordion-item-label>
+                        <coral-accordion-item-content>
+                            Event Start Date: ${eventInfo.dateFormat @ format=eventInfo.startDate, type='date'}
+                            <br/>
+                            Event End Date: ${eventInfo.dateFormat @ format=eventInfo.endDate, type='date'}
+                        </coral-accordion-item-content>
+                    </coral-accordion-item>
                 </sly>
-            </ul>
+            </coral-accordion>
         </div>
     </sly>
 </sly>

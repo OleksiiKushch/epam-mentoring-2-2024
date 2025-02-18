@@ -4,7 +4,6 @@ import com.my.core.config.EventsConfiguration;
 import com.my.core.impl.constants.EventsConstants;
 import com.my.core.impl.constants.GeneralConstants;
 import com.my.core.impl.filter.RedirectionAfterCreationEventFilter;
-import com.my.core.impl.filter.SyncEventsAfterUpdateFilter;
 import org.apache.sling.engine.EngineConstants;
 import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.component.annotations.Activate;
@@ -43,7 +42,6 @@ import java.util.Objects;
  * In this example, `principalName` is required for the function, but this is not always the case. Sometimes, it may only be needed for a separate functionality.
  * </p>
  * @see     com.my.core.impl.filter.RedirectionAfterCreationEventFilter
- * @see     com.my.core.impl.filter.SyncEventsAfterUpdateFilter
  * @see     <a href="https://github.com/Adobe-Consulting-Services/acs-aem-commons/blob/master/bundle/src/main/java/com/adobe/acs/commons/users/impl/EnsureServiceUser.java">EnsureServiceUser</a>.
  */
 @Component (service = EventsConfiguration.class, immediate = true)
@@ -80,7 +78,6 @@ public class EventsConfigurationImpl implements EventsConfiguration {
         //   - Should not be in the root path (`/`), so it should have at least one segment, e.g., `/var`.
         this.configuration = configuration;
         updateRedirectionAfterCreationFilterConfiguration();
-        updateSyncEventsAfterUpdateFilterConfiguration();
         updateEnsureServiceUser();
     }
 
@@ -95,22 +92,6 @@ public class EventsConfigurationImpl implements EventsConfiguration {
             } else {
                 config.update(new Hashtable<>(Map.of(EngineConstants.SLING_FILTER_PATTERN,
                                                      configuration.rootPath())));
-            }
-        }
-    }
-
-    // TODO: Refactor this to remove duplication (common) code.
-    private void updateSyncEventsAfterUpdateFilterConfiguration() throws IOException {
-        org.osgi.service.cm.Configuration config = configAdmin.getConfiguration(SyncEventsAfterUpdateFilter.class.getName());
-        // TODO: add logging
-        if (Objects.nonNull(config)) {
-            Dictionary<String, Object> properties = config.getProperties();
-            if (Objects.nonNull(properties)) {
-                properties.put(EngineConstants.SLING_FILTER_PATTERN, configuration.rootPath() + GeneralConstants.WILDCARD_ANY_SEGMENT);
-                config.update(properties);
-            } else {
-                config.update(new Hashtable<>(Map.of(EngineConstants.SLING_FILTER_PATTERN,
-                                                     configuration.rootPath() + GeneralConstants.WILDCARD_ANY_SEGMENT)));
             }
         }
     }

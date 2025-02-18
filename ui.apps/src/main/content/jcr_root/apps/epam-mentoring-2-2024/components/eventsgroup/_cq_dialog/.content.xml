@@ -26,7 +26,7 @@
                                         <items jcr:primaryType="nt:unstructured">
                                             <title jcr:primaryType="nt:unstructured"
                                                    sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
-                                                   fieldDescription="Title of the Events Group."
+                                                   fieldDescription="Title of the following Events Group."
                                                    fieldLabel="Title"
                                                    required="{Boolean}true"
                                                    name="./title"/>
@@ -36,111 +36,21 @@
                                                     <description
                                                             jcr:primaryType="nt:unstructured"
                                                             sling:resourceType="cq/gui/components/authoring/dialog/richtext"
-                                                            fieldDescription="Description of the Events Group."
+                                                            fieldDescription="Description of the following Events Group."
                                                             fieldLabel="Description"
                                                             useFixedInlineToolbar="{Boolean}true"
                                                             name="./description">
-                                                        <rtePlugins jcr:primaryType="nt:unstructured">
-                                                            <format jcr:primaryType="nt:unstructured"
-                                                                    features="bold,italic"/>
-                                                            <justify jcr:primaryType="nt:unstructured"
-                                                                     features="-"/>
-                                                            <links jcr:primaryType="nt:unstructured"
-                                                                   features="modifylink,unlink"/>
-                                                            <lists jcr:primaryType="nt:unstructured"
-                                                                   features="*"/>
-                                                            <misctools jcr:primaryType="nt:unstructured">
-                                                                <specialCharsConfig jcr:primaryType="nt:unstructured">
-                                                                    <chars jcr:primaryType="nt:unstructured">
-                                                                        <default_copyright
-                                                                                jcr:primaryType="nt:unstructured"
-                                                                                entity="&#169;" name="copyright"/>
-                                                                        <default_euro
-                                                                                jcr:primaryType="nt:unstructured"
-                                                                                entity="&#8364;" name="euro"/>
-                                                                        <default_registered
-                                                                                jcr:primaryType="nt:unstructured"
-                                                                                entity="&#174;" name="registered"/>
-                                                                        <default_trademark
-                                                                                jcr:primaryType="nt:unstructured"
-                                                                                entity="&#8482;" name="trademark"/>
-                                                                    </chars>
-                                                                </specialCharsConfig>
-                                                            </misctools>
-                                                            <paraformat jcr:primaryType="nt:unstructured"
-                                                                        features="*">
-                                                                <formats jcr:primaryType="nt:unstructured">
-                                                                    <default_p jcr:primaryType="nt:unstructured"
-                                                                               description="Paragraph"
-                                                                               tag="p"/>
-                                                                    <default_h1 jcr:primaryType="nt:unstructured"
-                                                                                description="Heading 1"
-                                                                                tag="h1"/>
-                                                                    <default_h2 jcr:primaryType="nt:unstructured"
-                                                                                description="Heading 2"
-                                                                                tag="h2"/>
-                                                                    <default_h3 jcr:primaryType="nt:unstructured"
-                                                                                description="Heading 3"
-                                                                                tag="h3"/>
-                                                                    <default_h4 jcr:primaryType="nt:unstructured"
-                                                                                description="Heading 4"
-                                                                                tag="h4"/>
-                                                                    <default_h5 jcr:primaryType="nt:unstructured"
-                                                                                description="Heading 5"
-                                                                                tag="h5"/>
-                                                                    <default_h6 jcr:primaryType="nt:unstructured"
-                                                                                description="Heading 6"
-                                                                                tag="h6"/>
-                                                                    <default_blockquote
-                                                                            jcr:primaryType="nt:unstructured"
-                                                                            description="Quote"
-                                                                            tag="blockquote"/>
-                                                                    <default_pre jcr:primaryType="nt:unstructured"
-                                                                                 description="Preformatted"
-                                                                                 tag="pre"/>
-                                                                </formats>
-                                                            </paraformat>
-                                                            <table jcr:primaryType="nt:unstructured"
-                                                                   features="-">
-                                                                <hiddenHeaderConfig
-                                                                        jcr:primaryType="nt:unstructured"
-                                                                        hiddenHeaderClassName="cq-wcm-foundation-aria-visuallyhidden"
-                                                                        hiddenHeaderEditingCSS="cq-RichText-hiddenHeader--editing"/>
-                                                            </table>
-                                                            <tracklinks jcr:primaryType="nt:unstructured"
-                                                                        features="*"/>
-                                                        </rtePlugins>
-                                                        <uiSettings jcr:primaryType="nt:unstructured">
-                                                            <cui jcr:primaryType="nt:unstructured">
-                                                                <inline jcr:primaryType="nt:unstructured"
-                                                                        toolbar="[format#bold,format#italic,format#underline,#justify,#lists,links#modifylink,links#unlink,#paraformat]">
-                                                                    <popovers jcr:primaryType="nt:unstructured">
-                                                                        <justify
-                                                                                jcr:primaryType="nt:unstructured"
-                                                                                items="[justify#justifyleft,justify#justifycenter,justify#justifyright,justify#justifyjustify]"
-                                                                                ref="justify"/>
-                                                                        <lists
-                                                                                jcr:primaryType="nt:unstructured"
-                                                                                items="[lists#unordered,lists#ordered,lists#outdent,lists#indent]"
-                                                                                ref="lists"/>
-                                                                        <paraformat
-                                                                                jcr:primaryType="nt:unstructured"
-                                                                                items="paraformat:getFormats:paraformat-pulldown"
-                                                                                ref="paraformat"/>
-                                                                    </popovers>
-                                                                </inline>
-                                                                <tableEditOptions
-                                                                        jcr:primaryType="nt:unstructured"
-                                                                        toolbar="[table#insertcolumn-before,table#insertcolumn-after,table#removecolumn,-,table#insertrow-before,table#insertrow-after,table#removerow,-,table#mergecells-right,table#mergecells-down,table#mergecells,table#splitcell-horizontal,table#splitcell-vertical,-,table#selectrow,table#selectcolumn,-,table#ensureparagraph,-,table#modifytableandcell,table#removetable,-,undo#undo,undo#redo,-,table#exitTableEditing,-]"/>
-                                                            </cui>
-                                                        </uiSettings>
+                                                        <rtePlugins jcr:primaryType="nt:unstructured"
+                                                                    sling:resourceSuperType="epam-mentoring-2-2024/components/common/touch/rte/general-plugin"/>
+                                                        <uiSettings jcr:primaryType="nt:unstructured"
+                                                                    sling:resourceSuperType="epam-mentoring-2-2024/components/common/touch/rte/general-ui-settings"/>
                                                     </description>
                                                 </items>
                                             </descriptionGroup>
                                             <events jcr:primaryType="nt:unstructured"
                                                     sling:resourceType="granite/ui/components/coral/foundation/form/multifield"
                                                     granite:class="eventselector-multifield"
-                                                    fieldDescription="Events."
+                                                    fieldDescription="Events that belong to the following Event Group. You can add an event by setting the path to the event in the corresponding field. If an event is present at the specified path, it is automatically pulled, and the rest of the event data is filled in. If not, a new event will be created at the entered path after submitting the current component dialog with the provided data. If you change any data of an automatically pulled (existing) event, the corresponding updated data will be saved for this event (stored in the repository under the specified path) after submitting the current component dialog."
                                                     fieldLabel="Events"
                                                     composite="{Boolean}true">
                                                 <field jcr:primaryType="nt:unstructured"
@@ -150,7 +60,7 @@
                                                         <eventselector
                                                                 jcr:primaryType="nt:unstructured"
                                                                 sling:resourceType="epam-mentoring-2-2024/components/form/eventselector">
-                                                            <eventPath
+                                                            <event
                                                                     jcr:primaryType="nt:unstructured"
                                                                     sling:resourceType="granite/ui/components/coral/foundation/form/pathbrowser"
                                                                     emptyText="Path to Event"
@@ -158,32 +68,7 @@
                                                                     predicate="epmEventNodePredicate"
                                                                     required="{Boolean}true"
                                                                     validation="event-path-validation"
-                                                                    name="eventPath"/>
-                                                            <eventName
-                                                                    jcr:primaryType="nt:unstructured"
-                                                                    sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
-                                                                    emptyText="Event Name"
-                                                                    required="{Boolean}true"
-                                                                    validation="event-name-validation"
-                                                                    name="eventName"/>
-                                                            <eventStartDate
-                                                                    jcr:primaryType="nt:unstructured"
-                                                                    sling:resourceType="granite/ui/components/coral/foundation/form/datepicker"
-                                                                    emptyText="Event Start Date-Time"
-                                                                    type="datetime"
-                                                                    displayedFormat="ddd MMM DD yyyy HH:mm:ss [GMT]Z"
-                                                                    required="{Boolean}true"
-                                                                    validation="event-startDate-validation"
-                                                                    name="eventStartDate"/>
-                                                            <eventEndDate
-                                                                    jcr:primaryType="nt:unstructured"
-                                                                    sling:resourceType="granite/ui/components/coral/foundation/form/datepicker"
-                                                                    emptyText="Event End Date-Time"
-                                                                    type="datetime"
-                                                                    displayedFormat="ddd MMM DD yyyy HH:mm:ss [GMT]Z"
-                                                                    required="{Boolean}true"
-                                                                    validation="event-endDate-validation"
-                                                                    name="eventEndDate"/>
+                                                                    name="event"/>
                                                         </eventselector>
                                                     </items>
                                                 </field>

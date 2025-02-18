@@ -6,5 +6,5 @@ public interface EventsGroup {
 
     String getTitle();
     String getDescription();
-    List<EventFromGroupInfo> getEvents();
+    List<EventInfo> getEvents();
 }
