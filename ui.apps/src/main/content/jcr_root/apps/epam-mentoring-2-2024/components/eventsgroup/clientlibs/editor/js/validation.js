@@ -2,11 +2,11 @@
   const constants = EPAM.mentoring.events.constants.general;
   const messages = EPAM.mentoring.events.constants.messages;
 
-  const FIRST_INDEX = 0;
+  const dateTimeUtils = EPAM.mentoring.events.utils.dateTimeManager;
+  const dialogStackManager = EPAM.mentoring.events.dialog.error.dialogStackManager;
+  const errorHighlightManager = EPAM.mentoring.events.dialog.error.highlightManager;
 
   const MAX_EVENT_DURATION_DAYS = 3;
-
-  const FOUNDATION_VALIDATION_VALIDATOR = 'foundation.validation.validator';
 
   const START_DATE_MUST_BE_BEFORE_END_DATE_ERROR_MESSAGE =
     'The start datetime must be before the end datetime.';
@@ -16,23 +16,23 @@
 
   const EVENT_PATH_RELATED_ERRORS_MESSAGES = [messages.EVENT_ALREADY_SELECTED_ERROR_MESSAGE];
 
-  const registry = $(window).adaptTo(EPAM.mentoring.events.constants.general.FOUNDATION_REGISTRY);
+  const registry = $(window).adaptTo(constants.FOUNDATION_REGISTRY);
 
-  registry.register(FOUNDATION_VALIDATION_VALIDATOR, {
+  registry.register(constants.FOUNDATION_VALIDATION_VALIDATOR, {
     selector: '[data-validation=event-path-validation]',
     validate: function (element) {
       return validatePath(element);
     },
   });
 
-  registry.register(FOUNDATION_VALIDATION_VALIDATOR, {
+  registry.register(constants.FOUNDATION_VALIDATION_VALIDATOR, {
     selector: '[data-validation=event-name-validation]',
     validate: function (element) {
       const $element = $(element);
       const value = $element.val();
 
       if (value.trim() === constants.EMPTY_STRING) {
-        return 'The name cannot be blank.';
+        return 'The event name cannot be blank.';
       }
     },
   });
@@ -62,7 +62,7 @@
     const value = $element.val();
 
     if (value.trim() === constants.EMPTY_STRING) {
-      return 'The path cannot be blank.';
+      return 'The event path cannot be blank.';
     }
 
     // TODO: Maybe add some additional validation, such as checking for prohibited characters.
@@ -86,7 +86,7 @@
 
       if ($otherEventPathField.val() === value) {
         let isTargetPathProcessed = false;
-        for (const dialog of EPAM.mentoring.events.dialog.dialogStack) {
+        for (const dialog of dialogStackManager.stack) {
           const dialogContent = dialog.querySelector('coral-dialog-content')?.innerText;
           if (dialogContent && dialogContent.includes(value)) {
             isTargetPathProcessed = true;
@@ -95,7 +95,7 @@
         }
 
         if (!isTargetPathProcessed) {
-          EPAM.mentoring.events.dialog.showErrorDialog(
+          dialogStackManager.showErrorDialog(
             'Event Is Already Selected',
             `An event with the path '${value}' is already present in this event group!`
           );
@@ -123,7 +123,7 @@
 
     const multifieldItemDiv = $targetField
       .closest('coral-multifield-item-content')
-      [FIRST_INDEX].querySelector('div > div');
+      [constants.FIRST_INDEX].querySelector('div > div');
 
     let $secondPartOfTargetField;
     let $relatedDateField;
@@ -136,9 +136,9 @@
         $secondPartOfTargetField = $container.find(`coral-calendar[name$="eventEndDate"]`);
         if ($secondPartOfTargetField.val().trim() === constants.EMPTY_STRING) {
           if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
-            removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
+            errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
             if (isValidAllOtherFieldsInDialogGeneralTab()) {
-              removeErrorHighlightingOfDialogTab('General');
+              errorHighlightManager.removeErrorHighlightingOfDialogTab('General');
             }
           }
           return;
@@ -146,9 +146,9 @@
         $relatedDateField = $container.find(`coral-calendar[name$="eventStartDate"]`);
         if ($relatedDateField.val().trim() === constants.EMPTY_STRING) {
           if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
-            removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
+            errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
             if (isValidAllOtherFieldsInDialogGeneralTab()) {
-              removeErrorHighlightingOfDialogTab('General');
+              errorHighlightManager.removeErrorHighlightingOfDialogTab('General');
             }
           }
           return;
@@ -160,9 +160,9 @@
         $secondPartOfTargetField = $container.find(`coral-calendar[name$="eventStartDate"]`);
         if ($secondPartOfTargetField.val().trim() === constants.EMPTY_STRING) {
           if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
-            removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
+            errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
             if (isValidAllOtherFieldsInDialogGeneralTab()) {
-              removeErrorHighlightingOfDialogTab('General');
+              errorHighlightManager.removeErrorHighlightingOfDialogTab('General');
             }
           }
           return;
@@ -170,9 +170,9 @@
         $relatedDateField = $container.find(`coral-calendar[name$="eventEndDate"]`);
         if ($relatedDateField.val().trim() === constants.EMPTY_STRING) {
           if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
-            removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
+            errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
             if (isValidAllOtherFieldsInDialogGeneralTab()) {
-              removeErrorHighlightingOfDialogTab('General');
+              errorHighlightManager.removeErrorHighlightingOfDialogTab('General');
             }
           }
           return;
@@ -181,13 +181,13 @@
         compareFunction = (start, end) => start > end;
         errorMessage = START_DATE_MUST_BE_BEFORE_END_DATE_ERROR_MESSAGE;
       }
-      dateTimeValue = formDateTime($secondPartOfTargetField, $targetField);
+      dateTimeValue = dateTimeUtils.formDateTime($secondPartOfTargetField.val(), $targetField.val());
     } else {
       if ($targetField.val().trim() === constants.EMPTY_STRING) {
         if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
-          removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
+          errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
           if (isValidAllOtherFieldsInDialogGeneralTab()) {
-            removeErrorHighlightingOfDialogTab('General');
+            errorHighlightManager.removeErrorHighlightingOfDialogTab('General');
           }
         }
         return;
@@ -197,9 +197,9 @@
         $relatedDateField = $container.find(`coral-calendar[name$="eventStartDate"]`);
         if ($relatedDateField.val().trim() === constants.EMPTY_STRING) {
           if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
-            removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
+            errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
             if (isValidAllOtherFieldsInDialogGeneralTab()) {
-              removeErrorHighlightingOfDialogTab('General');
+              errorHighlightManager.removeErrorHighlightingOfDialogTab('General');
             }
           }
           return;
@@ -212,9 +212,9 @@
         $relatedDateField = $container.find(`coral-calendar[name$="eventEndDate"]`);
         if ($relatedDateField.val().trim() === constants.EMPTY_STRING) {
           if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
-            removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
+            errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
             if (isValidAllOtherFieldsInDialogGeneralTab()) {
-              removeErrorHighlightingOfDialogTab('General');
+              errorHighlightManager.removeErrorHighlightingOfDialogTab('General');
             }
           }
           return;
@@ -223,17 +223,17 @@
         compareFunction = (start, end) => start > end;
         errorMessage = START_DATE_MUST_BE_BEFORE_END_DATE_ERROR_MESSAGE;
       }
-      dateTimeValue = formDateTime($targetField, $secondPartOfTargetField);
+      dateTimeValue = dateTimeUtils.formDateTime($targetField.val(), $secondPartOfTargetField.val());
     }
 
-    const relatedDateTimeValue = formDateTime($relatedDateField, $relatedTimeField);
+    const relatedDateTimeValue = dateTimeUtils.formDateTime($relatedDateField.val(), $relatedTimeField.val());
 
     if (dateTimeValue && relatedDateTimeValue) {
       if (compareFunction(dateTimeValue, relatedDateTimeValue)) {
-        EPAM.mentoring.events.dialog.showErrorDialog('End Date earlier than Start Date', errorMessage);
+        dialogStackManager.showErrorDialog('End Date earlier than Start Date', errorMessage);
         if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
-          errorHighlightMultifieldItem(multifieldItemDiv, errorMessage);
-          errorHighlightDialogTab('General');
+          errorHighlightManager.errorHighlightMultifieldItem(multifieldItemDiv, errorMessage);
+          errorHighlightManager.errorHighlightDialogTab('General');
         }
         return errorMessage;
       }
@@ -241,16 +241,16 @@
       const errorFromDatesDifference = validateDifferenceBetweenDates(dateTimeValue, relatedDateTimeValue);
       if (errorFromDatesDifference) {
         if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
-          errorHighlightMultifieldItem(multifieldItemDiv, errorFromDatesDifference);
-          errorHighlightDialogTab('General');
+          errorHighlightManager.errorHighlightMultifieldItem(multifieldItemDiv, errorFromDatesDifference);
+          errorHighlightManager.errorHighlightDialogTab('General');
         }
         return errorFromDatesDifference;
       }
 
       if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
-        removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
+        errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
         if (isValidAllOtherFieldsInDialogGeneralTab()) {
-          removeErrorHighlightingOfDialogTab('General');
+          errorHighlightManager.removeErrorHighlightingOfDialogTab('General');
         }
       }
     }
@@ -265,18 +265,12 @@
     const diffInDays = diffInTime / DAY_IN_MILLISECONDS;
 
     if (diffInDays > MAX_EVENT_DURATION_DAYS) {
-      EPAM.mentoring.events.dialog.showErrorDialog(
+      dialogStackManager.showErrorDialog(
         'Invalid Date Range (Event Is Too Long)',
         DIFFERENCE_BETWEEN_ERROR_MESSAGE
       );
       return DIFFERENCE_BETWEEN_ERROR_MESSAGE;
     }
-  }
-
-  function formDateTime($dateField, $timeField) {
-    const dateValue = $dateField.val();
-    const timeValue = $timeField.val();
-    return `${dateValue}${constants.DATE_TIME_SEPARATOR}${timeValue}${constants.SECONDS_MILLISECONDS_ZERO_STUB}${constants.ZULU_TIME}`;
   }
 
   function revalidateFieldIfInvalidByRelatedError($field, relatedErrorsMessages) {
@@ -288,79 +282,21 @@
     }
   }
 
-  function errorHighlightMultifieldItem(multifieldItemDiv, errorMessage) {
-    const alertIcon = new Coral.Icon().set({
-      icon: 'alert',
-      size: 'S',
-    });
-    alertIcon.classList.add('coral-Form-fielderror');
-
-    const tooltip = new Coral.Tooltip().set({
-      content: {
-        innerHTML: errorMessage,
-      },
-      variant: 'error',
-      placement: 'bottom',
-      target: alertIcon,
-    });
-
-    multifieldItemDiv.append(alertIcon);
-    multifieldItemDiv.append(tooltip);
-  }
-
-  function removeErrorHighlightingOfMultifieldItem(multifieldItemDiv) {
-    $(multifieldItemDiv).children('coral-icon, coral-tooltip').remove();
-  }
-
-  function errorHighlightDialogTab(tabName) {
-    $(document)
-      .find('coral-dialog coral-tab')
-      .get()
-      .forEach((tab) => {
-        const label = tab.querySelector('coral-tab-label');
-        if (label && label.textContent.trim() === tabName) {
-          tab.classList.add('is-invalid');
-          tab.setAttribute('aria-invalid', 'true');
-          tab.setAttribute('invalid', '');
-          const icon = tab.querySelector('coral-icon');
-          if (icon) {
-            icon.removeAttribute('hidden');
-          }
-        }
-      });
-  }
-
-  function removeErrorHighlightingOfDialogTab(tabName) {
-    $(document)
-      .find('coral-dialog coral-tab')
-      .get()
-      .forEach((tab) => {
-        const label = tab.querySelector('coral-tab-label');
-        if (label && label.textContent.trim() === tabName) {
-          tab.classList.remove('is-invalid');
-          tab.removeAttribute('aria-invalid');
-          tab.removeAttribute('invalid');
-          const icon = tab.querySelector('coral-icon');
-          if (icon) {
-            icon.setAttribute('hidden', '');
-          }
-        }
-      });
-  }
-
   function isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv) {
-    return !$(multifieldItemDiv).find('input[name$="event"]').adaptTo('foundation-field').isInvalid();
+    const eventField = $(multifieldItemDiv).find('input[name$="event"]').adaptTo('foundation-field');
+    return !eventField.isInvalid();
   }
 
   function isValidAllOtherFieldsInDialogGeneralTab(target) {
-    return (
-      !$($.find('input[name$="./title"]')[FIRST_INDEX]).adaptTo('foundation-field').isInvalid() &&
-      Array.from($.find('input[name$="event"]')).every(
-        (field) => !$(field).adaptTo('foundation-field').isInvalid()
-      ) &&
-      Array.from($.find('input[name$="eventName"]')).every(
-        (field) => !$(field).adaptTo('foundation-field').isInvalid()
-      )
-    );
+    const fields = ['input[name$="./title"]', 'input[name$="event"]', 'input[name$="eventName"]'];
+
+    return fields.every((selector) => {
+      return $(selector)
+        .toArray()
+        .every((field) => {
+          const foundationField = $(field).adaptTo('foundation-field');
+          return !foundationField.isInvalid();
+        });
+    });
   }
 })();

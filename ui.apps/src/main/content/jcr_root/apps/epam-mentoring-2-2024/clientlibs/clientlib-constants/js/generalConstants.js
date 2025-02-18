@@ -11,4 +11,7 @@ EPAM.mentoring.events.constants.general = {
   CLASS_SELECTOR: '.',
 
   FOUNDATION_REGISTRY: 'foundation-registry',
+  FOUNDATION_FIELD: 'foundation-field',
+  FOUNDATION_VALIDATION: 'foundation-validation',
+  FOUNDATION_VALIDATION_VALIDATOR: 'foundation.validation.validator',
 };

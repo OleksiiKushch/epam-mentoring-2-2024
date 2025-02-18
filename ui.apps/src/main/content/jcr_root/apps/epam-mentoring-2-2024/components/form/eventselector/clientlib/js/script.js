@@ -2,102 +2,64 @@
   const constants = EPAM.mentoring.events.constants.general;
   const messages = EPAM.mentoring.events.constants.messages;
 
-  const FIRST_INDEX = 0;
+  const dateTimeUtils = EPAM.mentoring.events.utils.dateTimeManager;
+  const coralFieldsManager = EPAM.mentoring.events.dialog.coralFieldsManager;
+  const errorHighlightManager = EPAM.mentoring.events.dialog.error.highlightManager;
 
   const CHANGED_CUSTOM_CLASS = 'changed';
   const EVENTSELECTOR_MULTIFIELD_SELECTOR = '.eventselector-multifield';
   const CORAL3_MULTIFIELD_ITEM_SELECTOR = '.coral3-Multifield-item';
   const CORAL_FORM_FIELD_SELECTOR = '.coral-Form-field, .custom-coral-Form-field';
-  const FOUNDATION_VALIDATION = 'foundation-validation';
-  const FOUNDATION_FIELD = 'foundation-field';
   const INITIAL_VALUE = 'initial-value';
 
   const registry = $(window).adaptTo(constants.FOUNDATION_REGISTRY);
 
   $(document).on('click', 'button.cq-dialog-submit', function (event) {
-    let isInvalid;
-    $(document)
-      .find('coral-dialog coral-tab')
-      .get()
-      .forEach((tab) => {
-        isInvalid = tab.classList.contains('is-invalid');
-      });
-    if (isInvalid) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
+    if (isAnyTabInvalid()) {
+      preventAndStop(event);
       return;
     }
-    Array.from($.find('coral-calendar[name$="eventStartDate"]')).every((field) => {
-      const $field = $(field);
-      if ($field.val().trim() === constants.EMPTY_STRING) {
-        const multifieldItemDiv = $field
-          .closest('coral-multifield-item-content')
-          [FIRST_INDEX].querySelector('div > div');
-        errorHighlightMultifieldItem(
-          multifieldItemDiv,
-          'The start date is required. Please set up this field.'
-        );
-        errorHighlightDialogTab('General');
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        return;
-      } else {
-        const $container = $field.closest('.event-datetime-selection');
-        const $relatedDateField = $container.find(`coral-calendar[name$="eventEndDate"]`);
-        if ($relatedDateField.val().trim() === constants.EMPTY_STRING) {
-          const multifieldItemDiv = $relatedDateField
-            .closest('coral-multifield-item-content')
-            [FIRST_INDEX].querySelector('div > div');
-          errorHighlightMultifieldItem(
-            multifieldItemDiv,
-            'The end date is required. Please set up this field.'
-          );
-          errorHighlightDialogTab('General');
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          return;
-        }
-      }
-    });
 
-    function errorHighlightMultifieldItem(multifieldItemDiv, errorMessage) {
-      const alertIcon = new Coral.Icon().set({
-        icon: 'alert',
-        size: 'S',
-      });
-      alertIcon.classList.add('coral-Form-fielderror');
-
-      const tooltip = new Coral.Tooltip().set({
-        content: {
-          innerHTML: errorMessage,
-        },
-        variant: 'error',
-        placement: 'bottom',
-        target: alertIcon,
-      });
-
-      multifieldItemDiv.append(alertIcon);
-      multifieldItemDiv.append(tooltip);
-    }
-
-    function errorHighlightDialogTab(tabName) {
-      $(document)
-        .find('coral-dialog coral-tab')
-        .get()
-        .forEach((tab) => {
-          const label = tab.querySelector('coral-tab-label');
-          if (label && label.textContent.trim() === tabName) {
-            tab.classList.add('is-invalid');
-            tab.setAttribute('aria-invalid', 'true');
-            tab.setAttribute('invalid', '');
-            const icon = tab.querySelector('coral-icon');
-            if (icon) {
-              icon.removeAttribute('hidden');
-            }
+    $(document)
+      .find('coral-calendar[name$="eventStartDate"]')
+      .each(function () {
+        const $startDateField = $(this);
+        if (isFieldEmpty($startDateField)) {
+          handleEmptyDateField($startDateField, 'The start date is required. Please set up this field.');
+          preventAndStop(event);
+        } else {
+          const $endDateField = $startDateField
+            .closest('.event-datetime-selection')
+            .find('coral-calendar[name$="eventEndDate"]');
+          if (isFieldEmpty($endDateField)) {
+            handleEmptyDateField($endDateField, 'The end date is required. Please set up this field.');
+            preventAndStop(event);
           }
-        });
-    }
+        }
+      });
   });
+
+  function isAnyTabInvalid() {
+    return $(document).find('coral-dialog coral-tab.is-invalid').length > 0;
+  }
+
+  function preventAndStop(event) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+
+  function isFieldEmpty($field) {
+    return $field.val().trim() === constants.EMPTY_STRING;
+  }
+
+  function handleEmptyDateField($field, errorMessage) {
+    const multifieldItemDiv = $field
+      .closest('coral-multifield-item-content')
+      .find('div > div')
+      .get(constants.FIRST_INDEX);
+    errorHighlightManager.errorHighlightMultifieldItem(multifieldItemDiv, errorMessage);
+    errorHighlightManager.errorHighlightDialogTab('General');
+  }
 
   registry.register('foundation.form.submit', {
     selector: 'form.cq-dialog',
@@ -127,7 +89,7 @@
 
         for (const multifieldChangedItem of $multifieldChangedItems) {
           const $multifieldItem = $(multifieldChangedItem);
-          const path = getFieldValue(getEventPath($multifieldItem));
+          const path = coralFieldsManager.getFieldValue(getEventPath($multifieldItem));
 
           // May be make an additional request to fetch the actual event data and compare it with the current values in the dialog fields.
           // This can help avoid unnecessary requests to update event data and prevent updating all existing responsive components associated with the same event,
@@ -155,7 +117,7 @@
         $formElement
           .find("input[name^='./events/item']")
           .filter((_, input) => !input.name.endsWith('/event'))     // exclude `eventPath` field
-          .each((_, input) => (input.name = input.name.slice(2)));  // remove `./` from the beginning of the field name
+          .each((_, input) => (input.name = input.name.slice(2)));  // remove `./` (first two characters) from the beginning of the field name
                                                                     // to prevent saving it to the repository
       }
     },
@@ -204,13 +166,13 @@
             const $targetMultifieldItem = $(e.target).closest(CORAL3_MULTIFIELD_ITEM_SELECTOR);
             const $targetEventPathField = getEventPath($targetMultifieldItem);
             const targetEventPathFieldId = $targetEventPathField.attr('id');
-            setFieldValue($targetEventPathField, constants.EMPTY_STRING); // At this point the target item has not yet been deleted and
+            coralFieldsManager.setFieldValue($targetEventPathField, constants.EMPTY_STRING); // At this point the target item has not yet been deleted and
             // this will affect the corresponding item duplication validation (by the `eventPath`), so the value needs to be reset.
             $eventSelectorMultifields
               .find('input[name$="event"]')
               .not(`[id="${targetEventPathFieldId}"]`)
               .each(function () {
-                validateField($(this));
+                coralFieldsManager.validateField($(this));
               });
           });
       });
@@ -225,7 +187,7 @@
         $eventPath.on('change', (e) => {
           const $pathField = $(e.target);
 
-          const pathFieldValidation = $pathField.adaptTo(FOUNDATION_VALIDATION);
+          const pathFieldValidation = $pathField.adaptTo(constants.FOUNDATION_VALIDATION);
           if (!pathFieldValidation.checkValidity()) {
             if (pathFieldValidation.message !== messages.EVENT_ALREADY_SELECTED_ERROR_MESSAGE) {
               return;
@@ -238,35 +200,35 @@
         });
       });
     }
+
+    function fillMultifieldItemsData($multifieldItems) {
+      $multifieldItems.each(function () {
+        const $multifieldItem = $(this);
+        const $eventPath = getEventPath($multifieldItem);
+        const path = $eventPath.val();
+
+        uploadAndFillEventData(path, $multifieldItem);
+      });
+    }
+
+    function uploadAndFillEventData(path, $multifieldItem) {
+      $.ajax({
+        url: `${path}.json`,
+        type: 'GET',
+        success: (response) => {
+          fillEventSelectorFields($multifieldItem, response);
+          $multifieldItem.removeClass(CHANGED_CUSTOM_CLASS);
+        },
+        error: (response, textStatus, jqXHR) => {
+          if (jqXHR === 'Not Found') {
+            console.warn(`The event was not found at the following path: '${path}'.`);
+          } else {
+            console.error(`Failed to fetch event data for the following path: '${path}'.`);
+          }
+        },
+      });
+    }
   });
-
-  function fillMultifieldItemsData($multifieldItems) {
-    $multifieldItems.each(function () {
-      const $multifieldItem = $(this);
-      const $eventPath = getEventPath($multifieldItem);
-      const path = $eventPath.val();
-
-      uploadAndFillEventData(path, $multifieldItem);
-    });
-  }
-
-  function uploadAndFillEventData(path, $multifieldItem) {
-    $.ajax({
-      url: `${path}.json`,
-      type: 'GET',
-      success: (response) => {
-        fillEventSelectorFields($multifieldItem, response);
-        $multifieldItem.removeClass(CHANGED_CUSTOM_CLASS);
-      },
-      error: (response, textStatus, jqXHR) => {
-        if (jqXHR === 'Not Found') {
-          console.warn(`The event was not found at the following path: '${path}'.`);
-        } else {
-          console.error(`Failed to fetch event data for the following path: '${path}'.`);
-        }
-      },
-    });
-  }
 
   function isEventselectorMultifield($target) {
     return $target.hasClass('eventselector-multifield');
@@ -275,12 +237,26 @@
   function prepareRequestDataForSaveEvent($multifieldItem) {
     return {
       'jcr:primaryType': 'epm:event',
-      name: getFieldValue(getEventName($multifieldItem)),
+      name: coralFieldsManager.getFieldValue(getEventName($multifieldItem)),
       startDate: formStartDate($multifieldItem),
       'startDate@TypeHint': 'Date',
       endDate: formEndDate($multifieldItem),
       'endDate@TypeHint': 'Date',
     };
+  }
+
+  function formStartDate($multifieldItem) {
+    return dateTimeUtils.formDateTime(
+      coralFieldsManager.getFieldValue(getEventStartDate($multifieldItem)),
+      getEventStartTime($multifieldItem).val()
+    );
+  }
+
+  function formEndDate($multifieldItem) {
+    return dateTimeUtils.formDateTime(
+      coralFieldsManager.getFieldValue(getEventEndDate($multifieldItem)),
+      getEventEndTime($multifieldItem).val()
+    );
   }
 
   function fillEventSelectorFields($multifieldItem, response) {
@@ -290,39 +266,23 @@
     const $eventStartTimeField = getEventStartTime($multifieldItem);
     const $eventEndTimeField = getEventEndTime($multifieldItem);
 
-    setFieldValue($eventNameField, response.name ?? constants.EMPTY_STRING);
+    coralFieldsManager.setFieldValue($eventNameField, response.name ?? constants.EMPTY_STRING);
     setDateTimeFieldValue(response.startDate, $eventStartDateField, $eventStartTimeField);
     setDateTimeFieldValue(response.endDate, $eventEndDateField, $eventEndTimeField);
 
-    validateField($eventNameField);
-  }
-
-  function getFieldValue($field) {
-    const foundationField = $field.adaptTo(FOUNDATION_FIELD);
-    return foundationField.getValue();
-  }
-
-  function setFieldValue($field, value) {
-    const foundationField = $field.adaptTo(FOUNDATION_FIELD);
-    foundationField.setValue(value);
+    coralFieldsManager.validateField($eventNameField);
   }
 
   function setDateTimeFieldValue(originalDateTime, $dateField, $timeField) {
     const datetime = new Date(originalDateTime);
     let date = constants.EMPTY_STRING;
     let time = constants.EMPTY_STRING;
-    if (isValidDate(datetime)) {
-      date = extractDateFromDatetime(datetime);
-      time = extractTimeFromDatetime(datetime);
+    if (dateTimeUtils.isValidDate(datetime)) {
+      date = dateTimeUtils.extractDateFromDatetime(datetime);
+      time = dateTimeUtils.extractTimeFromDatetime(datetime);
     }
-    setFieldValue($dateField, date);
+    coralFieldsManager.setFieldValue($dateField, date);
     $timeField.val(time);
-  }
-
-  function validateField($field) {
-    const fieldFoundationValidation = $field.adaptTo(FOUNDATION_VALIDATION);
-    fieldFoundationValidation.checkValidity();
-    fieldFoundationValidation.updateUI();
   }
 
   function getEventPath($multifieldItem) {
@@ -347,31 +307,5 @@
 
   function getEventEndTime($multifieldItem) {
     return $multifieldItem.find('coral-clock[name$="eventEndTime"]');
-  }
-
-  function extractDateFromDatetime(datetime) {
-    return datetime.toISOString().split(constants.DATE_TIME_SEPARATOR)[constants.FIRST_INDEX];
-  }
-
-  function extractTimeFromDatetime(datetime) {
-    return datetime.toISOString().slice(11, 16);
-  }
-
-  function formStartDate($multifieldItem) {
-    return formDateTime($multifieldItem, getEventStartDate, getEventStartTime);
-  }
-
-  function formEndDate($multifieldItem) {
-    return formDateTime($multifieldItem, getEventEndDate, getEventEndTime);
-  }
-
-  function formDateTime($multifieldItem, getDateField, getTimeField) {
-    const datePart = getFieldValue(getDateField($multifieldItem));
-    const timePart = getTimeField($multifieldItem).val();
-    return `${datePart}${constants.DATE_TIME_SEPARATOR}${timePart}${constants.SECONDS_MILLISECONDS_ZERO_STUB}${constants.ZULU_TIME}`;
-  }
-
-  function isValidDate(datetime) {
-    return datetime instanceof Date && !isNaN(datetime.getTime());
   }
 })();

@@ -1,6 +1,7 @@
 <div>
     <sly data-sly-resource="${'event'}"></sly>
-    <input is="coral-textfield" name="eventName" class="custom-coral-Form-field" placeholder="Event Name" required>
+    <input is="coral-textfield" name="eventName" class="custom-coral-Form-field" placeholder="Event Name" required
+           data-foundation-validation="event-name-validation" data-validation="event-name-validation">
     <div class="event-datetime-selection">
         <div class="custom-coral-Form-field">
             <label for="eventStartDate" class="custom-coral-Form-fieldlabel">Start Date-Time *</label>
