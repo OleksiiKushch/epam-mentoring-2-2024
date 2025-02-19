@@ -37,22 +37,26 @@
     },
   });
 
-  $(document).on('change', 'coral-calendar[name=eventStartDate]', function (event) {
+  $(document).on(constants.CHANGE_EVENT, 'coral-calendar[name="eventStartDate"]', function (event) {
+    event.stopPropagation();
+    const errorMessage = validateDateTime(this);
+
+    $(this).trigger(constants.VALIDATION_COMPLETE_PROMISE_PROPERTY, [!errorMessage]);
+  });
+
+  $(document).on(constants.CHANGE_EVENT, 'coral-calendar[name=eventEndDate]', function (event) {
+    event.stopPropagation();
+    const errorMessage = validateDateTime(this);
+
+    $(this).trigger(constants.VALIDATION_COMPLETE_PROMISE_PROPERTY, [!errorMessage]);
+  });
+
+  $(document).on(constants.CHANGE_EVENT, 'coral-clock[name=eventStartTime]', function (event) {
     event.stopPropagation();
     const errorMessage = validateDateTime(this);
   });
 
-  $(document).on('change', 'coral-calendar[name=eventEndDate]', function (event) {
-    event.stopPropagation();
-    const errorMessage = validateDateTime(this);
-  });
-
-  $(document).on('change', 'coral-clock[name=eventStartTime]', function (event) {
-    event.stopPropagation();
-    const errorMessage = validateDateTime(this);
-  });
-
-  $(document).on('change', 'coral-clock[name=eventEndTime]', function (event) {
+  $(document).on(constants.CHANGE_EVENT, 'coral-clock[name=eventEndTime]', function (event) {
     event.stopPropagation();
     const errorMessage = validateDateTime(this);
   });
@@ -73,7 +77,7 @@
   function validateDuplicationItemsByPath($element) {
     const value = $element.val();
 
-    const multifieldItemId = $element.closest('coral-multifield-item').attr('id');
+    const multifieldItemId = $element.closest('coral-multifield-item').attr(constants.ID_ATTRIBUTE);
     const $multifield = $element.closest('coral-multifield');
 
     const $otherEventsPathFields = $multifield
@@ -112,10 +116,11 @@
     }
   }
 
+  // TODO: Perform a core refactor of this method.
   function validateDateTime(element) {
     const $targetField = $(element);
 
-    const nameAttribute = element.getAttribute('name');
+    const nameAttribute = element.getAttribute(constants.NAME_ATTRIBUTE);
     const isTime = nameAttribute.includes('Time') ? true : false;
     const isEnd = nameAttribute.includes('End') ? true : false;
 
@@ -123,7 +128,8 @@
 
     const multifieldItemDiv = $targetField
       .closest('coral-multifield-item-content')
-      [constants.FIRST_INDEX].querySelector('div > div');
+      .find('div > div')
+      .get(constants.FIRST_INDEX);
 
     let $secondPartOfTargetField;
     let $relatedDateField;
@@ -138,7 +144,7 @@
           if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
             errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
             if (isValidAllOtherFieldsInDialogGeneralTab()) {
-              errorHighlightManager.removeErrorHighlightingOfDialogTab('General');
+              errorHighlightManager.removeErrorHighlightingOfDialogTab(constants.GENERAL_DIALOG_TAB);
             }
           }
           return;
@@ -148,7 +154,7 @@
           if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
             errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
             if (isValidAllOtherFieldsInDialogGeneralTab()) {
-              errorHighlightManager.removeErrorHighlightingOfDialogTab('General');
+              errorHighlightManager.removeErrorHighlightingOfDialogTab(constants.GENERAL_DIALOG_TAB);
             }
           }
           return;
@@ -162,7 +168,7 @@
           if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
             errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
             if (isValidAllOtherFieldsInDialogGeneralTab()) {
-              errorHighlightManager.removeErrorHighlightingOfDialogTab('General');
+              errorHighlightManager.removeErrorHighlightingOfDialogTab(constants.GENERAL_DIALOG_TAB);
             }
           }
           return;
@@ -172,7 +178,7 @@
           if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
             errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
             if (isValidAllOtherFieldsInDialogGeneralTab()) {
-              errorHighlightManager.removeErrorHighlightingOfDialogTab('General');
+              errorHighlightManager.removeErrorHighlightingOfDialogTab(constants.GENERAL_DIALOG_TAB);
             }
           }
           return;
@@ -187,7 +193,7 @@
         if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
           errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
           if (isValidAllOtherFieldsInDialogGeneralTab()) {
-            errorHighlightManager.removeErrorHighlightingOfDialogTab('General');
+            errorHighlightManager.removeErrorHighlightingOfDialogTab(constants.GENERAL_DIALOG_TAB);
           }
         }
         return;
@@ -199,7 +205,7 @@
           if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
             errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
             if (isValidAllOtherFieldsInDialogGeneralTab()) {
-              errorHighlightManager.removeErrorHighlightingOfDialogTab('General');
+              errorHighlightManager.removeErrorHighlightingOfDialogTab(constants.GENERAL_DIALOG_TAB);
             }
           }
           return;
@@ -214,7 +220,7 @@
           if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
             errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
             if (isValidAllOtherFieldsInDialogGeneralTab()) {
-              errorHighlightManager.removeErrorHighlightingOfDialogTab('General');
+              errorHighlightManager.removeErrorHighlightingOfDialogTab(constants.GENERAL_DIALOG_TAB);
             }
           }
           return;
@@ -233,7 +239,7 @@
         dialogStackManager.showErrorDialog('End Date earlier than Start Date', errorMessage);
         if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
           errorHighlightManager.errorHighlightMultifieldItem(multifieldItemDiv, errorMessage);
-          errorHighlightManager.errorHighlightDialogTab('General');
+          errorHighlightManager.errorHighlightDialogTab(constants.GENERAL_DIALOG_TAB);
         }
         return errorMessage;
       }
@@ -242,7 +248,7 @@
       if (errorFromDatesDifference) {
         if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
           errorHighlightManager.errorHighlightMultifieldItem(multifieldItemDiv, errorFromDatesDifference);
-          errorHighlightManager.errorHighlightDialogTab('General');
+          errorHighlightManager.errorHighlightDialogTab(constants.GENERAL_DIALOG_TAB);
         }
         return errorFromDatesDifference;
       }
@@ -250,7 +256,7 @@
       if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
         errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
         if (isValidAllOtherFieldsInDialogGeneralTab()) {
-          errorHighlightManager.removeErrorHighlightingOfDialogTab('General');
+          errorHighlightManager.removeErrorHighlightingOfDialogTab(constants.GENERAL_DIALOG_TAB);
         }
       }
     }
@@ -274,7 +280,7 @@
   }
 
   function revalidateFieldIfInvalidByRelatedError($field, relatedErrorsMessages) {
-    const fieldValidation = $field.adaptTo('foundation-validation');
+    const fieldValidation = $field.adaptTo(constants.FOUNDATION_VALIDATION);
     const fieldErrorMessage = fieldValidation.getValidationMessage();
     if (relatedErrorsMessages.includes(fieldErrorMessage)) {
       fieldValidation.checkValidity();
@@ -283,7 +289,7 @@
   }
 
   function isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv) {
-    const eventField = $(multifieldItemDiv).find('input[name$="event"]').adaptTo('foundation-field');
+    const eventField = $(multifieldItemDiv).find('input[name$="event"]').adaptTo(constants.FOUNDATION_FIELD);
     return !eventField.isInvalid();
   }
 
@@ -294,7 +300,7 @@
       return $(selector)
         .toArray()
         .every((field) => {
-          const foundationField = $(field).adaptTo('foundation-field');
+          const foundationField = $(field).adaptTo(constants.FOUNDATION_FIELD);
           return !foundationField.isInvalid();
         });
     });

@@ -4,39 +4,50 @@
 
   const dateTimeUtils = EPAM.mentoring.events.utils.dateTimeManager;
   const coralFieldsManager = EPAM.mentoring.events.dialog.coralFieldsManager;
+  const dialogStackManager = EPAM.mentoring.events.dialog.error.dialogStackManager;
   const errorHighlightManager = EPAM.mentoring.events.dialog.error.highlightManager;
 
   const CHANGED_CUSTOM_CLASS = 'changed';
-  const EVENTSELECTOR_MULTIFIELD_SELECTOR = '.eventselector-multifield';
+  const EVENTSELECTOR_MULTIFIELD_CUSTOM_CLASS = 'eventselector-multifield';
+  const EVENTSELECTOR_MULTIFIELD_SELECTOR = constants.CLASS_SELECTOR + EVENTSELECTOR_MULTIFIELD_CUSTOM_CLASS;
   const CORAL3_MULTIFIELD_ITEM_SELECTOR = '.coral3-Multifield-item';
   const CORAL_FORM_FIELD_SELECTOR = '.coral-Form-field, .custom-coral-Form-field';
-  const INITIAL_VALUE = 'initial-value';
 
   const registry = $(window).adaptTo(constants.FOUNDATION_REGISTRY);
 
-  $(document).on('click', 'button.cq-dialog-submit', function (event) {
+  $(document).on(constants.CLICK_EVENT, 'button.cq-dialog-submit', function (event) {
     if (isAnyTabInvalid()) {
       preventAndStop(event);
       return;
     }
 
+    let shouldReturn = false;
     $(document)
       .find('coral-calendar[name$="eventStartDate"]')
       .each(function () {
         const $startDateField = $(this);
         if (isFieldEmpty($startDateField)) {
-          handleEmptyDateField($startDateField, 'The start date is required. Please set up this field.');
+          handleEmptyDateField($startDateField, true);
           preventAndStop(event);
+          shouldReturn = true;
+          return false;
         } else {
           const $endDateField = $startDateField
             .closest('.event-datetime-selection')
             .find('coral-calendar[name$="eventEndDate"]');
           if (isFieldEmpty($endDateField)) {
-            handleEmptyDateField($endDateField, 'The end date is required. Please set up this field.');
+            handleEmptyDateField($endDateField, false);
             preventAndStop(event);
+            shouldReturn = true;
+            return false;
           }
         }
       });
+    if (shouldReturn) {
+      return;
+    }
+
+    trigerEventDateValidation();
   });
 
   function isAnyTabInvalid() {
@@ -52,16 +63,48 @@
     return $field.val().trim() === constants.EMPTY_STRING;
   }
 
-  function handleEmptyDateField($field, errorMessage) {
+  function handleEmptyDateField($field, isStartDate) {
     const multifieldItemDiv = $field
       .closest('coral-multifield-item-content')
       .find('div > div')
       .get(constants.FIRST_INDEX);
+    const errorMessage = formEmptyEventDateErrorMessage(isStartDate ? 'start' : 'end');
+    dialogStackManager.showErrorDialog(`Empty Date (${isStartDate ? 'Start' : 'End'})`, errorMessage);
     errorHighlightManager.errorHighlightMultifieldItem(multifieldItemDiv, errorMessage);
-    errorHighlightManager.errorHighlightDialogTab('General');
+    errorHighlightManager.errorHighlightDialogTab(constants.GENERAL_DIALOG_TAB);
   }
 
-  registry.register('foundation.form.submit', {
+  function formEmptyEventDateErrorMessage(eventDateType) {
+    return `The ${eventDateType} date is required. Please set up this field.`;
+  }
+
+  function trigerEventDateValidation() {
+    // It triggers validation for the event date field, then the listener performs validation.
+    // During this process, the code waits for a response from the listener using a Promise.
+    // The response contains information about whether the validated field is valid or not.
+    const promises = [];
+    $(document)
+      .find('coral-calendar[name="eventStartDate"]') // Maybe also processing the `eventEndDate` field.
+      .each(function () {
+        const element = $(this);
+        const changePromise = new Promise((resolve) => {
+          element.one(constants.VALIDATION_COMPLETE_PROMISE_PROPERTY, function (event, isValid) {
+            resolve(isValid);
+          });
+          element.trigger(constants.CHANGE_EVENT);
+        });
+        promises.push(changePromise);
+        $(element).closest('coral-multifield-item').removeClass(CHANGED_CUSTOM_CLASS);
+      });
+    Promise.all(promises).then((results) => {
+      const anyErrors = results.some((result) => !result);
+      if (anyErrors) {
+        preventAndStop(event);
+      }
+    });
+  }
+
+  registry.register(constants.FOUNDATION_FORM_SUBMIT, {
     selector: 'form.cq-dialog',
     handler: function (formElement) {
       const $formElement = $(formElement);
@@ -123,7 +166,7 @@
     },
   });
 
-  $(document).on('foundation-contentloaded', (event) => {
+  $(document).on(constants.FOUNDATION_CONTENTLOADED_EVENT, (event) => {
     const $target = $(event.target);
 
     let $eventSelectorMultifields;
@@ -145,10 +188,10 @@
     function registerChangeItemHandler($eventSelectorMultifieldFields) {
       $eventSelectorMultifieldFields.each(function () {
         const $multifieldItemField = $(this);
-        $multifieldItemField.data(INITIAL_VALUE, $multifieldItemField.val());
-        $multifieldItemField.on('change', function (e) {
+        $multifieldItemField.data(constants.INITIAL_VALUE, $multifieldItemField.val());
+        $multifieldItemField.on(constants.CHANGE_EVENT, function (e) {
           const $self = $(e.target);
-          const initialValue = $self.data(INITIAL_VALUE);
+          const initialValue = $self.data(constants.INITIAL_VALUE);
           const currentValue = $self.val();
           if (initialValue !== currentValue) {
             const $multifieldItem = $(e.target.closest(CORAL3_MULTIFIELD_ITEM_SELECTOR));
@@ -162,10 +205,10 @@
       $multifieldItems.each(function () {
         $(this)
           .find('.coral3-Multifield-remove')
-          .on('click', (e) => {
+          .on(constants.CLICK_EVENT, (e) => {
             const $targetMultifieldItem = $(e.target).closest(CORAL3_MULTIFIELD_ITEM_SELECTOR);
             const $targetEventPathField = getEventPath($targetMultifieldItem);
-            const targetEventPathFieldId = $targetEventPathField.attr('id');
+            const targetEventPathFieldId = $targetEventPathField.attr(constants.ID_ATTRIBUTE);
             coralFieldsManager.setFieldValue($targetEventPathField, constants.EMPTY_STRING); // At this point the target item has not yet been deleted and
             // this will affect the corresponding item duplication validation (by the `eventPath`), so the value needs to be reset.
             $eventSelectorMultifields
@@ -184,7 +227,7 @@
       $multifieldItems.each(function () {
         const $multifieldItem = $(this);
         const $eventPath = getEventPath($multifieldItem);
-        $eventPath.on('change', (e) => {
+        $eventPath.on(constants.CHANGE_EVENT, (e) => {
           const $pathField = $(e.target);
 
           const pathFieldValidation = $pathField.adaptTo(constants.FOUNDATION_VALIDATION);
@@ -217,10 +260,17 @@
         type: 'GET',
         success: (response) => {
           fillEventSelectorFields($multifieldItem, response);
+
+          validateEventDateFields($multifieldItem); // After validation, the component edit dialog tab is not highlighted
+          // because the dialog is actually valid, as event date fields are not handled by Coral UI.
+
+          // Maybe an additional check if an event date field is empty (as during the submission of the component edit dialog).
+          // But since this data is mandatory in the repository, it is very unlikely to return something empty.
+
           $multifieldItem.removeClass(CHANGED_CUSTOM_CLASS);
         },
         error: (response, textStatus, jqXHR) => {
-          if (jqXHR === 'Not Found') {
+          if (jqXHR === constants.JQ_XHR_RESPONSE_NOT_FOUND) {
             console.warn(`The event was not found at the following path: '${path}'.`);
           } else {
             console.error(`Failed to fetch event data for the following path: '${path}'.`);
@@ -231,18 +281,22 @@
   });
 
   function isEventselectorMultifield($target) {
-    return $target.hasClass('eventselector-multifield');
+    return $target.hasClass(EVENTSELECTOR_MULTIFIELD_CUSTOM_CLASS);
   }
 
   function prepareRequestDataForSaveEvent($multifieldItem) {
     return {
-      'jcr:primaryType': 'epm:event',
+      [constants.JCR_PRIMARY_TYPE]: constants.EPM_EVENT,
       name: coralFieldsManager.getFieldValue(getEventName($multifieldItem)),
       startDate: formStartDate($multifieldItem),
-      'startDate@TypeHint': 'Date',
+      ['startDate' + constants.SLING_TYPE_HINT]: constants.DATE_TYPE,
       endDate: formEndDate($multifieldItem),
-      'endDate@TypeHint': 'Date',
+      ['endDate' + constants.SLING_TYPE_HINT]: constants.DATE_TYPE,
     };
+  }
+
+  function validateEventDateFields($multifieldItem) {
+    getEventStartDate($multifieldItem).trigger('change');
   }
 
   function formStartDate($multifieldItem) {
