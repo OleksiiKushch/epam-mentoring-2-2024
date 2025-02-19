@@ -14,4 +14,17 @@ public class EventsConstants {
     public static final String DEFAULT_EVENTS_ROOT_NODE_PATH = "/content/epam-mentoring-2-2024/epamevents/jcr:content";
 
     public static final String SERVICE_USER = "epameventsserviceuser";
+    public static final String EVENTS_SERVICE_USER_PRINCIPAL_NAME = "epam-events-service-user";
+
+    public static final String EPM_EVENT = "epm:event";
+
+    public static final String EPM_EVENT_NODE_PREDICATE = "epmEventNodePredicate";
+
+    public static final String EVENTS_GROUP_ITEMS_ROOT_NODE_NAME = "events";
+
+    public static final String ROOT_PATH_EVENTS_GROUP_DIALOG_VARIABLE = "eventsRootPath";
+
+    public static final String EVENTSGROUP_COMPONENT_NAME = "eventsgroup";
+    public static final String EVENTS_GROUP_SLING_RESOURCE_TYPE = "epam-mentoring-2-2024/components/" + EVENTSGROUP_COMPONENT_NAME;
+
 }

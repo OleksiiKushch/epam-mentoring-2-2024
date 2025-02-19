@@ -1,0 +1,4 @@
+#base=js
+
+generalConstants.js
+messagesConstants.js

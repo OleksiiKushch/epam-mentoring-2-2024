@@ -1,0 +1,37 @@
+@half-width: 11.6rem;
+@line-default-color: #8a8a8a;
+
+.event-datetime-selection {
+  .coral3-Calendar,
+  .coral3-Clock,
+  .custom-coral-Form-field {
+    width: @half-width;
+  }
+
+  .coral3-Calendar {
+    border: none;
+    outline: 0.0625rem solid @line-default-color;
+    margin-left: 1px;
+  }
+
+  .coral3-Clock {
+    margin-right: 1px;
+  }
+
+  .custom-coral-Form-field {
+    display: inline-table;
+  }
+}
+
+.custom-coral-Form-field {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.375rem;
+}
+
+.custom-coral-Form-fieldlabel {
+    display: inline-table;
+    line-height: 1.6875rem;
+    color: #6d6d6d;
+    width: @half-width;
+}
