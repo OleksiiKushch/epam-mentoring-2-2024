@@ -36,7 +36,6 @@ EPAM.mentoring.events.constants.general = {
   EPM_EVENT: 'epm:event',
 
   VALIDATION_COMPLETE_PROMISE_PROPERTY: 'validationComplete',
-  INITIAL_VALUE: 'initial-value',
 
   GENERAL_DIALOG_TAB: 'General',
 };
