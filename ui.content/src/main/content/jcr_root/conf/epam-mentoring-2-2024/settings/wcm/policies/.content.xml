@@ -14,7 +14,7 @@
                             jcr:primaryType="nt:unstructured"
                             jcr:title="Some General Components"
                             sling:resourceType="wcm/core/components/policy/policy"
-                            components="[/libs/wcm/foundation/components/image,/libs/wcm/foundation/components/textimage,/libs/wcm/foundation/components/text,/libs/wcm/foundation/components/title]">
+                            components="[core/wcm/components/image/v3/image,core/wcm/components/text/v2/text,core/wcm/components/title/v3/title]">
                         <jcr:content jcr:primaryType="nt:unstructured"/>
                         <section jcr:primaryType="nt:unstructured"/>
                     </policy_someGeneral>
@@ -25,7 +25,7 @@
                             jcr:primaryType="nt:unstructured"
                             jcr:title="Some General Components"
                             sling:resourceType="wcm/core/components/policy/policy"
-                            components="[/libs/wcm/foundation/components/image,/libs/wcm/foundation/components/textimage,/libs/wcm/foundation/components/text,/libs/wcm/foundation/components/title]">
+                            components="[core/wcm/components/image/v3/image,core/wcm/components/text/v2/text,core/wcm/components/title/v3/title]">
                         <jcr:content jcr:primaryType="nt:unstructured"/>
                         <section jcr:primaryType="nt:unstructured"/>
                     </policy_someGeneral>
@@ -36,7 +36,7 @@
                             jcr:primaryType="nt:unstructured"
                             jcr:title="Some General and EPAM Events Components"
                             sling:resourceType="wcm/core/components/policy/policy"
-                            components="[/libs/wcm/foundation/components/image,/libs/wcm/foundation/components/textimage,/libs/wcm/foundation/components/text,/libs/wcm/foundation/components/title,group:EPAM AEM Mentoring Program: Intermediate (season 2\, year 2024) - Content]">
+                            components="[core/wcm/components/image/v3/image,core/wcm/components/text/v2/text,core/wcm/components/title/v3/title,group:EPAM AEM Mentoring Program: Intermediate (season 2\, year 2024) - Content]">
                         <jcr:content jcr:primaryType="nt:unstructured"/>
                         <section jcr:primaryType="nt:unstructured"/>
                     </policy_someGeneral_epamEvents>
