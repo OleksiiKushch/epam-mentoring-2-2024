@@ -6,11 +6,6 @@
   const dialogStackManager = EPAM.mentoring.events.dialog.error.dialogStackManager;
   const errorHighlightManager = EPAM.mentoring.events.dialog.error.highlightManager;
 
-  const START_DATE_MUST_BE_BEFORE_END_DATE_ERROR_MESSAGE =
-    'The start datetime must be before the end datetime.';
-  const END_DATE_MUST_BE_AFTER_START_DATE_ERROR_MESSAGE =
-    'The end datetime must be after the start datetime.';
-
   const EVENT_PATH_RELATED_ERRORS_MESSAGES = [messages.EVENT_ALREADY_SELECTED_ERROR_MESSAGE];
 
   const registry = $(window).adaptTo(constants.FOUNDATION_REGISTRY);
@@ -114,100 +109,60 @@
   }
 
   function validateDateTime(element) {
-    const $targetField = $(element);
+    const $element = $(element);
+    const attributeName = element.getAttribute(constants.NAME_ATTRIBUTE);
+    const isTime = attributeName.includes('Time');
+    const isEnd = attributeName.includes('End');
 
-    const nameAttribute = element.getAttribute(constants.NAME_ATTRIBUTE);
-    const isTime = nameAttribute.includes('Time') ? true : false;
-    const isEnd = nameAttribute.includes('End') ? true : false;
-
-    const $container = $targetField.closest('.event-datetime-selection');
-
-    const multifieldItemDiv = $targetField
+    const $container = $element.closest('.event-datetime-selection');
+    const multifieldItemDiv = $element
       .closest('coral-multifield-item-content')
       .find('div > div')
       .get(constants.FIRST_INDEX);
 
-    let $secondPartOfTargetField;
-    let $relatedDateField;
-    let $relatedTimeField;
-    let compareFunction;
-    let errorMessage;
-    let dateTimeValue;
-    if (isTime) {
-      if (isEnd) {
-        $secondPartOfTargetField = $container.find(`coral-calendar[name$="eventEndDate"]`);
-        if ($secondPartOfTargetField.val().trim() === constants.EMPTY_STRING) {
-          removeHighlighting(multifieldItemDiv);
-          return;
-        }
-        $relatedDateField = $container.find(`coral-calendar[name$="eventStartDate"]`);
-        if ($relatedDateField.val().trim() === constants.EMPTY_STRING) {
-          removeHighlighting(multifieldItemDiv);
-          return;
-        }
-        $relatedTimeField = $container.find(`coral-clock[name$="eventStartTime"]`);
-        compareFunction = (end, start) => end < start;
-        errorMessage = END_DATE_MUST_BE_AFTER_START_DATE_ERROR_MESSAGE;
-      } else {
-        $secondPartOfTargetField = $container.find(`coral-calendar[name$="eventStartDate"]`);
-        if ($secondPartOfTargetField.val().trim() === constants.EMPTY_STRING) {
-          removeHighlighting(multifieldItemDiv);
-          return;
-        }
-        $relatedDateField = $container.find(`coral-calendar[name$="eventEndDate"]`);
-        if ($relatedDateField.val().trim() === constants.EMPTY_STRING) {
-          removeHighlighting(multifieldItemDiv);
-          return;
-        }
-        $relatedTimeField = $container.find(`coral-clock[name$="eventEndTime"]`);
-        compareFunction = (start, end) => start > end;
-        errorMessage = START_DATE_MUST_BE_BEFORE_END_DATE_ERROR_MESSAGE;
-      }
-      dateTimeValue = dateTimeUtils.formDateTime($secondPartOfTargetField.val(), $targetField.val());
-    } else {
-      if ($targetField.val().trim() === constants.EMPTY_STRING) {
-        removeHighlighting(multifieldItemDiv);
-        return;
-      }
-      if (isEnd) {
-        $secondPartOfTargetField = $container.find(`coral-clock[name$="eventEndTime"]`);
-        $relatedDateField = $container.find(`coral-calendar[name$="eventStartDate"]`);
-        if ($relatedDateField.val().trim() === constants.EMPTY_STRING) {
-          removeHighlighting(multifieldItemDiv);
-          return;
-        }
-        $relatedTimeField = $container.find(`coral-clock[name$="eventStartTime"]`);
-        compareFunction = (end, start) => end < start;
-        errorMessage = END_DATE_MUST_BE_AFTER_START_DATE_ERROR_MESSAGE;
-      } else {
-        $secondPartOfTargetField = $container.find(`coral-clock[name$="eventStartTime"]`);
-        $relatedDateField = $container.find(`coral-calendar[name$="eventEndDate"]`);
-        if ($relatedDateField.val().trim() === constants.EMPTY_STRING) {
-          removeHighlighting(multifieldItemDiv);
-          return;
-        }
-        $relatedTimeField = $container.find(`coral-clock[name$="eventEndTime"]`);
-        compareFunction = (start, end) => start > end;
-        errorMessage = START_DATE_MUST_BE_BEFORE_END_DATE_ERROR_MESSAGE;
-      }
-      dateTimeValue = dateTimeUtils.formDateTime($targetField.val(), $secondPartOfTargetField.val());
+    let targetSuffix = isEnd ? 'End' : 'Start';
+    let relatedSuffix = isEnd ? 'Start' : 'End';
+
+    const $targetDateField = $container.find(`coral-calendar[name$="event${targetSuffix}Date"]`);
+    const $targetTimeField = $container.find(`coral-clock[name$="event${targetSuffix}Time"]`);
+    const $relatedDateField = $container.find(`coral-calendar[name$="event${relatedSuffix}Date"]`);
+    const $relatedTimeField = $container.find(`coral-clock[name$="event${relatedSuffix}Time"]`);
+
+    if (!hasValue($targetDateField) || !hasValue($relatedDateField)) {
+      removeHighlighting(multifieldItemDiv);
+      return;
     }
 
-    const relatedDateTimeValue = dateTimeUtils.formDateTime($relatedDateField.val(), $relatedTimeField.val());
+    const target = dateTimeUtils.formDateTime(
+      $targetDateField.val(),
+      isTime ? $element.val() : $targetTimeField.val()
+    );
+    const related = dateTimeUtils.formDateTime($relatedDateField.val(), $relatedTimeField.val());
 
-    if (dateTimeValue && relatedDateTimeValue) {
-      if (compareFunction(dateTimeValue, relatedDateTimeValue)) {
-        dialogStackManager.showErrorDialog('End Date earlier than Start Date', errorMessage);
-        return highlight(multifieldItemDiv, errorMessage);
-      }
+    const comparisonErrorMessage = validateDateComparison(target, related, isEnd);
+    if (comparisonErrorMessage) {
+      dialogStackManager.showErrorDialog('End Date earlier than Start Date', comparisonErrorMessage);
+      return highlight(multifieldItemDiv, comparisonErrorMessage);
+    }
 
-      const errorFromDatesDifference = validateDifferenceBetweenDates(dateTimeValue, relatedDateTimeValue);
-      if (errorFromDatesDifference) {
-        dialogStackManager.showErrorDialog('Invalid Date Range (Event Is Too Long)', errorFromDatesDifference);
-        return highlight(multifieldItemDiv, errorFromDatesDifference);
-      }
+    const differenceErrorMessage = validateDifferenceBetweenDates(target, related);
+    if (differenceErrorMessage) {
+      dialogStackManager.showErrorDialog('Invalid Date Range (Event Is Too Long)', differenceErrorMessage);
+      return highlight(multifieldItemDiv, differenceErrorMessage);
+    }
 
-      removeHighlighting(multifieldItemDiv);
+    removeHighlighting(multifieldItemDiv);
+  }
+
+  function hasValue($field) {
+    return $field.val().trim() !== constants.EMPTY_STRING;
+  }
+
+  function validateDateComparison(target, related, isEnd) {
+    if (isEnd && target <= related) {
+      return 'The end datetime must be after the start datetime.';
+    } else if (!isEnd && target >= related) {
+      return 'The start datetime must be before the end datetime.';
     }
   }
 
