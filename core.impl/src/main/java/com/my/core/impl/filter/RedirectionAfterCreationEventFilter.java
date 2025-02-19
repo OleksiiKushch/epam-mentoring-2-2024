@@ -20,11 +20,21 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
 
-// TODO: Investigate how it works and possibly find a better solution.
+// TODO: Investigate how it works and possibly find a better solution (see also: com.my.core.impl.filter.SyncEventsAfterUpdateFilter).
+
+/**
+ * A filter that handles requests for <b>creating</b> nodes (events) using the <i>Sling Default POST Servlet</i>.
+ * <p>
+ * It listens for requests on specific paths, applying a default value defined by the {@code pattern} filter property.
+ * This default value can be dynamically modified through OSGi configuration.
+ * </p>
+ * @see     com.my.core.impl.config.EventsConfigurationImpl
+ * @see     com.my.core.impl.filter.SyncEventsAfterUpdateFilter
+ */
 @Component (service = Filter.class)
 @SlingServletFilter (
         scope = SlingServletFilterScope.REQUEST,
-        pattern = EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH + GeneralConstants.CATCH_ALL,
+        pattern = EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH,
         methods = HttpConstants.METHOD_POST
 )
 public class RedirectionAfterCreationEventFilter implements Filter {
