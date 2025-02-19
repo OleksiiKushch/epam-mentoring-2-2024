@@ -83,9 +83,8 @@ Import-Package: javax.annotation;version=0.0.0,*
 
     <dependencies>
         <dependency>
-            <groupId>com.adobe.aem</groupId>
-            <artifactId>uber-jar</artifactId>
-            <scope>compile</scope>
+            <groupId>javax.jcr</groupId>
+            <artifactId>jcr</artifactId>
         </dependency>
     </dependencies>
 </project>

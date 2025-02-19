@@ -34,7 +34,6 @@ public class EventInfoImpl implements EventInfo {
     @PostConstruct
     public void init() {
         Resource resource = resourceResolver.getResource(resourcePath);
-
         if (Objects.nonNull(resource)) {
             Event event = resource.adaptTo(Event.class);
             if (Objects.nonNull(event)) {
