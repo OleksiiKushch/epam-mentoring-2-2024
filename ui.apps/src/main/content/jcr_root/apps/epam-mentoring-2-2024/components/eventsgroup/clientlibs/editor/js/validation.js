@@ -6,13 +6,10 @@
   const dialogStackManager = EPAM.mentoring.events.dialog.error.dialogStackManager;
   const errorHighlightManager = EPAM.mentoring.events.dialog.error.highlightManager;
 
-  const MAX_EVENT_DURATION_DAYS = 3;
-
   const START_DATE_MUST_BE_BEFORE_END_DATE_ERROR_MESSAGE =
     'The start datetime must be before the end datetime.';
   const END_DATE_MUST_BE_AFTER_START_DATE_ERROR_MESSAGE =
     'The end datetime must be after the start datetime.';
-  const DIFFERENCE_BETWEEN_ERROR_MESSAGE = `The difference between the start and end dates must not exceed ${MAX_EVENT_DURATION_DAYS} days.`;
 
   const EVENT_PATH_RELATED_ERRORS_MESSAGES = [messages.EVENT_ALREADY_SELECTED_ERROR_MESSAGE];
 
@@ -116,7 +113,6 @@
     }
   }
 
-  // TODO: Perform a core refactor of this method.
   function validateDateTime(element) {
     const $targetField = $(element);
 
@@ -141,22 +137,12 @@
       if (isEnd) {
         $secondPartOfTargetField = $container.find(`coral-calendar[name$="eventEndDate"]`);
         if ($secondPartOfTargetField.val().trim() === constants.EMPTY_STRING) {
-          if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
-            errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
-            if (isValidAllOtherFieldsInDialogGeneralTab()) {
-              errorHighlightManager.removeErrorHighlightingOfDialogTab(constants.GENERAL_DIALOG_TAB);
-            }
-          }
+          removeHighlighting(multifieldItemDiv);
           return;
         }
         $relatedDateField = $container.find(`coral-calendar[name$="eventStartDate"]`);
         if ($relatedDateField.val().trim() === constants.EMPTY_STRING) {
-          if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
-            errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
-            if (isValidAllOtherFieldsInDialogGeneralTab()) {
-              errorHighlightManager.removeErrorHighlightingOfDialogTab(constants.GENERAL_DIALOG_TAB);
-            }
-          }
+          removeHighlighting(multifieldItemDiv);
           return;
         }
         $relatedTimeField = $container.find(`coral-clock[name$="eventStartTime"]`);
@@ -165,22 +151,12 @@
       } else {
         $secondPartOfTargetField = $container.find(`coral-calendar[name$="eventStartDate"]`);
         if ($secondPartOfTargetField.val().trim() === constants.EMPTY_STRING) {
-          if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
-            errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
-            if (isValidAllOtherFieldsInDialogGeneralTab()) {
-              errorHighlightManager.removeErrorHighlightingOfDialogTab(constants.GENERAL_DIALOG_TAB);
-            }
-          }
+          removeHighlighting(multifieldItemDiv);
           return;
         }
         $relatedDateField = $container.find(`coral-calendar[name$="eventEndDate"]`);
         if ($relatedDateField.val().trim() === constants.EMPTY_STRING) {
-          if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
-            errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
-            if (isValidAllOtherFieldsInDialogGeneralTab()) {
-              errorHighlightManager.removeErrorHighlightingOfDialogTab(constants.GENERAL_DIALOG_TAB);
-            }
-          }
+          removeHighlighting(multifieldItemDiv);
           return;
         }
         $relatedTimeField = $container.find(`coral-clock[name$="eventEndTime"]`);
@@ -190,24 +166,14 @@
       dateTimeValue = dateTimeUtils.formDateTime($secondPartOfTargetField.val(), $targetField.val());
     } else {
       if ($targetField.val().trim() === constants.EMPTY_STRING) {
-        if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
-          errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
-          if (isValidAllOtherFieldsInDialogGeneralTab()) {
-            errorHighlightManager.removeErrorHighlightingOfDialogTab(constants.GENERAL_DIALOG_TAB);
-          }
-        }
+        removeHighlighting(multifieldItemDiv);
         return;
       }
       if (isEnd) {
         $secondPartOfTargetField = $container.find(`coral-clock[name$="eventEndTime"]`);
         $relatedDateField = $container.find(`coral-calendar[name$="eventStartDate"]`);
         if ($relatedDateField.val().trim() === constants.EMPTY_STRING) {
-          if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
-            errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
-            if (isValidAllOtherFieldsInDialogGeneralTab()) {
-              errorHighlightManager.removeErrorHighlightingOfDialogTab(constants.GENERAL_DIALOG_TAB);
-            }
-          }
+          removeHighlighting(multifieldItemDiv);
           return;
         }
         $relatedTimeField = $container.find(`coral-clock[name$="eventStartTime"]`);
@@ -217,12 +183,7 @@
         $secondPartOfTargetField = $container.find(`coral-clock[name$="eventStartTime"]`);
         $relatedDateField = $container.find(`coral-calendar[name$="eventEndDate"]`);
         if ($relatedDateField.val().trim() === constants.EMPTY_STRING) {
-          if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
-            errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
-            if (isValidAllOtherFieldsInDialogGeneralTab()) {
-              errorHighlightManager.removeErrorHighlightingOfDialogTab(constants.GENERAL_DIALOG_TAB);
-            }
-          }
+          removeHighlighting(multifieldItemDiv);
           return;
         }
         $relatedTimeField = $container.find(`coral-clock[name$="eventEndTime"]`);
@@ -237,32 +198,38 @@
     if (dateTimeValue && relatedDateTimeValue) {
       if (compareFunction(dateTimeValue, relatedDateTimeValue)) {
         dialogStackManager.showErrorDialog('End Date earlier than Start Date', errorMessage);
-        if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
-          errorHighlightManager.errorHighlightMultifieldItem(multifieldItemDiv, errorMessage);
-          errorHighlightManager.errorHighlightDialogTab(constants.GENERAL_DIALOG_TAB);
-        }
-        return errorMessage;
+        return highlight(multifieldItemDiv, errorMessage);
       }
 
       const errorFromDatesDifference = validateDifferenceBetweenDates(dateTimeValue, relatedDateTimeValue);
       if (errorFromDatesDifference) {
-        if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
-          errorHighlightManager.errorHighlightMultifieldItem(multifieldItemDiv, errorFromDatesDifference);
-          errorHighlightManager.errorHighlightDialogTab(constants.GENERAL_DIALOG_TAB);
-        }
-        return errorFromDatesDifference;
+        dialogStackManager.showErrorDialog('Invalid Date Range (Event Is Too Long)', errorFromDatesDifference);
+        return highlight(multifieldItemDiv, errorFromDatesDifference);
       }
 
-      if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
-        errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
-        if (isValidAllOtherFieldsInDialogGeneralTab()) {
-          errorHighlightManager.removeErrorHighlightingOfDialogTab(constants.GENERAL_DIALOG_TAB);
-        }
+      removeHighlighting(multifieldItemDiv);
+    }
+  }
+
+  function removeHighlighting(multifieldItemDiv) {
+    if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
+      errorHighlightManager.removeErrorHighlightingOfMultifieldItem(multifieldItemDiv);
+      if (isValidAllOtherFieldsInDialogGeneralTab()) {
+        errorHighlightManager.removeErrorHighlightingOfDialogTab(constants.GENERAL_DIALOG_TAB);
       }
     }
   }
 
+  function highlight(multifieldItemDiv, errorMessage) {
+    if (isValidAllOtherFieldsWithMultifieldItemLevelAlert(multifieldItemDiv)) {
+      errorHighlightManager.errorHighlightMultifieldItem(multifieldItemDiv, errorMessage);
+      errorHighlightManager.errorHighlightDialogTab(constants.GENERAL_DIALOG_TAB);
+    }
+    return errorMessage;
+  }
+
   function validateDifferenceBetweenDates(firstDateStr, secondDateStr) {
+    const MAX_EVENT_DURATION_DAYS = 3;
     const DAY_IN_MILLISECONDS = 86_400_000; // 1000 ms * 60 sec * 60 min * 24 hr
 
     const firstDate = new Date(firstDateStr);
@@ -271,11 +238,7 @@
     const diffInDays = diffInTime / DAY_IN_MILLISECONDS;
 
     if (diffInDays > MAX_EVENT_DURATION_DAYS) {
-      dialogStackManager.showErrorDialog(
-        'Invalid Date Range (Event Is Too Long)',
-        DIFFERENCE_BETWEEN_ERROR_MESSAGE
-      );
-      return DIFFERENCE_BETWEEN_ERROR_MESSAGE;
+      return `The difference between the start and end dates must not exceed ${MAX_EVENT_DURATION_DAYS} days.`;
     }
   }
 
