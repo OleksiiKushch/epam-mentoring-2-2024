@@ -24,7 +24,9 @@ public class EventsConstants {
 
     public static final String ROOT_PATH_EVENTS_GROUP_DIALOG_VARIABLE = "eventsRootPath";
 
+    public static final String COMPONENTS_ROOT_PATH = "epam-mentoring-2-2024/components/";
     public static final String EVENTSGROUP_COMPONENT_NAME = "eventsgroup";
-    public static final String EVENTS_GROUP_SLING_RESOURCE_TYPE = "epam-mentoring-2-2024/components/" + EVENTSGROUP_COMPONENT_NAME;
+    public static final String EVENTS_GROUP_RESOURCE_TYPE = COMPONENTS_ROOT_PATH + EVENTSGROUP_COMPONENT_NAME;
+    public static final String EVENT_INFO_RESOURCE_TYPE = COMPONENTS_ROOT_PATH + "eventinfo";
 
 }

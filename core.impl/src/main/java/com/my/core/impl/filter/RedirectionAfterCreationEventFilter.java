@@ -20,7 +20,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
 
-// TODO: Investigate how it works and possibly find a better solution (see also: com.my.core.impl.filter.SyncEventsAfterUpdateFilter).
+// TODO: Investigate how it works and possibly find a better solution.
 
 /**
  * A filter that handles requests for <b>creating</b> nodes (events) using the <i>Sling Default POST Servlet</i>.
@@ -29,7 +29,6 @@ import java.io.PrintWriter;
  * This default value can be dynamically modified through OSGi configuration.
  * </p>
  * @see     com.my.core.impl.config.EventsConfigurationImpl
- * @see     com.my.core.impl.filter.SyncEventsAfterUpdateFilter
  */
 @Component (service = Filter.class)
 @SlingServletFilter (
