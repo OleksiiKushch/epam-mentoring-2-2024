@@ -60,7 +60,7 @@ public class EventsModificationListener implements EventListener {
                 );
                 LOGGER.info(ACTIVATING_LOG_MSG, EventsModificationListener.class.getSimpleName());
             }
-        } catch (Exception exception) {
+        } catch (LoginException exception) {
             LOGGER.error(ERROR_ACTIVATING_LOG_MSG, EventsModificationListener.class.getSimpleName(), exception);
         }
     }
