@@ -35,4 +35,6 @@ public class GeneralConstants {
     public static final String VALUE_PROPERTY = "value";
     public static final String TEXT_PROPERTY = "text";
 
+    public static final String AUTHOR_RUN_MODE = "author";
+
 }
