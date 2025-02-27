@@ -20,6 +20,11 @@ public class EventsConstants {
 
     public static final String EPM_EVENT = "epm:event";
 
+    public static final String NAME_PROPERTY = "name";
+    public static final String START_DATE_PROPERTY = "startDate";
+    public static final String END_DATE_PROPERTY = "endDate";
+    public static final String PATH_PROPERTY = "path";
+
     public static final String EPM_EVENT_NODE_PREDICATE = "epmEventNodePredicate";
 
     public static final String EVENTS_GROUP_ITEMS_ROOT_NODE_NAME = "events";
@@ -33,5 +38,6 @@ public class EventsConstants {
 
     // Unique identifiers for JobConsumers.
     public static final String LOG_CURRENT_DATE_TIME_JOB_CONSUMER_TOPIC  = "logCurrentDateTime/job";
+    public static final String LOG_CREATED_EVENT_OSGI_EVENT_TOPIC  = "logCreatedEvent/event";
 
 }

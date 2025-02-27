@@ -3,12 +3,16 @@ package com.my.core.impl.filter;
 import com.my.core.impl.constants.EventsConstants;
 import com.my.core.impl.constants.GeneralConstants;
 import org.apache.http.HttpHeaders;
+import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
 import org.apache.sling.api.servlets.HttpConstants;
 import org.apache.sling.api.wrappers.SlingHttpServletResponseWrapper;
 import org.apache.sling.servlets.annotations.SlingServletFilter;
 import org.apache.sling.servlets.annotations.SlingServletFilterScope;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
+import org.osgi.service.event.Event;
+import org.osgi.service.event.EventAdmin;
 
 import javax.servlet.Filter;
 import javax.servlet.FilterChain;
@@ -19,6 +23,8 @@ import javax.servlet.ServletResponse;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.util.HashMap;
+import java.util.Map;
 
 // TODO: Investigate how it works and possibly find a better solution.
 
@@ -38,23 +44,55 @@ import java.io.PrintWriter;
 )
 public class RedirectionAfterCreationEventFilter implements Filter {
 
+    @Reference
+    private EventAdmin eventAdmin;
+
     @Override
     public void init(FilterConfig filterConfig) {
     }
 
     @Override
     public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain filterChain) throws IOException, ServletException {
+        SlingHttpServletRequest slingRequest = (SlingHttpServletRequest) servletRequest;
         SlingHttpServletResponse slingResponse = (SlingHttpServletResponse) servletResponse;
 
         BufferedResponseWrapper wrappedResponse = new BufferedResponseWrapper(slingResponse);
 
         filterChain.doFilter(servletRequest, wrappedResponse);
 
-        slingResponse.sendRedirect((slingResponse).getHeader(HttpHeaders.LOCATION) + GeneralConstants.HTML_EXTENSION);
+        publishEvent(prepareEventProperties(slingRequest, slingResponse));
+
+        slingResponse.sendRedirect(slingResponse.getHeader(HttpHeaders.LOCATION));
     }
 
     @Override
     public void destroy() {
+    }
+
+    private void publishEvent(Map<String, Object> properties) {
+        Event osgiEvent = new Event(EventsConstants.LOG_CREATED_EVENT_OSGI_EVENT_TOPIC, properties);
+        eventAdmin.postEvent(osgiEvent); // Asynchronously sends the event
+        // TODO: Write about second method (`sendEvent`).
+    }
+
+    private Map<String, Object> prepareEventProperties(SlingHttpServletRequest slingRequest, SlingHttpServletResponse slingResponse) {
+        Map<String, Object> result = new HashMap<>();
+        Map<String, String[]> requestParameters = slingRequest.getParameterMap();
+        result.put(EventsConstants.NAME_PROPERTY, requestParameters.get(EventsConstants.NAME_PROPERTY));
+        result.put(EventsConstants.START_DATE_PROPERTY, requestParameters.get(EventsConstants.START_DATE_PROPERTY));
+        result.put(EventsConstants.END_DATE_PROPERTY, requestParameters.get(EventsConstants.END_DATE_PROPERTY));
+        result.put(EventsConstants.PATH_PROPERTY, formJcrPathOfCreatedEvent(slingRequest, slingResponse));
+        return result;
+    }
+
+    private String formJcrPathOfCreatedEvent(SlingHttpServletRequest slingRequest, SlingHttpServletResponse slingResponse) {
+        String urlOfCreatedEvent = slingResponse.getHeader(HttpHeaders.LOCATION);
+        String createdEventNodeName = getCreatedNodeName(urlOfCreatedEvent);
+        return slingRequest.getRequestPathInfo().getResourcePath() + GeneralConstants.SLASH + createdEventNodeName;
+    }
+
+    private String getCreatedNodeName(String url) {
+        return url.substring(url.lastIndexOf(GeneralConstants.SLASH) + 1, url.lastIndexOf(GeneralConstants.DOT));
     }
 
     private static class BufferedResponseWrapper extends SlingHttpServletResponseWrapper {
