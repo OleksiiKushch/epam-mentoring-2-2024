@@ -31,4 +31,7 @@ public class EventsConstants {
     public static final String EVENTS_GROUP_RESOURCE_TYPE = COMPONENTS_ROOT_PATH + EVENTSGROUP_COMPONENT_NAME;
     public static final String EVENT_INFO_RESOURCE_TYPE = COMPONENTS_ROOT_PATH + "eventinfo";
 
+    // Unique identifiers for JobConsumers.
+    public static final String LOG_CURRENT_DATE_TIME_JOB_CONSUMER_TOPIC  = "logCurrentDateTime/job";
+
 }
