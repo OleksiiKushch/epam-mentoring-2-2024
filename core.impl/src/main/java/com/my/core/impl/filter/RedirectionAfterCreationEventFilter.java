@@ -13,6 +13,8 @@ import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.event.Event;
 import org.osgi.service.event.EventAdmin;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.servlet.Filter;
 import javax.servlet.FilterChain;
@@ -43,6 +45,10 @@ import java.util.Map;
         methods = HttpConstants.METHOD_POST
 )
 public class RedirectionAfterCreationEventFilter implements Filter {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(RedirectionAfterCreationEventFilter.class);
+
+    private static final String PREPARED_PROPERTIES_LOG_MESSAGE = "Prepared Properties for the Event (event topic: {}): {}";
 
     @Reference
     private EventAdmin eventAdmin;
@@ -82,6 +88,7 @@ public class RedirectionAfterCreationEventFilter implements Filter {
         result.put(EventsConstants.START_DATE_PROPERTY, requestParameters.get(EventsConstants.START_DATE_PROPERTY));
         result.put(EventsConstants.END_DATE_PROPERTY, requestParameters.get(EventsConstants.END_DATE_PROPERTY));
         result.put(EventsConstants.PATH_PROPERTY, formJcrPathOfCreatedEvent(slingRequest, slingResponse));
+        LOGGER.debug(PREPARED_PROPERTIES_LOG_MESSAGE, EventsConstants.LOG_CREATED_EVENT_OSGI_EVENT_TOPIC, result);
         return result;
     }
 
