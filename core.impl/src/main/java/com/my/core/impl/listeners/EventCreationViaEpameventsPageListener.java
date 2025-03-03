@@ -9,6 +9,9 @@ import org.osgi.service.event.EventHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * Handle events that were created using the form under the following page: `/content/epam-mentoring-2-2024/epamevents.html`.
+ */
 @Component (
         service = EventHandler.class,
         immediate = true,
@@ -21,14 +24,14 @@ public class EventCreationViaEpameventsPageListener implements EventHandler {
     private static final Logger LOGGER = LoggerFactory.getLogger(EventCreationViaEpameventsPageListener.class);
 
     private static final String CREATE_EVENT_LOG_MESSAGE =
-            "Create new event. Node created at path: {}; Event Name: {} | Event Start Date: {} | Event End Date: {}";
+            "Create new Event. Node created at path: {}; Event Name: {} | Event Start Date: {} | Event End Date: {}";
 
     @Override
     public void handleEvent(Event event) {
-        String eventName = (String) event.getProperty(EventsConstants.NAME_PROPERTY);
-        String eventStartDate = (String) event.getProperty(EventsConstants.NAME_PROPERTY);
-        String eventEndDate = (String) event.getProperty(EventsConstants.NAME_PROPERTY);
-        String nodePath = (String) event.getProperty(EventsConstants.PATH_PROPERTY);
-        LOGGER.info(CREATE_EVENT_LOG_MESSAGE, nodePath, eventName, eventStartDate, eventEndDate);
+        LOGGER.info(CREATE_EVENT_LOG_MESSAGE,
+                    event.getProperty(EventsConstants.PATH_PROPERTY),
+                    event.getProperty(EventsConstants.NAME_PROPERTY),
+                    event.getProperty(EventsConstants.START_DATE_PROPERTY),
+                    event.getProperty(EventsConstants.END_DATE_PROPERTY));
     }
 }

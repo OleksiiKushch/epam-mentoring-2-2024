@@ -6,6 +6,7 @@ public class GeneralConstants {
     public static final String COLON = ":";
     public static final String UNDERSCORE = "_";
     public static final String DOT = ".";
+    public static final String COMMA = ",";
     public static final String ASTERISK = "*";
     public static final String EQUALS = "=";
 
@@ -40,4 +41,8 @@ public class GeneralConstants {
 
     public static final String ANONYMOUS_USER_ID = "Anonymous";
 
+    public static class JcrObservationEventInfoProperty {
+        public static final String BEFORE_VALUE = "beforeValue";
+        public static final String AFTER_VALUE = "afterValue";
+    }
 }

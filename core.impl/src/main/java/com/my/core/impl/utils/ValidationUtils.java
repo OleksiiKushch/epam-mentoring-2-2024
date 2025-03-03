@@ -6,6 +6,8 @@ import java.util.Objects;
 
 public class ValidationUtils {
 
+    private ValidationUtils() {}
+
     public static void notNull(Object object, String errorMessage) {
         if (Objects.isNull(object)) {
             throw new IllegalArgumentException(errorMessage);

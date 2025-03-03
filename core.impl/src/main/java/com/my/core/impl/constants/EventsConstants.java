@@ -15,8 +15,9 @@ public class EventsConstants {
 
     public static final String EVENT_PAGE_TEMPLATE_PATH = "/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page";
 
-    public static final String SERVICE_USER = "epameventsserviceuser";
-    public static final String EVENTS_SERVICE_USER_PRINCIPAL_NAME = "epam-events-service-user";
+    public static final String EPAM_EVENTS_SERVICE_USER = "epameventsserviceuser";
+    public static final String EPAM_EVENTS_SERVICE_USER_PRINCIPAL_NAME = "epam-events-service-user";
+    public static final String CORE_SERVICE_USER = "coreserviceuser";
 
     public static final String EPM_EVENT = "epm:event";
 

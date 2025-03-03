@@ -8,9 +8,11 @@ import javax.jcr.Property;
 import javax.jcr.RepositoryException;
 import javax.jcr.Session;
 import javax.jcr.nodetype.NodeType;
+import javax.jcr.observation.Event;
 import java.io.File;
 import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.Map;
 
 public class JcrUtils {
 
@@ -22,6 +24,8 @@ public class JcrUtils {
     private static final String PATH_IS_EMPTY_ERROR_MESSAGE = "Path cannot be empty.";
     private static final String NAME_IS_EMPTY_ERROR_MESSAGE = "Name cannot be empty.";
     private static final String PROPERTY_NAME_IS_EMPTY_ERROR_MESSAGE = "Property name cannot be empty.";
+
+    private JcrUtils() {}
 
     public static Node getOrCreateNode(Session session, String path) throws RepositoryException {
         ValidationUtils.notNull(session, SESSION_IS_NULL_ERROR_MESSAGE);
@@ -95,4 +99,10 @@ public class JcrUtils {
             node.removeMixin(mixinType.getName());
         }
     }
+
+    public static final Map<Integer, String> eventTypeNames = Map.of(
+            Event.NODE_ADDED, "Added",
+            Event.NODE_REMOVED, "Removed",
+            Event.PROPERTY_CHANGED, "Changed Property"
+    );
 }

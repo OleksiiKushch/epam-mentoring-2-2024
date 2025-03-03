@@ -25,6 +25,7 @@ import javax.servlet.ServletResponse;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -48,7 +49,8 @@ public class RedirectionAfterCreationEventFilter implements Filter {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(RedirectionAfterCreationEventFilter.class);
 
-    private static final String PREPARED_PROPERTIES_LOG_MESSAGE = "Prepared Properties for the Event (event topic: {}): {}";
+    private static final String PREPARED_PROPERTIES_FOR_EVENT_LOG_MESSAGE = "Prepared Properties for the Event (event topic: {}): {}";
+    private static final String EVENT_PUBLISHED_LOG_MESSAGE = "Event successfully published.";
 
     @Reference
     private EventAdmin eventAdmin;
@@ -68,7 +70,7 @@ public class RedirectionAfterCreationEventFilter implements Filter {
 
         publishEvent(prepareEventProperties(slingRequest, slingResponse));
 
-        slingResponse.sendRedirect(slingResponse.getHeader(HttpHeaders.LOCATION));
+        slingResponse.sendRedirect(slingResponse.getHeader(HttpHeaders.LOCATION) + GeneralConstants.HTML_EXTENSION);
     }
 
     @Override
@@ -77,18 +79,22 @@ public class RedirectionAfterCreationEventFilter implements Filter {
 
     private void publishEvent(Map<String, Object> properties) {
         Event osgiEvent = new Event(EventsConstants.LOG_CREATED_EVENT_OSGI_EVENT_TOPIC, properties);
-        eventAdmin.postEvent(osgiEvent); // Asynchronously sends the event
-        // TODO: Write about second method (`sendEvent`).
+        eventAdmin.postEvent(osgiEvent);
+        // eventAdmin.sendEvent(osgiEvent);
+        // The first method (`postEvent`) publishes events asynchronously, while the second method (`sendEvent`) publishes events synchronously.
+        // This means, for example, that the log in the following (next) line will be processed before the actual event is handled by the listener if the first method (`postEvent`) is used.
+        // However, if the second method (`sendEvent`) is used, this log will be processed only after the actual event has been handled by the listener.
+        LOGGER.info(EVENT_PUBLISHED_LOG_MESSAGE);
     }
 
     private Map<String, Object> prepareEventProperties(SlingHttpServletRequest slingRequest, SlingHttpServletResponse slingResponse) {
         Map<String, Object> result = new HashMap<>();
         Map<String, String[]> requestParameters = slingRequest.getParameterMap();
-        result.put(EventsConstants.NAME_PROPERTY, requestParameters.get(EventsConstants.NAME_PROPERTY));
-        result.put(EventsConstants.START_DATE_PROPERTY, requestParameters.get(EventsConstants.START_DATE_PROPERTY));
-        result.put(EventsConstants.END_DATE_PROPERTY, requestParameters.get(EventsConstants.END_DATE_PROPERTY));
+        result.put(EventsConstants.NAME_PROPERTY, Arrays.toString(requestParameters.get(EventsConstants.NAME_PROPERTY)));
+        result.put(EventsConstants.START_DATE_PROPERTY, Arrays.toString(requestParameters.get(EventsConstants.START_DATE_PROPERTY)));
+        result.put(EventsConstants.END_DATE_PROPERTY, Arrays.toString(requestParameters.get(EventsConstants.END_DATE_PROPERTY)));
         result.put(EventsConstants.PATH_PROPERTY, formJcrPathOfCreatedEvent(slingRequest, slingResponse));
-        LOGGER.debug(PREPARED_PROPERTIES_LOG_MESSAGE, EventsConstants.LOG_CREATED_EVENT_OSGI_EVENT_TOPIC, result);
+        LOGGER.debug(PREPARED_PROPERTIES_FOR_EVENT_LOG_MESSAGE, EventsConstants.LOG_CREATED_EVENT_OSGI_EVENT_TOPIC, result);
         return result;
     }
 
@@ -99,7 +105,7 @@ public class RedirectionAfterCreationEventFilter implements Filter {
     }
 
     private String getCreatedNodeName(String url) {
-        return url.substring(url.lastIndexOf(GeneralConstants.SLASH) + 1, url.lastIndexOf(GeneralConstants.DOT));
+        return url.substring(url.lastIndexOf(GeneralConstants.SLASH) + 1);  // get last segment
     }
 
     private static class BufferedResponseWrapper extends SlingHttpServletResponseWrapper {

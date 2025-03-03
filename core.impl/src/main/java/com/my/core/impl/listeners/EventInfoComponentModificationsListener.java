@@ -2,6 +2,7 @@ package com.my.core.impl.listeners;
 
 import com.my.core.impl.constants.EventsConstants;
 import com.my.core.impl.constants.GeneralConstants;
+import com.my.core.impl.utils.SecurityHelper;
 import org.apache.sling.api.resource.LoginException;
 import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.resource.ResourceResolver;
@@ -16,17 +17,16 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 @Component (service = ResourceChangeListener.class, immediate = true,
         property = {
-                ResourceChangeListener.PATHS + GeneralConstants.EQUALS + "/",
+                ResourceChangeListener.PATHS + GeneralConstants.EQUALS + "/content",
                 ResourceChangeListener.CHANGES + GeneralConstants.EQUALS + "ADDED",
                 ResourceChangeListener.CHANGES + GeneralConstants.EQUALS + "REMOVED",
                 ResourceChangeListener.CHANGES + GeneralConstants.EQUALS + "CHANGED",
-                ResourceChangeListener.PROPERTY_NAMES_HINT + GeneralConstants.EQUALS + "event",
-                ResourceChangeListener.PROPERTY_NAMES_HINT + GeneralConstants.EQUALS + "imageLink",
+                ResourceChangeListener.PROPERTY_NAMES_HINT + GeneralConstants.EQUALS + "event",     // TODO: investigate how it's work
+                ResourceChangeListener.PROPERTY_NAMES_HINT + GeneralConstants.EQUALS + "imageLink", // TODO: same
         })
 public class EventInfoComponentModificationsListener implements ResourceChangeListener {
 
@@ -41,8 +41,10 @@ public class EventInfoComponentModificationsListener implements ResourceChangeLi
 
     @Override
     public void onChange(@NotNull List<ResourceChange> list) {
-        try (ResourceResolver resourceResolver = resourceResolverFactory.getServiceResourceResolver(getServiceUserParam())) {
+        try (ResourceResolver resourceResolver = SecurityHelper.getServiceResourceResolver(resourceResolverFactory, EventsConstants.CORE_SERVICE_USER)) {
             for (ResourceChange resourceChange : list) {
+                // TODO: When the change type is `ChangeType.REMOVED`, it cannot find the resource (`getResource` method returns `null`).
+                //  So, nothing is logged. We can log that something was removed, but how can we determine if the removed resource was an EventInfo component?
                 Resource resource = resourceResolver.getResource(resourceChange.getPath());
                 if (Objects.nonNull(resource)) {
                     String resourceType = resource.getValueMap().get(JcrResourceConstants.SLING_RESOURCE_TYPE_PROPERTY, String.class);
@@ -55,9 +57,5 @@ public class EventInfoComponentModificationsListener implements ResourceChangeLi
         } catch (LoginException exception) {
             LOGGER.error(ERROR_GETTING_RESOURCE_RESOLVER_LOG_MSG, exception.getMessage(), exception);
         }
-    }
-
-    private Map<String, Object> getServiceUserParam() {
-        return Map.of(ResourceResolverFactory.SUBSERVICE, EventsConstants.SERVICE_USER);
     }
 }

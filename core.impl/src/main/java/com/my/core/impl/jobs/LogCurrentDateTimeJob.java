@@ -32,7 +32,7 @@ public class LogCurrentDateTimeJob implements JobConsumer {
         try {
             String userIdWhoRunJob = job.getProperty(GeneralConstants.USER_ID_PROPERTY, String.class);
             LOGGER.info(LOG_CURRENT_DATE_TIME_MESSAGE, userIdWhoRunJob, LocalDateTime.now());
-            // Here can be some additional logic that can throw an exception and cause a failure.
+            // Here can be some additional logic that can throw an exception and cause a failure. (currently, this try-catch block is useless)
             return JobConsumer.JobResult.OK;
         } catch (Exception exception) {
             LOGGER.error(EXCEPTION_LOG_MESSAGE, exception.getMessage(), exception);
