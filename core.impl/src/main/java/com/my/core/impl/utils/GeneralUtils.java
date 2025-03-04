@@ -6,7 +6,7 @@ import java.util.Date;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
-public class GeneralUtils {
+public final class GeneralUtils {
 
     private static final String ITERABLE_IS_NULL_ERROR_MESSAGE = "Target Iterable object cannot be null.";
     private static final String DATE_IS_NULL_ERROR_MESSAGE = "Date cannot be null.";

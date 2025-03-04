@@ -4,7 +4,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.util.Objects;
 
-public class ValidationUtils {
+public final class ValidationUtils {
 
     private ValidationUtils() {}
 

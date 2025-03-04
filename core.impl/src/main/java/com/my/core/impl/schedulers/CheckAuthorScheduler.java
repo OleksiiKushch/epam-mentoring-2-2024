@@ -38,7 +38,6 @@ public class CheckAuthorScheduler implements Runnable {
     @Activate
     @Modified
     protected void activate(Configuration configuration) {
-        unSchedule();
         schedule(configuration);
     }
 

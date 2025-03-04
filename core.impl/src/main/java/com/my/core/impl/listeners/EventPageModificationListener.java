@@ -9,7 +9,6 @@ import com.my.core.impl.constants.GeneralConstants;
 import com.my.core.impl.utils.SecurityHelper;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.sling.api.resource.LoginException;
-import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.resource.ResourceResolver;
 import org.apache.sling.api.resource.ResourceResolverFactory;
 import org.osgi.service.component.annotations.Component;
@@ -20,8 +19,7 @@ import org.osgi.service.event.EventHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Iterator;
-import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Component (
@@ -45,24 +43,22 @@ public class EventPageModificationListener implements EventHandler {
     @Override
     public void handleEvent(Event event) {
         try (ResourceResolver resourceResolver = SecurityHelper.getServiceResourceResolver(resourceResolverFactory, EventsConstants.CORE_SERVICE_USER)) {
-            Iterator<PageModification> pageModificationIterator = PageEvent.fromEvent(event).getModifications();
-            while (pageModificationIterator.hasNext()) {
-                PageModification pageModification = pageModificationIterator.next();
+            Optional.ofNullable(PageEvent.fromEvent(event))
+                    .map(PageEvent::getModifications)
+                    .ifPresent(pageModificationIterator -> {
+                        while (pageModificationIterator.hasNext()) {
+                            PageModification pageModification = pageModificationIterator.next();
 
-                Resource pageResource = resourceResolver.getResource(pageModification.getPath());
-                if (Objects.nonNull(pageResource)) {
-                    Page page = pageResource.adaptTo(Page.class);
-                    if (Objects.nonNull(page)) {
-                        String templatePath = page.getProperties().get(JcrResourceConstants.NT_TEMPLATE, String.class);
-                        if (EventsConstants.EVENT_PAGE_TEMPLATE_PATH.equals(templatePath)) {
-                            LOGGER.info(PAGE_MODIFICATION_LOG_MESSAGE,
-                                        pageModification.getPath(),
-                                        pageModification.getType(),
-                                        preparePropertiesLog(pageModification));
+                            Optional.ofNullable(resourceResolver.getResource(pageModification.getPath()))
+                                    .map(resource -> resource.adaptTo(Page.class))
+                                    .map(page -> page.getProperties().get(JcrResourceConstants.NT_TEMPLATE, String.class))
+                                    .filter(EventsConstants.EVENT_PAGE_TEMPLATE_PATH::equals)
+                                    .ifPresent(templatePath -> LOGGER.info(PAGE_MODIFICATION_LOG_MESSAGE,
+                                                                           pageModification.getPath(),
+                                                                           pageModification.getType(),
+                                                                           preparePropertiesLog(pageModification)));
                         }
-                    }
-                }
-            }
+                    });
         } catch (LoginException exception) {
             LOGGER.error(ERROR_GETTING_RESOURCE_RESOLVER_LOG_MSG, exception.getMessage(), exception);
         }

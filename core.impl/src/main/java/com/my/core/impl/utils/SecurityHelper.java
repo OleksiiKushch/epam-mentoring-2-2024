@@ -7,7 +7,7 @@ import org.apache.sling.api.resource.ResourceResolverFactory;
 import java.util.HashMap;
 import java.util.Map;
 
-public class SecurityHelper {
+public final class SecurityHelper {
 
     private SecurityHelper() {}
 

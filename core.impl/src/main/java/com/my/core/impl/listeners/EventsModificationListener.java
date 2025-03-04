@@ -18,7 +18,6 @@ import org.slf4j.LoggerFactory;
 
 import javax.jcr.RepositoryException;
 import javax.jcr.Session;
-import javax.jcr.Workspace;
 import javax.jcr.observation.Event;
 import javax.jcr.observation.EventIterator;
 import javax.jcr.observation.EventListener;
@@ -30,7 +29,7 @@ import java.util.Objects;
         immediate = true
         // TODO: The `@Activate` method with `immediate = true` runs before the config file with the required user service is applied,
         //  so it cannot get a session using `slingRepository.loginService` on the first build (deploy).
-        //  Investigate how this can be fixed.
+        //  Investigate how this can be fixed. Try RepoInit script.
 )
 public class EventsModificationListener implements EventListener {
 
@@ -42,7 +41,8 @@ public class EventsModificationListener implements EventListener {
     private static final String ERROR_DEACTIVATING_LOG_MSG = "Error deactivating {}";
     private static final String EVENT_OCCURRED_LOG_MSG = "Modification event occurred (type: {}, user: {}) for '{}' node at path: {}. {}";
     private static final String PROPERTY_CHANGE_DETAILS_STRING_FORMAT = "Details: Property changes - Before: '%s', After: '%s'";
-    private static final String ERROR_PROCESSION_LOG_MSG = "Error processing JCR event";
+    private static final String ERROR_PROCESSION_LOG_MSG = "Error processing JCR event.";
+    private static final String LOGOUT_SESSION_LOG_MSG = "The current session for adding a listener was logout.";
 
     private static final String TARGET_PATH = "/";
     private static final int EVENT_TYPES = Event.NODE_ADDED | Event.NODE_REMOVED | Event.PROPERTY_CHANGED;
@@ -54,7 +54,6 @@ public class EventsModificationListener implements EventListener {
     private SlingRepository slingRepository;
 
     private Session session;
-    private JackrabbitObservationManager jackrabbitObservationManager;
 
     @Activate
     @Modified
@@ -77,19 +76,15 @@ public class EventsModificationListener implements EventListener {
                         .setIsDeep(IS_DEEP)
                         .setNoExternal(IS_NO_EXTERNAL)
                         .setNoLocal(IS_NO_LOCAL);
-                Workspace workspace = session.getWorkspace();
-                if (Objects.nonNull(workspace)) {   // Is it required? If yes, add a log if it is null.
-                    jackrabbitObservationManager = (JackrabbitObservationManager) workspace.getObservationManager();
-                    if (Objects.nonNull(jackrabbitObservationManager)) {    // Is it required? If yes, add a log if it is null.
-                        jackrabbitObservationManager.addEventListener(this, jackrabbitEventFilter);
-                        LOGGER.info(SUCCESSFULLY_ACTIVATING_LOG_MSG, EventsModificationListener.class.getSimpleName());
-                    }
-                }
+                ((JackrabbitObservationManager) session.getWorkspace().getObservationManager())
+                        .addEventListener(this, jackrabbitEventFilter);
+                LOGGER.info(SUCCESSFULLY_ACTIVATING_LOG_MSG, EventsModificationListener.class.getSimpleName());
             }
         } catch (RepositoryException exception) {
             LOGGER.error(ERROR_ACTIVATING_LOG_MSG, EventsModificationListener.class.getSimpleName(), exception);
             if (Objects.nonNull(session) && session.isLive()) {
-                session.logout();   // Is it required? If yes, add a log.
+                session.logout();
+                LOGGER.debug(LOGOUT_SESSION_LOG_MSG);
             }
         }
     }
@@ -98,14 +93,13 @@ public class EventsModificationListener implements EventListener {
     protected void deactivate() {
         if (Objects.nonNull(session) && session.isLive()) {
             try {
-                if ((Objects.nonNull(jackrabbitObservationManager))) {  // Is it required? If yes, add a log if it is null.
-                    jackrabbitObservationManager.removeEventListener(this);
-                    LOGGER.info(SUCCESSFULLY_DEACTIVATING_LOG_MSG, EventsModificationListener.class.getSimpleName());
-                }
+                session.getWorkspace().getObservationManager().removeEventListener(this);
+                LOGGER.info(SUCCESSFULLY_DEACTIVATING_LOG_MSG, EventsModificationListener.class.getSimpleName());
             } catch (RepositoryException exception) {
                 LOGGER.error(ERROR_DEACTIVATING_LOG_MSG, EventsModificationListener.class.getSimpleName(), exception);
             } finally {
-                session.logout();   // Is it required? If yes, add a log.
+                session.logout();
+                LOGGER.debug(LOGOUT_SESSION_LOG_MSG);
             }
         }
     }

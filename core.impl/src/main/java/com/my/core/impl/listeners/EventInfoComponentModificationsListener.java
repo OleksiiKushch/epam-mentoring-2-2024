@@ -24,9 +24,7 @@ import java.util.Objects;
                 ResourceChangeListener.PATHS + GeneralConstants.EQUALS + "/content",
                 ResourceChangeListener.CHANGES + GeneralConstants.EQUALS + "ADDED",
                 ResourceChangeListener.CHANGES + GeneralConstants.EQUALS + "REMOVED",
-                ResourceChangeListener.CHANGES + GeneralConstants.EQUALS + "CHANGED",
-                ResourceChangeListener.PROPERTY_NAMES_HINT + GeneralConstants.EQUALS + "event",     // TODO: investigate how it's work
-                ResourceChangeListener.PROPERTY_NAMES_HINT + GeneralConstants.EQUALS + "imageLink", // TODO: same
+                ResourceChangeListener.CHANGES + GeneralConstants.EQUALS + "CHANGED"
         })
 public class EventInfoComponentModificationsListener implements ResourceChangeListener {
 

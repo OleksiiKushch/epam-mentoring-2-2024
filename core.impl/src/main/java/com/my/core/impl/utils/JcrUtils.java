@@ -14,7 +14,7 @@ import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.Map;
 
-public class JcrUtils {
+public final class JcrUtils {
 
     private static final String SESSION_IS_NULL_ERROR_MESSAGE = "Session cannot be null.";
     private static final String NODE_IS_NULL_ERROR_MESSAGE = "Node cannot be null.";
