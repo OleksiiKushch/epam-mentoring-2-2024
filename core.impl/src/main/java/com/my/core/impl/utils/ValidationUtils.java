@@ -4,7 +4,9 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.util.Objects;
 
-public class ValidationUtils {
+public final class ValidationUtils {
+
+    private ValidationUtils() {}
 
     public static void notNull(Object object, String errorMessage) {
         if (Objects.isNull(object)) {

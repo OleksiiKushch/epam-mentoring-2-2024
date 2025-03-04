@@ -100,7 +100,7 @@ public class EventsConfigurationImpl implements EventsConfiguration {
         // Without the third argument (String location), which is null, it does not update the configuration as a factory
         // but instead creates a separate configuration.
         org.osgi.service.cm.Configuration config = configAdmin.getFactoryConfiguration(
-                GeneralConstants.ACS_ENSURE_SERVICE_USER_CLASS_NAME, EventsConstants.SERVICE_USER, null);
+                GeneralConstants.ACS_ENSURE_SERVICE_USER_CLASS_NAME, EventsConstants.EPAM_EVENTS_SERVICE_USER, null);
         // TODO: add logging
         if (Objects.nonNull(config)) {
             Dictionary<String, Object> properties = config.getProperties();
@@ -108,13 +108,13 @@ public class EventsConfigurationImpl implements EventsConfiguration {
                 properties.put(GeneralConstants.ACES_ACS_ENSURE_SERVICE_USER_CONFIG_ATTR,
                                GeneralConstants.ALLOW_READ_ACES_TEMPLATE + configuration.rootPath());
                 properties.put(GeneralConstants.PRINCIPAL_NAME_ACS_ENSURE_SERVICE_USER_CONFIG_ATTR,
-                               EventsConstants.EVENTS_SERVICE_USER_PRINCIPAL_NAME);
+                               EventsConstants.EPAM_EVENTS_SERVICE_USER_PRINCIPAL_NAME);
                 config.update(properties);
             } else {
                 config.update(new Hashtable<>(Map.of(GeneralConstants.ACES_ACS_ENSURE_SERVICE_USER_CONFIG_ATTR,
                                                      GeneralConstants.ALLOW_READ_ACES_TEMPLATE + configuration.rootPath(),
                                                      GeneralConstants.PRINCIPAL_NAME_ACS_ENSURE_SERVICE_USER_CONFIG_ATTR,
-                                                     EventsConstants.EVENTS_SERVICE_USER_PRINCIPAL_NAME)));
+                                                     EventsConstants.EPAM_EVENTS_SERVICE_USER_PRINCIPAL_NAME)));
             }
         }
     }

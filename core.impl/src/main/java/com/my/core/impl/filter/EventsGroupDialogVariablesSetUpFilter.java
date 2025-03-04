@@ -30,7 +30,7 @@ import java.io.IOException;
 @Component (service = Filter.class)
 @SlingServletFilter (
         scope = SlingServletFilterScope.REQUEST,
-        pattern = "/mnt/override/apps/" + EventsConstants.EVENTS_GROUP_SLING_RESOURCE_TYPE + "/cq:dialog",
+        pattern = "/mnt/override/apps/" + EventsConstants.EVENTS_GROUP_RESOURCE_TYPE + "/cq:dialog",
         suffix_pattern = GeneralConstants.CONTENT_ROOT_PATH + GeneralConstants.WILDCARD_ANY_AMOUNT_OF_SEGMENTS +
                 EventsConstants.EVENTSGROUP_COMPONENT_NAME + GeneralConstants.WILDCARD_ANY_SUFFIX,
         extensions = GeneralConstants.Extensions.HTML

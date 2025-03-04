@@ -1,0 +1,16 @@
+{
+  "org.apache.sling.commons.log.pattern": "{0,date,yyyy-MM-dd HH:mm:ss.SSS} {4} [{3}] {5}",
+  "org.apache.sling.commons.log.names": [
+    "com.my.core.impl.listeners.EventsModificationListener",
+    "com.my.core.impl.listeners.EventPageModificationListener",
+    "com.my.core.impl.listeners.EventCreationViaEpameventsPageListener",
+    "com.my.core.impl.listeners.EventInfoComponentModificationsListener",
+    "com.my.core.impl.schedulers.CheckAuthorScheduler",
+    "com.my.core.impl.jobs.LogCurrentDateTimeJob",
+    "com.my.core.impl.servlet.LogCurrentDateTimeServlet",
+    "com.my.core.impl.filter.RedirectionAfterCreationEventFilter"
+  ],
+  "org.apache.sling.commons.log.level": "debug",
+  "org.apache.sling.commons.log.file": "logs/event-handling.log",
+  "org.apache.sling.commons.log.additiv": "true"
+}

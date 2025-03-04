@@ -13,10 +13,18 @@ public class EventsConstants {
 
     public static final String DEFAULT_EVENTS_ROOT_NODE_PATH = "/content/epam-mentoring-2-2024/epamevents/jcr:content";
 
-    public static final String SERVICE_USER = "epameventsserviceuser";
-    public static final String EVENTS_SERVICE_USER_PRINCIPAL_NAME = "epam-events-service-user";
+    public static final String EVENT_PAGE_TEMPLATE_PATH = "/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page";
+
+    public static final String EPAM_EVENTS_SERVICE_USER = "epameventsserviceuser";
+    public static final String EPAM_EVENTS_SERVICE_USER_PRINCIPAL_NAME = "epam-events-service-user";
+    public static final String CORE_SERVICE_USER = "coreserviceuser";
 
     public static final String EPM_EVENT = "epm:event";
+
+    public static final String NAME_PROPERTY = "name";
+    public static final String START_DATE_PROPERTY = "startDate";
+    public static final String END_DATE_PROPERTY = "endDate";
+    public static final String PATH_PROPERTY = "path";
 
     public static final String EPM_EVENT_NODE_PREDICATE = "epmEventNodePredicate";
 
@@ -24,7 +32,13 @@ public class EventsConstants {
 
     public static final String ROOT_PATH_EVENTS_GROUP_DIALOG_VARIABLE = "eventsRootPath";
 
+    public static final String COMPONENTS_ROOT_PATH = "epam-mentoring-2-2024/components/";
     public static final String EVENTSGROUP_COMPONENT_NAME = "eventsgroup";
-    public static final String EVENTS_GROUP_SLING_RESOURCE_TYPE = "epam-mentoring-2-2024/components/" + EVENTSGROUP_COMPONENT_NAME;
+    public static final String EVENTS_GROUP_RESOURCE_TYPE = COMPONENTS_ROOT_PATH + EVENTSGROUP_COMPONENT_NAME;
+    public static final String EVENT_INFO_RESOURCE_TYPE = COMPONENTS_ROOT_PATH + "eventinfo";
+
+    // Unique identifiers for JobConsumers.
+    public static final String LOG_CURRENT_DATE_TIME_JOB_CONSUMER_TOPIC  = "logCurrentDateTime/job";
+    public static final String LOG_CREATED_EVENT_OSGI_EVENT_TOPIC  = "logCreatedEvent/event";
 
 }
