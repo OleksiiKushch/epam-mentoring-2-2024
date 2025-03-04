@@ -3,6 +3,7 @@ package com.my.core.impl.service;
 import com.my.core.config.EventsConfiguration;
 import com.my.core.impl.constants.EventsConstants;
 import com.my.core.impl.utils.GeneralUtils;
+import com.my.core.impl.utils.SecurityHelper;
 import com.my.core.impl.utils.ValidationUtils;
 import com.my.core.model.Event;
 import com.my.core.service.EventsService;
@@ -18,7 +19,6 @@ import org.slf4j.LoggerFactory;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -38,7 +38,7 @@ public class DefaultEventsService implements EventsService {
     @Override
     public List<Event> getCurrentEvents(LocalDateTime now) {
         ValidationUtils.notNull(now, NOW_IS_NULL_ERROR_MESSAGE);
-        try (ResourceResolver resourceResolver = resourceResolverFactory.getServiceResourceResolver(getServiceUserParam())) {
+        try (ResourceResolver resourceResolver = SecurityHelper.getServiceResourceResolver(resourceResolverFactory, EventsConstants.EPAM_EVENTS_SERVICE_USER)) {
             return Optional.ofNullable(resourceResolver.getResource(eventsConfiguration.getRootPath()))
                     .map(rootNode -> GeneralUtils.toStream(rootNode.getChildren())
                             .map(resource -> resource.adaptTo(Event.class))
@@ -51,9 +51,5 @@ public class DefaultEventsService implements EventsService {
             LOGGER.error(exception.getMessage());
             throw new ServiceException(exception.getMessage());
         }
-    }
-
-    private Map<String, Object> getServiceUserParam() {
-        return Map.of(ResourceResolverFactory.SUBSERVICE, EventsConstants.SERVICE_USER);
     }
 }
