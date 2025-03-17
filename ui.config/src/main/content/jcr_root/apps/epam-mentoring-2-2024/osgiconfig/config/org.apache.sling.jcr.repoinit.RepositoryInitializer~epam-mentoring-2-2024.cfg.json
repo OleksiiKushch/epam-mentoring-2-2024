@@ -1,0 +1,5 @@
+{
+  "scripts": [
+    "create path (sling:OrderedFolder) /etc/epam-mentoring-2-2024/events"
+  ]
+}
