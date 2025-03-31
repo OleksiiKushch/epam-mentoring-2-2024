@@ -24,6 +24,8 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
     @Reference
     private QueryBuilder builder;
 
+    // TODO: Write about that same components can be configured (with selected `event` property) but not selected in component,
+    //  due to selected event is completed and not current.
     @Override
     public List<EventInfo> getAllUnconfiguredEventInfoComponents() {
         Map<String, String> queryMap = new HashMap<>();

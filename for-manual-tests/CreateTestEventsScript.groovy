@@ -1,47 +1,65 @@
 import java.text.SimpleDateFormat
 
+dateLogFormatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
+
+eventsGeneralRootPath = "/content/epam-mentoring-2-2024/testevents/jcr:content/"
+eventsAdditionalRootPath = "/etc/epam-mentoring-2-2024/events/"
+
 def events = [
-        [name: "Test Completed Event 1",    startDate: getDate(-20),    endDate: getDate(-18), rootPath: "/content/epam-mentoring-2-2024/epamevents/jcr:content"],
-        [name: "Test Completed Event 2",    startDate: getDate(-15),    endDate: getDate(-12), rootPath: "/content/epam-mentoring-2-2024/epamevents/jcr:content"],
-        [name: "Test Completed Event 3",    startDate: getDate(-9),     endDate: getDate(-8), rootPath: "/etc/epam-mentoring-2-2024/events"],
-        [name: "Test Completed Event 4",    startDate: getDate(-9),     endDate: getDate(-6), rootPath: "/content/epam-mentoring-2-2024/epamevents/jcr:content"],
-        [name: "Test Ongoing Event 1",      startDate: getDate(-2),     endDate: getDate(1), rootPath: "/content/epam-mentoring-2-2024/epamevents/jcr:content"],
-        [name: "Test Ongoing Event 2",      startDate: getDate(-1),     endDate: getDate(1), rootPath: "/content/epam-mentoring-2-2024/epamevents/jcr:content"],
-        [name: "Test Upcoming Event 1",     startDate: getDate(2),      endDate: getDate(4), rootPath: "/content/epam-mentoring-2-2024/epamevents/jcr:content"],
-        [name: "Test Upcoming Event 2",     startDate: getDate(5),      endDate: getDate(7), rootPath: "/etc/epam-mentoring-2-2024/events"],
-        [name: "Test Upcoming Event 3",     startDate: getDate(6),      endDate: getDate(9), rootPath: "/etc/epam-mentoring-2-2024/events"]
+        [startDate: getDate(-20),   endDate: getDate(-18),  rootPath: eventsGeneralRootPath,    nodeName: "completed-event-1-8b6ddf1a-e40d-414e-8465-486de24793d9"],
+        [startDate: getDate(-15),   endDate: getDate(-12),  rootPath: eventsGeneralRootPath,    nodeName: "completed-event-2-03d94034-e180-4035-a519-22c878bf6f5a"],
+        [startDate: getDate(-9),    endDate: getDate(-8),   rootPath: eventsGeneralRootPath,    nodeName: "completed-event-3-462de6f4-4016-4016-8d56-06c6463dd969"],
+        [startDate: getDate(-9),    endDate: getDate(-6),   rootPath: eventsGeneralRootPath,    nodeName: "completed-event-4-3bf92500-9fa3-459d-a52f-3cee615c6cce"],
+        [startDate: getDate(-8),    endDate: getDate(-6),   rootPath: eventsAdditionalRootPath, nodeName: "test-completed-event-5-de2f27fb-ba4d-42fd-9f3e-2805e10ff1d2",    name: "Test Completed Event 5"],
+        [startDate: getDate(-2),    endDate: getDate(1),    rootPath: eventsGeneralRootPath,    nodeName: "ongoing-event-1-4dd955a0-20e2-434a-9a0e-7b69dcf0bc50"],
+        [startDate: getDate(-1),    endDate: getDate(1),    rootPath: eventsGeneralRootPath,    nodeName: "ongoing-event-2-c2b9dba4-f1a3-4663-b785-507930d25bdc"],
+        [startDate: getDate(-1),    endDate: getDate(1),    rootPath: eventsAdditionalRootPath, nodeName: "test-ongoing-event-3-9c7845b0-3588-4f53-8094-a8a72e401e88",      name: "Test Ongoing Event 3"],
+        [startDate: getDate(-1),    endDate: getDate(2),    rootPath: eventsAdditionalRootPath, nodeName: "test-ongoing-event-4-990a0b74-1898-451e-af09-c3134cd18749",      name: "Test Ongoing Event 4"],
+        [startDate: getDate(2),     endDate: getDate(4),    rootPath: eventsGeneralRootPath,    nodeName: "upcoming-event-1-2a4e4d2f-d128-4f5c-b0e4-e7f1fd6eaf46"],
+        [startDate: getDate(5),     endDate: getDate(7),    rootPath: eventsGeneralRootPath,    nodeName: "upcoming-event-2-60f582b8-423c-4a50-9be1-95e697326e24"],
+        [startDate: getDate(6),     endDate: getDate(9),    rootPath: eventsGeneralRootPath,    nodeName: "upcoming-event-3-f6898102-3bb3-4fcd-8ddb-b675245c509e"],
+        [startDate: getDate(11),    endDate: getDate(13),   rootPath: eventsAdditionalRootPath, nodeName: "test-upcoming-event-4-f48c8443-8844-4d94-88ce-357e5015000e",     name: "Test Upcoming Event 4"],
+        [startDate: getDate(21),    endDate: getDate(24),   rootPath: eventsAdditionalRootPath, nodeName: "test-upcoming-event-5-6fb86141-175c-4544-a884-0cae4aad20a6",     name: "Test Upcoming Event 5"]
 ]
 
-def eventPagesRootPath = "/content/epam-mentoring-2-2024"
-def eventPageTemplate = "/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page"
-
-def eventPages = [
-        [name: "activated_test_event_page",         title: "Activated Test Event Page",],
-        [name: "deactivate_test_event_page",        title: "Deactivate Test Event Page"],
-        [name: "never_activated_test_event_page",   title: "Never Activated Test Event Page"],
-        [name: "test_event_page_1",                 title: "Test Event Page 1"],
-        [name: "test_event_page_2",                 title: "Test Event Page 2"],
-        [name: "test_event_page_3",                 title: "Test Event Page 3"]
-]
-
-def dateLogFormatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
+def activatedEventPagesPath = ["/content/epam-mentoring-2-2024/testevents/activated_event_page/jcr:content"]
+def deactivatedEventPagesPath = ["/content/epam-mentoring-2-2024/testevents/deactivated_event_page/jcr:content"]
 
 try {
     events.each { eventData ->
-        def newEvent = createEvent(eventData, dateLogFormatter)
-        eventData.path = newEvent.path
+        updateEventData(eventData)
     }
 
-    eventPages.each { eventPageData ->
-        def newEventPage = pageManager.create(eventPagesRootPath, eventPageData.name, eventPageTemplate, eventPageData.title)
-        if (newEventPage) {
-            println "Event page '${eventPageData.title}' successfully created under the path: '${newEventPage.path}'"
-
-            if (eventPageData.name == "activated_test_event_page") {
-                activate(newEventPage.path)
-            } else if (eventPageData.name == "deactivate_test_event_page") {
-                activate(newEventPage.path)
-                deactivate(newEventPage.path)
+    (activatedEventPagesPath + deactivatedEventPagesPath).each { pagePath ->
+        def pageNode = session.getNode(pagePath)
+        if (!pageNode.hasProperty("cq:lastReplicationAction")) {
+            if (activatedEventPagesPath.contains(pagePath)) {
+                activate(pagePath)
+                println "Page activated (path: ${pagePath}). No previous activation history found."
+            } else if (deactivatedEventPagesPath.contains(pagePath)) {
+                activate(pagePath)
+                println "Page activated as part of deactivation process (path: ${pagePath}). No previous activation history found."
+                deactivate(pagePath)
+                println "Page deactivated (path: ${pagePath}). No previous activation history found."
+            } else {
+                println "Page remains activated (path: ${pagePath}). No changes were needed."
+            }
+        } else {
+            def lastReplicationAction = pageNode.getProperty("cq:lastReplicationAction").getString()
+            if (lastReplicationAction == "Activate") {
+                if (deactivatedEventPagesPath.contains(pagePath)) {
+                    deactivate(pagePath)
+                    println "Page deactivated (path: ${pagePath}). Previously activated."
+                } else {
+                    println "Page remains activated (path: ${pagePath}). No changes were needed."
+                }
+            } else if (lastReplicationAction == "Deactivate") {
+                if (activatedEventPagesPath.contains(pagePath)) {
+                    activate(pagePath)
+                    println "Page activated (path: ${pagePath}). Previously deactivated."
+                } else {
+                    println "Page remains deactivated (path: ${pagePath}). No changes were needed."
+                }
             }
         }
     }
@@ -53,20 +71,28 @@ try {
     println "An error occurred during script execution: ${exception}"
 }
 
-def createEvent(eventData, dateLogFormatter) {
-    def rootNode = session.getNode(eventData.rootPath)
-    def randomId = UUID.randomUUID().toString()
-    def nodeName = eventData.name.replaceAll("\\s", "-").toLowerCase() + "-" + randomId
-    def eventNode = rootNode.addNode(nodeName, "epm:event")
-    eventNode.setProperty("name", eventData.name)
-    eventNode.setProperty("startDate", eventData.startDate)
-    eventNode.setProperty("endDate", eventData.endDate)
+def updateEventData(eventData) {
+    def operationMessage = "updated"
+    def path = eventData.rootPath + eventData.nodeName;
+    if (eventData.rootPath == eventsAdditionalRootPath && !session.nodeExists(path)) {
+        operationMessage = "created"
+        def rootNode = session.getNode(eventsAdditionalRootPath)
+        def eventNode = rootNode.addNode(eventData.nodeName, "epm:event")
+        eventNode.setProperty("name", eventData.name)
+        setDateProperties(eventNode, eventData)
+    } else {
+        def eventNode = session.getNode(path)
+        setDateProperties(eventNode, eventData)
+    }
 
-    println "Event successfully created under the path: ${rootNode.path}. Event properties: name='${nodeName}', " +
+    println "Event successfully ${operationMessage} (path: ${path}). Event properties: " +
             "\tstartDate='${dateLogFormatter.format(eventData.startDate.time)}', " +
             "\tendDate='${dateLogFormatter.format(eventData.endDate.time)}'"
+}
 
-    return eventNode
+def static setDateProperties(eventNode, eventData) {
+    eventNode.setProperty("startDate", eventData.startDate)
+    eventNode.setProperty("endDate", eventData.endDate)
 }
 
 static def getDate(int daysToAdd) {

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0"
+          xmlns:cq="http://www.day.com/jcr/cq/1.0"
+          xmlns:jcr="http://www.jcp.org/jcr/1.0"
+          xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
+    jcr:primaryType="cq:Page">
+    <jcr:content
+        cq:template="/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page"
+        jcr:primaryType="cq:PageContent"
+        jcr:title="Never Activated Test Event Page"
+        sling:resourceType="epam-mentoring-2-2024/components/contentpage">
+        <bottom-responsivegrid
+            jcr:primaryType="nt:unstructured"
+            sling:resourceType="wcm/foundation/components/responsivegrid">
+            <eventinfowithimage
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="epam-mentoring-2-2024/components/eventinfowithimage"
+                    event="/content/epam-mentoring-2-2024/test/jcr:content/completed-event-4-3bf92500-9fa3-459d-a52f-3cee615c6cce"/>
+            <eventinfo
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="epam-mentoring-2-2024/components/eventinfo"
+                    event="/content/epam-mentoring-2-2024/test/jcr:content/ongoing-event-2-c2b9dba4-f1a3-4663-b785-507930d25bdc"/>
+            <eventinfo_1604482618
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="epam-mentoring-2-2024/components/eventinfo"/>
+            <eventinfowithimage_1210043066
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="epam-mentoring-2-2024/components/eventinfowithimage"
+                    event="/content/epam-mentoring-2-2024/test/jcr:content/upcoming-event-2-60f582b8-423c-4a50-9be1-95e697326e24"/>
+            <eventinfowithimage_1423995144
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="epam-mentoring-2-2024/components/eventinfowithimage"
+                    event="/content/epam-mentoring-2-2024/test/jcr:content/upcoming-event-3-f6898102-3bb3-4fcd-8ddb-b675245c509e"/>
+            <eventinfo_1553736285
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="epam-mentoring-2-2024/components/eventinfo"/>
+            <eventinfowithimage_1264966026
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="epam-mentoring-2-2024/components/eventinfowithimage"
+                    event="/etc/epam-mentoring-2-2024/events/test-upcoming-event-4-f48c8443-8844-4d94-88ce-357e5015000e"/>
+            <eventinfowithimage_2036166626
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="epam-mentoring-2-2024/components/eventinfowithimage"/>
+        </bottom-responsivegrid>
+    </jcr:content>
+</jcr:root>
