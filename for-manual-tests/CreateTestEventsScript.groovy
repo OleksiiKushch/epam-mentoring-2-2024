@@ -1,3 +1,32 @@
+/**
+ * Expected result (it includes only content from /content/epam-mentoring-2-2024/testevents and /etc/epam-mentoring-2-2024/events):
+ *
+ * Number of unconfigured Event Info components and its descendants: 12 ([activated: 3] + [deactivated: 1] + [never activated: 3] + [test1: 2] + [test2: 1] + [test3: 2] + [test4: 0])
+ * Number of COMPLETED Events: 7 (5 updated in this script and 2 additional "unused" from content (their date is not updated by the script and they are always completed))
+ * Number of ONGOING Events: 4
+ * Number of UPCOMING Events: 5
+ * Number of ACTIVATED pages based on the Event Page template: 1
+ * Number of DEACTIVATED pages based on the Event Page template: 1
+ * Number of NEVER ACTIVATED pages based on the Event Page template: 5 (1 "never activated event page" and 4 additional test event pages)
+ * Number of pages based on the Event Page template and with the following Event (ID):
+ *      0 - /etc/epam-mentoring-2-2024/events/test-ongoing-event-3-9c7845b0-3588-4f53-8094-a8a72e401e88.html
+ *      0 - /content/epam-mentoring-2-2024/testevents/jcr:content/ongoing-event-2-c2b9dba4-f1a3-4663-b785-507930d25bdc.html
+ *      0 - /content/epam-mentoring-2-2024/testevents/jcr:content/completed-event-4-3bf92500-9fa3-459d-a52f-3cee615c6cce.html
+ *      0 - /content/epam-mentoring-2-2024/testevents/jcr:content/completed-event-2-03d94034-e180-4035-a519-22c878bf6f5a.html
+ *      0 - /content/epam-mentoring-2-2024/testevents/jcr:content/completed-event-3-462de6f4-4016-4016-8d56-06c6463dd969.html
+ *      0 - /content/epam-mentoring-2-2024/testevents/jcr:content/upcoming-event-1-2a4e4d2f-d128-4f5c-b0e4-e7f1fd6eaf46.html
+ *      0 - /etc/epam-mentoring-2-2024/events/test-ongoing-event-4-990a0b74-1898-451e-af09-c3134cd18749.html
+ *      0 - /content/epam-mentoring-2-2024/testevents/jcr:content/unused-event-2-661d9a7f-5b4e-40e9-9719-ae1af0c11316.html
+ *      0 - /content/epam-mentoring-2-2024/testevents/jcr:content/ongoing-event-1-4dd955a0-20e2-434a-9a0e-7b69dcf0bc50.html
+ *      0 - /content/epam-mentoring-2-2024/testevents/jcr:content/upcoming-event-2-60f582b8-423c-4a50-9be1-95e697326e24.html
+ *      0 - /etc/epam-mentoring-2-2024/events/test-upcoming-event-4-f48c8443-8844-4d94-88ce-357e5015000e.html
+ *      0 - /etc/epam-mentoring-2-2024/events/test-completed-event-5-de2f27fb-ba4d-42fd-9f3e-2805e10ff1d2.html
+ *      0 - /etc/epam-mentoring-2-2024/events/test-upcoming-event-5-6fb86141-175c-4544-a884-0cae4aad20a6.html
+ *      0 - /content/epam-mentoring-2-2024/testevents/jcr:content/upcoming-event-3-f6898102-3bb3-4fcd-8ddb-b675245c509e.html
+ *      0 - /content/epam-mentoring-2-2024/testevents/jcr:content/completed-event-1-8b6ddf1a-e40d-414e-8465-486de24793d9.html
+ *      0 - /content/epam-mentoring-2-2024/testevents/jcr:content/unused-event-1-f1d71fc9-5106-4bb2-8bff-f97714b87700.html
+ */
+
 import java.text.SimpleDateFormat
 
 dateLogFormatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss")

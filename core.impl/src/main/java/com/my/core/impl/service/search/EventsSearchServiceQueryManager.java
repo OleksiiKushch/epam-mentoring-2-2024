@@ -1,54 +1,185 @@
 package com.my.core.impl.service.search;
 
-import com.day.cq.wcm.foundation.model.Page;
+import javax.jcr.Node;
+import javax.jcr.NodeIterator;
+import javax.jcr.query.Query;
+import com.my.core.impl.constants.EventsConstants;
 import com.my.core.model.Event;
-import com.my.core.model.EventInfo;
 import com.my.core.service.search.EventsSearchService;
+import org.osgi.framework.ServiceException;
 import org.osgi.service.component.annotations.Component;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import javax.jcr.RepositoryException;
+import javax.jcr.Session;
+import javax.jcr.query.QueryManager;
+import javax.jcr.query.QueryResult;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 @Component (service = EventsSearchService.class, immediate = true)
 public class EventsSearchServiceQueryManager implements EventsSearchService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(EventsSearchServiceQueryManager.class);
+
+    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS");
+
     @Override
-    public List<EventInfo> getAllUnconfiguredEventInfoComponents() {
-        return Collections.emptyList();
+    public List<Node> getAllUnconfiguredEventInfoComponents(Session session) {
+        String queryStr = "SELECT * FROM [nt:unstructured] AS node " +
+                "WHERE ISDESCENDANTNODE(node, '/content') AND (" +
+                "node.[sling:resourceType] = 'epam-mentoring-2-2024/components/eventinfo' OR " +
+                "node.[sling:resourceType] = 'epam-mentoring-2-2024/components/eventinfowithimage') AND " +
+                "node.[event] IS NULL";
+
+        Query query = createQuery(getQueryManager(session), queryStr);
+
+        QueryResult queryResult = executeQuery(query);
+
+        return prepareResult(queryResult);
     }
 
     @Override
-    public List<Event> getAllCompletedEvents() {
-        return Collections.emptyList();
+    public List<Node> getAllCompletedEvents(Session session) {
+        String queryStr = "SELECT * FROM [" + EventsConstants.EPM_EVENT + "] AS node " +
+                "WHERE (ISDESCENDANTNODE(node, '/content/epam-mentoring-2-2024') OR " +
+                "ISDESCENDANTNODE(node, '/etc/epam-mentoring-2-2024/events')) AND " +
+                "node.[" + EventsConstants.END_DATE_PROPERTY + "] <= CAST('" + LocalDateTime.now().format(DATE_TIME_FORMATTER) + "' AS DATE)";
+
+        Query query = createQuery(getQueryManager(session), queryStr);
+
+        QueryResult queryResult = executeQuery(query);
+
+        return prepareResult(queryResult);
     }
 
     @Override
-    public List<Event> getAllOngoingEvents() {
-        return Collections.emptyList();
+    public List<Node> getAllOngoingEvents(Session session) {
+        String currentDateTimeStr = LocalDateTime.now().format(DATE_TIME_FORMATTER);
+        String queryStr = "SELECT * FROM [" + EventsConstants.EPM_EVENT + "] AS node " +
+                "WHERE (ISDESCENDANTNODE(node, '/content/epam-mentoring-2-2024') OR " +
+                "ISDESCENDANTNODE(node, '/etc/epam-mentoring-2-2024/events')) AND " +
+                "node.[" + EventsConstants.END_DATE_PROPERTY + "] >= CAST('" + currentDateTimeStr + "' AS DATE) AND " +
+                "node.[" + EventsConstants.START_DATE_PROPERTY + "] <= CAST('" + currentDateTimeStr + "' AS DATE)";
+
+        Query query = createQuery(getQueryManager(session), queryStr);
+
+        QueryResult queryResult = executeQuery(query);
+
+        return prepareResult(queryResult);
     }
 
     @Override
-    public List<Event> getAllUpcomingEvents() {
-        return Collections.emptyList();
+    public List<Node> getAllUpcomingEvents(Session session) {
+        String queryStr = "SELECT * FROM [" + EventsConstants.EPM_EVENT + "] AS node " +
+                "WHERE (ISDESCENDANTNODE(node, '/content/epam-mentoring-2-2024') OR " +
+                "ISDESCENDANTNODE(node, '/etc/epam-mentoring-2-2024/events')) AND " +
+                "node.[" + EventsConstants.START_DATE_PROPERTY + "] >= CAST('" + LocalDateTime.now().format(DATE_TIME_FORMATTER) + "' AS DATE)";
+
+        Query query = createQuery(getQueryManager(session), queryStr);
+
+        QueryResult queryResult = executeQuery(query);
+
+        return prepareResult(queryResult);
     }
 
     @Override
-    public List<Page> getAllActivatedEventPages() {
-        return Collections.emptyList();
+    public List<Node> getAllActivatedEventPages(Session session) {
+        String queryStr = "SELECT * FROM [cq:PageContent] AS node " +
+                "WHERE ISDESCENDANTNODE(node, '/content') AND " +
+                "node.[cq:template] = '/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page' AND " +
+                "node.[cq:lastReplicationAction] = 'Activate'";
+
+        Query query = createQuery(getQueryManager(session), queryStr);
+
+        QueryResult queryResult = executeQuery(query);
+
+        return prepareResult(queryResult);
     }
 
     @Override
-    public List<Page> getAllDeactivatedEventPages() {
-        return Collections.emptyList();
+    public List<Node> getAllDeactivatedEventPages(Session session) {
+        String queryStr = "SELECT * FROM [cq:PageContent] AS node " +
+                "WHERE ISDESCENDANTNODE(node, '/content') AND " +
+                "node.[cq:template] = '/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page' AND " +
+                "node.[cq:lastReplicationAction] = 'Deactivate'";
+
+        Query query = createQuery(getQueryManager(session), queryStr);
+
+        QueryResult queryResult = executeQuery(query);
+
+        return prepareResult(queryResult);
     }
 
     @Override
-    public List<Page> geAllNeverActivatedEventPages() {
-        return Collections.emptyList();
+    public List<Node> geAllNeverActivatedEventPages(Session session) {
+        String queryStr = "SELECT * FROM [cq:PageContent] AS node " +
+                "WHERE ISDESCENDANTNODE(node, '/content') AND " +
+                "node.[cq:template] = '/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page' AND " +
+                "node.[cq:lastReplicationAction] IS NULL";
+
+        Query query = createQuery(getQueryManager(session), queryStr);
+
+        QueryResult queryResult = executeQuery(query);
+
+        return prepareResult(queryResult);
     }
 
     @Override
-    public List<Page> getAllEventPagesWithEvent(Event event) {
+    public List<Node> getAllEventPagesWithEvent(Session session, Event event) {
         return Collections.emptyList();
+    }
+
+    private QueryManager getQueryManager(Session session) {
+        try {
+            return session.getWorkspace().getQueryManager();
+        } catch (RepositoryException exception) {
+            LOGGER.error(exception.getMessage());
+            throw new ServiceException(exception.getMessage());
+        }
+    }
+
+    private Query createQuery(QueryManager queryManager, String query) {
+        Query result;
+        try {
+            result = queryManager.createQuery(query, Query.JCR_SQL2);
+        } catch (RepositoryException exception) {
+            LOGGER.error(exception.getMessage());
+            throw new ServiceException(exception.getMessage());
+        }
+        return result;
+    }
+
+    private QueryResult executeQuery(Query query) {
+        QueryResult result;
+        try {
+            result = query.execute();
+        } catch (RepositoryException exception) {
+            LOGGER.error(exception.getMessage());
+            throw new ServiceException(exception.getMessage());
+        }
+        return result;
+    }
+
+    private List<Node> prepareResult(QueryResult queryResult) {
+        List<Node> result = new ArrayList<>();
+        NodeIterator nodeIterator;
+        try {
+            nodeIterator = queryResult.getNodes();  // TODO: Check if the returned NodeIterator can be null. If yes, remove the nonNull check below.
+        } catch (RepositoryException exception) {
+            LOGGER.error(exception.getMessage());
+            throw new ServiceException(exception.getMessage());
+        }
+
+        while (Objects.nonNull(nodeIterator) && nodeIterator.hasNext()) {
+            result.add(nodeIterator.nextNode());
+        }
+
+        return result;
     }
 }

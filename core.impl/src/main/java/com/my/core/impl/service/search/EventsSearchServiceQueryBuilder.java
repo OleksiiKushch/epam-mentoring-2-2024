@@ -3,16 +3,21 @@ package com.my.core.impl.service.search;
 import com.day.cq.search.PredicateGroup;
 import com.day.cq.search.Query;
 import com.day.cq.search.QueryBuilder;
-import com.day.cq.wcm.foundation.model.Page;
+import com.day.cq.search.result.Hit;
 import com.my.core.impl.constants.EventsConstants;
 import com.my.core.model.Event;
-import com.my.core.model.EventInfo;
 import com.my.core.service.search.EventsSearchService;
+import org.osgi.framework.ServiceException;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import javax.jcr.Node;
+import javax.jcr.RepositoryException;
 import javax.jcr.Session;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -21,13 +26,13 @@ import java.util.Map;
 @Component (service = EventsSearchService.class, immediate = true)
 public class EventsSearchServiceQueryBuilder implements EventsSearchService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(EventsSearchServiceQueryBuilder.class);
+
     @Reference
     private QueryBuilder builder;
 
-    // TODO: Write about that same components can be configured (with selected `event` property) but not selected in component,
-    //  due to selected event is completed and not current.
     @Override
-    public List<EventInfo> getAllUnconfiguredEventInfoComponents() {
+    public List<Node> getAllUnconfiguredEventInfoComponents(Session session) {
         Map<String, String> queryMap = new HashMap<>();
         queryMap.put("path", "/content");
         queryMap.put("group.p.or", "true");
@@ -39,13 +44,13 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
         queryMap.put("property.operation", "not");
         queryMap.put("p.limit", "-1");
 
-        // Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
+        Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
 
-        return Collections.emptyList();
+        return prepareResult(query);
     }
 
     @Override
-    public List<Event> getAllCompletedEvents() {
+    public List<Node> getAllCompletedEvents(Session session) {
         Map<String, String> queryMap = new HashMap<>();
         queryMap.put("group.p.or", "true");
         queryMap.put("group.1_path", "/content/epam-mentoring-2-2024");
@@ -55,13 +60,13 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
         queryMap.put("daterange.upperBound", LocalDateTime.now().toString());
         queryMap.put("p.limit", "-1");
 
-        // Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
+        Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
 
-        return Collections.emptyList();
+        return prepareResult(query);
     }
 
     @Override
-    public List<Event> getAllOngoingEvents() {
+    public List<Node> getAllOngoingEvents(Session session) {
         String currentDateTimeStr = LocalDateTime.now().toString();
         Map<String, String> queryMap = new HashMap<>();
         queryMap.put("group.p.or", "true");
@@ -75,13 +80,13 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
         queryMap.put("2_daterange.upperBound", currentDateTimeStr);
         queryMap.put("p.limit", "-1");
 
-        // Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
+        Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
 
-        return Collections.emptyList();
+        return prepareResult(query);
     }
 
     @Override
-    public List<Event> getAllUpcomingEvents() {
+    public List<Node> getAllUpcomingEvents(Session session) {
         Map<String, String> queryMap = new HashMap<>();
         queryMap.put("group.p.or", "true");
         queryMap.put("group.1_path", "/content/epam-mentoring-2-2024");
@@ -91,13 +96,13 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
         queryMap.put("daterange.lowerBound", LocalDateTime.now().toString());
         queryMap.put("p.limit", "-1");
 
-        // Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
+        Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
 
-        return Collections.emptyList();
+        return prepareResult(query);
     }
 
     @Override
-    public List<Page> getAllActivatedEventPages() {
+    public List<Node> getAllActivatedEventPages(Session session) {
         Map<String, String> queryMap = new HashMap<>();
         queryMap.put("path", "/content");
         queryMap.put("type", "cq:PageContent");
@@ -107,13 +112,13 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
         queryMap.put("2_property.value", "Activate");
         queryMap.put("p.limit", "-1");
 
-        // Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
+        Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
 
-        return Collections.emptyList();
+        return prepareResult(query);
     }
 
     @Override
-    public List<Page> getAllDeactivatedEventPages() {
+    public List<Node> getAllDeactivatedEventPages(Session session) {
         Map<String, String> queryMap = new HashMap<>();
         queryMap.put("path", "/content");
         queryMap.put("type", "cq:PageContent");
@@ -123,13 +128,13 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
         queryMap.put("2_property.value", "Deactivate");
         queryMap.put("p.limit", "-1");
 
-        // Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
+        Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
 
-        return Collections.emptyList();
+        return prepareResult(query);
     }
 
     @Override
-    public List<Page> geAllNeverActivatedEventPages() {
+    public List<Node> geAllNeverActivatedEventPages(Session session) {
         Map<String, String> queryMap = new HashMap<>();
         queryMap.put("path", "/content");
         queryMap.put("type", "cq:PageContent");
@@ -139,14 +144,27 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
         queryMap.put("2_property.operation", "not");
         queryMap.put("p.limit", "-1");
 
-        // Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
+        Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
 
-        return Collections.emptyList();
+        return prepareResult(query);
     }
 
     @Override
-    public List<Page> getAllEventPagesWithEvent(Event event) {
+    public List<Node> getAllEventPagesWithEvent(Session session, Event event) {
         return Collections.emptyList();
+    }
+
+    private List<Node> prepareResult(Query query) {
+        List<Node> result = new ArrayList<>();
+        for (Hit hit : query.getResult().getHits()) {
+            try {
+                result.add(hit.getNode());
+            } catch(RepositoryException exception) {
+                LOGGER.error(exception.getMessage());
+                throw new ServiceException(exception.getMessage());
+            }
+        }
+        return result;
     }
 
     public QueryBuilder getBuilder() {
