@@ -45,6 +45,11 @@ public class EventsSearchServiceFactoryImpl implements SearchServiceFactory<Even
                 .orElseThrow(() -> new IllegalArgumentException(formErrorMessage(searchStrategy)));
     }
 
+    @Override
+    public SearchStrategy getSearchStrategy() {
+        return searchStrategy;
+    }
+
     private String formErrorMessage(Object... messageArguments) {
         return String.format(ERROR_MSG, messageArguments);
     }

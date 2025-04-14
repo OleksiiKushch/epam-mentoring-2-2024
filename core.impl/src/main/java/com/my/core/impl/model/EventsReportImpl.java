@@ -2,11 +2,13 @@ package com.my.core.impl.model;
 
 import com.my.core.model.EventsReport;
 import com.my.core.service.EventsService;
+import com.my.core.service.search.SearchServiceFactory;
 import org.apache.sling.api.resource.Resource;
 import org.apache.sling.models.annotations.Model;
 import org.osgi.service.component.annotations.Reference;
 
 import javax.annotation.PostConstruct;
+import java.time.Duration;
 import java.util.Map;
 
 @Model (adaptables = Resource.class, adapters = EventsReport.class)
@@ -24,9 +26,12 @@ public class EventsReportImpl implements EventsReport {
     private int neverActivatedEventPagesCount;
     private Map<String, Integer> eventPagesWithEventCount;
 
+    private SearchServiceFactory.SearchStrategy searchStrategy;
+    private Duration totalSearchTime;
+
     @PostConstruct
     public void init() {
-        EventsReport eventsReport = getEventsService().getEventsReport();
+        EventsReport eventsReport = getEventsService().prepareEventsReport();
         this.unconfiguredEventInfoCount = eventsReport.getUnconfiguredEventInfoCount();
         this.completedEventsCount = eventsReport.getCompletedEventsCount();
         this.ongoingEventsCount = eventsReport.getOngoingEventsCount();
@@ -77,8 +82,18 @@ public class EventsReportImpl implements EventsReport {
         return eventPagesWithEventCount;
     }
 
-    public void setEventsService(EventsService eventsService) {
-        this.eventsService = eventsService;
+    @Override
+    public SearchServiceFactory.SearchStrategy getSearchStrategy() {
+        return searchStrategy;
+    }
+
+    @Override
+    public Duration getTotalSearchTime() {
+        return totalSearchTime;
+    }
+
+    public EventsService getEventsService() {
+        return eventsService;
     }
 
     public void setUnconfiguredEventInfoCount(int unconfiguredEventInfoCount) {
@@ -113,7 +128,15 @@ public class EventsReportImpl implements EventsReport {
         this.eventPagesWithEventCount = eventPagesWithEventCount;
     }
 
-    public EventsService getEventsService() {
-        return eventsService;
+    public void setSearchStrategy(SearchServiceFactory.SearchStrategy searchStrategy) {
+        this.searchStrategy = searchStrategy;
+    }
+
+    public void setTotalSearchTime(Duration totalSearchTime) {
+        this.totalSearchTime = totalSearchTime;
+    }
+
+    public void setEventsService(EventsService eventsService) {
+        this.eventsService = eventsService;
     }
 }

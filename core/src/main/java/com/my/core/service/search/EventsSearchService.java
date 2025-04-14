@@ -17,7 +17,7 @@ public interface EventsSearchService {
     List<Node> getAllUpcomingEvents(Session session);                   // Maybe use List<Event> as the return type.
     List<Node> getAllActivatedEventPages(Session session);              // Maybe use List<Page> as the return type.
     List<Node> getAllDeactivatedEventPages(Session session);            // Maybe use List<Page> as the return type.
-    List<Node> geAllNeverActivatedEventPages(Session session);          // Maybe use List<Page> as the return type.
-    // TODO: Maybe use just the event path (String) as the second parameter of the function.
-    List<Node> getAllEventPagesWithEvent(Session session, Event event); // Maybe use List<Page> as the return type.
+    List<Node> getAllNeverActivatedEventPages(Session session);          // Maybe use List<Page> as the return type.
+    List<Node> getAllEventPages(Session session);
+    List<Node> getAllEventPagesWithEvent(Session session, String eventPath); // Maybe use List<Page> as the return type.
 }

@@ -5,7 +5,6 @@ import com.day.cq.search.Query;
 import com.day.cq.search.QueryBuilder;
 import com.day.cq.search.result.Hit;
 import com.my.core.impl.constants.EventsConstants;
-import com.my.core.model.Event;
 import com.my.core.service.search.EventsSearchService;
 import org.osgi.framework.ServiceException;
 import org.osgi.service.component.annotations.Component;
@@ -18,7 +17,6 @@ import javax.jcr.RepositoryException;
 import javax.jcr.Session;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -134,7 +132,7 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
     }
 
     @Override
-    public List<Node> geAllNeverActivatedEventPages(Session session) {
+    public List<Node> getAllNeverActivatedEventPages(Session session) {
         Map<String, String> queryMap = new HashMap<>();
         queryMap.put("path", "/content");
         queryMap.put("type", "cq:PageContent");
@@ -150,8 +148,52 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
     }
 
     @Override
-    public List<Node> getAllEventPagesWithEvent(Session session, Event event) {
-        return Collections.emptyList();
+    public List<Node> getAllEventPages(Session session) {
+        Map<String, String> queryMap = new HashMap<>();
+        queryMap.put("path", "/content");
+        queryMap.put("type", "cq:PageContent");
+        queryMap.put("1_property", "cq:template");
+        queryMap.put("1_property.value", "/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page");
+        queryMap.put("p.limit", "-1");
+
+        Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
+
+        return prepareResult(query);
+    }
+
+    @Override
+    public List<Node> getAllEventPagesWithEvent(Session session, String eventPath) {
+        List<Node> eventPages = getAllEventPages(session);
+
+        List<Node> result = new ArrayList<>();
+        for (Node eventPage : eventPages) {
+            String eventPagePath;
+            try {
+                eventPagePath = eventPage.getPath();
+            } catch (RepositoryException exception) {
+                LOGGER.error(exception.getMessage());
+                throw new ServiceException(exception.getMessage());
+            }
+            Map<String, String> queryMap = new HashMap<>();
+            queryMap.put("path", eventPagePath);
+            queryMap.put("type", "nt:unstructured");
+            queryMap.put("group.p.or", "true");
+            queryMap.put("group.1_property", "sling:resourceType");
+            queryMap.put("group.1_property.value", "epam-mentoring-2-2024/components/eventinfo");
+            queryMap.put("group.2_property", "sling:resourceType");
+            queryMap.put("group.2_property.value", "epam-mentoring-2-2024/components/eventinfowithimage");
+            queryMap.put("property", "event");
+            queryMap.put("property.value", eventPath);
+            queryMap.put("p.limit", "-1");
+
+            Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
+
+            if (!query.getResult().getHits().isEmpty()) {
+                result.add(eventPage);
+            }
+        }
+
+        return result;
     }
 
     private List<Node> prepareResult(Query query) {
