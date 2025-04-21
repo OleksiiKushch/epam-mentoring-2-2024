@@ -7,6 +7,7 @@ public interface SearchServiceFactory<T> {
 
     enum SearchStrategy {
         QUERY_BUILDER,
-        QUERY_MANAGER
+        QUERY_MANAGER_SQL2,
+        QUERY_MANAGER_XPATH
     }
 }

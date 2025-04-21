@@ -4,11 +4,13 @@ import com.my.core.service.search.EventsSearchService;
 import com.my.core.service.search.SearchServiceFactory;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.AttributeDefinition;
 import org.osgi.service.metatype.annotations.Designate;
 import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 
+import javax.annotation.PostConstruct;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -21,10 +23,13 @@ public class EventsSearchServiceFactoryImpl implements SearchServiceFactory<Even
 
     private final Map<SearchStrategy, EventsSearchService> eventsSearchServices;
 
-    @Reference (target = "(component.name=com.my.core.impl.service.search.EventsSearchServiceQueryManager)")
-    private EventsSearchService queryManagerEventsSearchService;
+    // TODO: Use sling service factory.
     @Reference (target = "(component.name=com.my.core.impl.service.search.EventsSearchServiceQueryBuilder)")
     private EventsSearchService queryBuilderEventsSearchService;
+    @Reference (target = "(component.name=com.my.core.impl.service.search.EventsSearchServiceQueryManagerSQL2)")
+    private EventsSearchService queryManagerSQL2EventsSearchService;
+    @Reference (target = "(component.name=com.my.core.impl.service.search.EventsSearchServiceQueryManagerXPath)")
+    private EventsSearchService queryManagerXPathEventsSearchService;
 
     private SearchStrategy searchStrategy;
 
@@ -35,8 +40,14 @@ public class EventsSearchServiceFactoryImpl implements SearchServiceFactory<Even
     @Activate
     public void activate(Configuration configuration) {
         searchStrategy = configuration.searchStrategy();
-        eventsSearchServices.put(SearchStrategy.QUERY_MANAGER, queryManagerEventsSearchService);
         eventsSearchServices.put(SearchStrategy.QUERY_BUILDER, queryBuilderEventsSearchService);
+        eventsSearchServices.put(SearchStrategy.QUERY_MANAGER_SQL2, queryManagerSQL2EventsSearchService);
+        eventsSearchServices.put(SearchStrategy.QUERY_MANAGER_XPATH, queryManagerXPathEventsSearchService);
+    }
+
+    @Modified
+    public void modified(Configuration configuration) {
+        searchStrategy = configuration.searchStrategy();
     }
 
     @Override
