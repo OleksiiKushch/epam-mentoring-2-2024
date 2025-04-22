@@ -25,19 +25,23 @@ public class EventsSearchServiceFactoryImpl implements SearchServiceFactory<Even
     private List<EventsSearchService> eventsSearchServices;
 
     private SearchStrategy searchStrategy;
+    private EventsSearchService eventsSearchService;
 
     @Activate
     @Modified
     public void activate(Configuration configuration) {
         searchStrategy = configuration.searchStrategy();
+        if (SearchStrategy.values().length == eventsSearchServices.size()) {
+            eventsSearchService = eventsSearchServices.stream()
+                    .filter(service -> service.getSearchStrategy().equals(searchStrategy))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException(formErrorMessage(searchStrategy)));
+        }
     }
 
     @Override
     public EventsSearchService getSearchService() {
-        return eventsSearchServices.stream()
-                .filter(service -> service.getSearchStrategy().equals(searchStrategy))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException(formErrorMessage(searchStrategy)));
+        return eventsSearchService;
     }
 
     @Override
