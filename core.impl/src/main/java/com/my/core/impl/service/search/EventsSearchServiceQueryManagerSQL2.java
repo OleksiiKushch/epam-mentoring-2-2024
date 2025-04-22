@@ -5,6 +5,7 @@ import javax.jcr.NodeIterator;
 import javax.jcr.query.Query;
 import com.my.core.impl.constants.EventsConstants;
 import com.my.core.service.search.EventsSearchService;
+import com.my.core.service.search.SearchStrategy;
 import org.osgi.framework.ServiceException;
 import org.osgi.service.component.annotations.Component;
 import org.slf4j.Logger;
@@ -21,6 +22,11 @@ import java.util.List;
 public class EventsSearchServiceQueryManagerSQL2 extends EventsSearchServiceQueryManager {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsSearchServiceQueryManagerSQL2.class);
+
+    @Override
+    public SearchStrategy getSearchStrategy() {
+        return SearchStrategy.QUERY_MANAGER_SQL2;
+    }
 
     @Override
     public List<Node> getAllUnconfiguredEventInfoComponents(Session session) {

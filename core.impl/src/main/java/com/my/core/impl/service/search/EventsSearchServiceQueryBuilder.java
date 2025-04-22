@@ -6,6 +6,7 @@ import com.day.cq.search.QueryBuilder;
 import com.day.cq.search.result.Hit;
 import com.my.core.impl.constants.EventsConstants;
 import com.my.core.service.search.EventsSearchService;
+import com.my.core.service.search.SearchStrategy;
 import org.osgi.framework.ServiceException;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -28,6 +29,11 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
 
     @Reference
     private QueryBuilder builder;
+
+    @Override
+    public SearchStrategy getSearchStrategy() {
+        return SearchStrategy.QUERY_BUILDER;
+    }
 
     @Override
     public List<Node> getAllUnconfiguredEventInfoComponents(Session session) {

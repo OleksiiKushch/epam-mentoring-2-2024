@@ -1,13 +1,12 @@
 package com.my.core.service.search;
 
-import com.my.core.model.Event;
-
 import javax.jcr.Node;
 import javax.jcr.Session;
 import java.util.List;
 
 public interface EventsSearchService {
 
+    SearchStrategy getSearchStrategy();
     // TODO: Write about that same components can be configured (with selected `event` property) but not selected in component,
     //  due to selected event is completed and not current.
     // TODO: Add some documentation.

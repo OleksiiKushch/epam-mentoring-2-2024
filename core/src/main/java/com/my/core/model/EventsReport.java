@@ -1,6 +1,6 @@
 package com.my.core.model;
 
-import com.my.core.service.search.SearchServiceFactory;
+import com.my.core.service.search.SearchStrategy;
 
 import java.time.Duration;
 import java.util.Map;
@@ -16,6 +16,6 @@ public interface EventsReport {
     int getNeverActivatedEventPagesCount();
     Map<String, Integer> getEventPagesWithEventCount();
 
-    SearchServiceFactory.SearchStrategy getSearchStrategy();
+    SearchStrategy getSearchStrategy();
     Duration getTotalSearchTime();
 }

@@ -2,18 +2,18 @@ package com.my.core.impl.service.search;
 
 import com.my.core.service.search.EventsSearchService;
 import com.my.core.service.search.SearchServiceFactory;
+import com.my.core.service.search.SearchStrategy;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
+import org.osgi.service.component.annotations.ReferenceCardinality;
+import org.osgi.service.component.annotations.ReferencePolicyOption;
 import org.osgi.service.metatype.annotations.AttributeDefinition;
 import org.osgi.service.metatype.annotations.Designate;
 import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 
-import javax.annotation.PostConstruct;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
+import java.util.List;
 
 @Component (service = SearchServiceFactory.class, immediate = true)
 @Designate (ocd = EventsSearchServiceFactoryImpl.Configuration.class)
@@ -21,38 +21,22 @@ public class EventsSearchServiceFactoryImpl implements SearchServiceFactory<Even
 
     private static final String ERROR_MSG = "Invalid search strategy: '%s'";
 
-    private final Map<SearchStrategy, EventsSearchService> eventsSearchServices;
-
-    // TODO: Use sling service factory.
-    @Reference (target = "(component.name=com.my.core.impl.service.search.EventsSearchServiceQueryBuilder)")
-    private EventsSearchService queryBuilderEventsSearchService;
-    @Reference (target = "(component.name=com.my.core.impl.service.search.EventsSearchServiceQueryManagerSQL2)")
-    private EventsSearchService queryManagerSQL2EventsSearchService;
-    @Reference (target = "(component.name=com.my.core.impl.service.search.EventsSearchServiceQueryManagerXPath)")
-    private EventsSearchService queryManagerXPathEventsSearchService;
+    @Reference (cardinality = ReferenceCardinality.MULTIPLE, policyOption = ReferencePolicyOption.GREEDY)
+    private List<EventsSearchService> eventsSearchServices;
 
     private SearchStrategy searchStrategy;
 
-    public EventsSearchServiceFactoryImpl() {
-        eventsSearchServices = new HashMap<>();
-    }
-
     @Activate
-    public void activate(Configuration configuration) {
-        searchStrategy = configuration.searchStrategy();
-        eventsSearchServices.put(SearchStrategy.QUERY_BUILDER, queryBuilderEventsSearchService);
-        eventsSearchServices.put(SearchStrategy.QUERY_MANAGER_SQL2, queryManagerSQL2EventsSearchService);
-        eventsSearchServices.put(SearchStrategy.QUERY_MANAGER_XPATH, queryManagerXPathEventsSearchService);
-    }
-
     @Modified
-    public void modified(Configuration configuration) {
+    public void activate(Configuration configuration) {
         searchStrategy = configuration.searchStrategy();
     }
 
     @Override
     public EventsSearchService getSearchService() {
-        return Optional.ofNullable(getEventsSearchServices().get(searchStrategy))
+        return eventsSearchServices.stream()
+                .filter(service -> service.getSearchStrategy().equals(searchStrategy))
+                .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException(formErrorMessage(searchStrategy)));
     }
 
@@ -63,10 +47,6 @@ public class EventsSearchServiceFactoryImpl implements SearchServiceFactory<Even
 
     private String formErrorMessage(Object... messageArguments) {
         return String.format(ERROR_MSG, messageArguments);
-    }
-
-    public Map<SearchStrategy, EventsSearchService> getEventsSearchServices() {
-        return eventsSearchServices;
     }
 
     @ObjectClassDefinition (

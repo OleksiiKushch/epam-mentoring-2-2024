@@ -2,6 +2,7 @@ package com.my.core.impl.service.search;
 
 import com.my.core.impl.constants.EventsConstants;
 import com.my.core.service.search.EventsSearchService;
+import com.my.core.service.search.SearchStrategy;
 import org.osgi.framework.ServiceException;
 import org.osgi.service.component.annotations.Component;
 import org.slf4j.Logger;
@@ -21,6 +22,11 @@ import java.util.List;
 public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQueryManager {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsSearchServiceQueryManagerXPath.class);
+
+    @Override
+    public SearchStrategy getSearchStrategy() {
+        return SearchStrategy.QUERY_MANAGER_XPATH;
+    }
 
     @Override
     public List<Node> getAllUnconfiguredEventInfoComponents(Session session) {

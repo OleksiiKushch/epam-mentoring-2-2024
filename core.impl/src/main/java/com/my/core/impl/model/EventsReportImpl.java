@@ -2,7 +2,7 @@ package com.my.core.impl.model;
 
 import com.my.core.model.EventsReport;
 import com.my.core.service.EventsService;
-import com.my.core.service.search.SearchServiceFactory;
+import com.my.core.service.search.SearchStrategy;
 import org.apache.sling.api.resource.Resource;
 import org.apache.sling.models.annotations.Model;
 import org.osgi.service.component.annotations.Reference;
@@ -26,7 +26,7 @@ public class EventsReportImpl implements EventsReport {
     private int neverActivatedEventPagesCount;
     private Map<String, Integer> eventPagesWithEventCount;
 
-    private SearchServiceFactory.SearchStrategy searchStrategy;
+    private SearchStrategy searchStrategy;
     private Duration totalSearchTime;
 
     @PostConstruct
@@ -83,7 +83,7 @@ public class EventsReportImpl implements EventsReport {
     }
 
     @Override
-    public SearchServiceFactory.SearchStrategy getSearchStrategy() {
+    public SearchStrategy getSearchStrategy() {
         return searchStrategy;
     }
 
@@ -128,7 +128,7 @@ public class EventsReportImpl implements EventsReport {
         this.eventPagesWithEventCount = eventPagesWithEventCount;
     }
 
-    public void setSearchStrategy(SearchServiceFactory.SearchStrategy searchStrategy) {
+    public void setSearchStrategy(SearchStrategy searchStrategy) {
         this.searchStrategy = searchStrategy;
     }
 
