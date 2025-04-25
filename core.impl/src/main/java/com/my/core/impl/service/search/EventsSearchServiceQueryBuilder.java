@@ -1,9 +1,13 @@
 package com.my.core.impl.service.search;
 
+import com.adobe.aemds.guide.utils.JcrResourceConstants;
+import com.day.cq.replication.ReplicationActionType;
+import com.day.cq.replication.ReplicationStatus;
 import com.day.cq.search.PredicateGroup;
 import com.day.cq.search.Query;
 import com.day.cq.search.QueryBuilder;
 import com.day.cq.search.result.Hit;
+import com.day.crx.JcrConstants;
 import com.my.core.impl.constants.EventsConstants;
 import com.my.core.service.search.EventsSearchService;
 import com.my.core.service.search.SearchStrategy;
@@ -40,11 +44,11 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
         Map<String, String> queryMap = new HashMap<>();
         queryMap.put("path", "/content");
         queryMap.put("group.p.or", "true");
-        queryMap.put("group.1_property", "sling:resourceType");
-        queryMap.put("group.1_property.value", "epam-mentoring-2-2024/components/eventinfo");
-        queryMap.put("group.2_property", "sling:resourceType");
-        queryMap.put("group.2_property.value", "epam-mentoring-2-2024/components/eventinfowithimage");
-        queryMap.put("property", "event");
+        queryMap.put("group.1_property", JcrResourceConstants.SLING_RESOURCE_TYPE_PROPERTY);
+        queryMap.put("group.1_property.value", EventsConstants.EVENT_INFO_RESOURCE_TYPE);
+        queryMap.put("group.2_property", JcrResourceConstants.SLING_RESOURCE_TYPE_PROPERTY);
+        queryMap.put("group.2_property.value", EventsConstants.EVENT_INFO_WITH_IMAGE_RESOURCE_TYPE);
+        queryMap.put("property", EventsConstants.EVENT_PROPERTY);
         queryMap.put("property.operation", "not");
         queryMap.put("p.limit", "-1");
 
@@ -109,11 +113,11 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
     public List<Node> getAllActivatedEventPages(Session session) {
         Map<String, String> queryMap = new HashMap<>();
         queryMap.put("path", "/content");
-        queryMap.put("type", "cq:PageContent");
-        queryMap.put("1_property", "cq:template");
-        queryMap.put("1_property.value", "/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page");
-        queryMap.put("2_property", "cq:lastReplicationAction");
-        queryMap.put("2_property.value", "Activate");
+        queryMap.put("type", JcrResourceConstants.CQ_PAGE_CONTENT);
+        queryMap.put("1_property", JcrResourceConstants.NT_TEMPLATE);
+        queryMap.put("1_property.value", EventsConstants.EVENT_PAGE_TEMPLATE_PATH);
+        queryMap.put("2_property", ReplicationStatus.NODE_PROPERTY_LAST_REPLICATION_ACTION);
+        queryMap.put("2_property.value", ReplicationActionType.ACTIVATE.getName());
         queryMap.put("p.limit", "-1");
 
         Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
@@ -125,11 +129,11 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
     public List<Node> getAllDeactivatedEventPages(Session session) {
         Map<String, String> queryMap = new HashMap<>();
         queryMap.put("path", "/content");
-        queryMap.put("type", "cq:PageContent");
-        queryMap.put("1_property", "cq:template");
-        queryMap.put("1_property.value", "/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page");
-        queryMap.put("2_property", "cq:lastReplicationAction");
-        queryMap.put("2_property.value", "Deactivate");
+        queryMap.put("type", JcrResourceConstants.CQ_PAGE_CONTENT);
+        queryMap.put("1_property", JcrResourceConstants.NT_TEMPLATE);
+        queryMap.put("1_property.value", EventsConstants.EVENT_PAGE_TEMPLATE_PATH);
+        queryMap.put("2_property", ReplicationStatus.NODE_PROPERTY_LAST_REPLICATION_ACTION);
+        queryMap.put("2_property.value", ReplicationActionType.DEACTIVATE.getName());
         queryMap.put("p.limit", "-1");
 
         Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
@@ -141,10 +145,10 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
     public List<Node> getAllNeverActivatedEventPages(Session session) {
         Map<String, String> queryMap = new HashMap<>();
         queryMap.put("path", "/content");
-        queryMap.put("type", "cq:PageContent");
-        queryMap.put("1_property", "cq:template");
-        queryMap.put("1_property.value", "/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page");
-        queryMap.put("2_property", "cq:lastReplicationAction");
+        queryMap.put("type", JcrResourceConstants.CQ_PAGE_CONTENT);
+        queryMap.put("1_property", JcrResourceConstants.NT_TEMPLATE);
+        queryMap.put("1_property.value", EventsConstants.EVENT_PAGE_TEMPLATE_PATH);
+        queryMap.put("2_property", ReplicationStatus.NODE_PROPERTY_LAST_REPLICATION_ACTION);
         queryMap.put("2_property.operation", "not");
         queryMap.put("p.limit", "-1");
 
@@ -157,9 +161,9 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
     public List<Node> getAllEventPages(Session session) {
         Map<String, String> queryMap = new HashMap<>();
         queryMap.put("path", "/content");
-        queryMap.put("type", "cq:PageContent");
-        queryMap.put("1_property", "cq:template");
-        queryMap.put("1_property.value", "/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page");
+        queryMap.put("type", JcrResourceConstants.CQ_PAGE_CONTENT);
+        queryMap.put("1_property", JcrResourceConstants.NT_TEMPLATE);
+        queryMap.put("1_property.value", EventsConstants.EVENT_PAGE_TEMPLATE_PATH);
         queryMap.put("p.limit", "-1");
 
         Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
@@ -182,13 +186,13 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
             }
             Map<String, String> queryMap = new HashMap<>();
             queryMap.put("path", eventPagePath);
-            queryMap.put("type", "nt:unstructured");
+            queryMap.put("type", JcrConstants.NT_UNSTRUCTURED);
             queryMap.put("group.p.or", "true");
-            queryMap.put("group.1_property", "sling:resourceType");
-            queryMap.put("group.1_property.value", "epam-mentoring-2-2024/components/eventinfo");
-            queryMap.put("group.2_property", "sling:resourceType");
-            queryMap.put("group.2_property.value", "epam-mentoring-2-2024/components/eventinfowithimage");
-            queryMap.put("property", "event");
+            queryMap.put("group.1_property", JcrResourceConstants.SLING_RESOURCE_TYPE_PROPERTY);
+            queryMap.put("group.1_property.value", EventsConstants.EVENT_INFO_RESOURCE_TYPE);
+            queryMap.put("group.2_property", JcrResourceConstants.SLING_RESOURCE_TYPE_PROPERTY);
+            queryMap.put("group.2_property.value", EventsConstants.EVENT_INFO_WITH_IMAGE_RESOURCE_TYPE);
+            queryMap.put("property", EventsConstants.EVENT_PROPERTY);
             queryMap.put("property.value", eventPath);
             queryMap.put("p.limit", "-1");
 

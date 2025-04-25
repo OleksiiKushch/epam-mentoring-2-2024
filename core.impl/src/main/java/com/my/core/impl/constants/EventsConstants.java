@@ -23,6 +23,7 @@ public class EventsConstants {
     public static final String EPAM_EVENTS_SERVICE_USER = "epameventsserviceuser";
     public static final String EPAM_EVENTS_SERVICE_USER_PRINCIPAL_NAME = "epam-events-service-user";
     public static final String CORE_SERVICE_USER = "coreserviceuser";
+    public static final String EPAM_EVENTS_SEARCH_SERVICE_USER = "epameventssearchserviceuser";
 
     public static final String EPM_EVENT = "epm:event";
 
@@ -42,6 +43,7 @@ public class EventsConstants {
     public static final String EVENTSGROUP_COMPONENT_NAME = "eventsgroup";
     public static final String EVENTS_GROUP_RESOURCE_TYPE = COMPONENTS_ROOT_PATH + EVENTSGROUP_COMPONENT_NAME;
     public static final String EVENT_INFO_RESOURCE_TYPE = COMPONENTS_ROOT_PATH + "eventinfo";
+    public static final String EVENT_INFO_WITH_IMAGE_RESOURCE_TYPE = COMPONENTS_ROOT_PATH + "eventinfowithimage";
 
     // Unique identifiers for event listeners (i.e., event topics).
     public static final String LOG_CREATED_EVENT_OSGI_EVENT_TOPIC  = "logCreatedEvent/event";

@@ -72,7 +72,8 @@ public class DefaultEventsService implements EventsService {
 
     @Override
     public EventsReport prepareEventsReport() {
-        try (ResourceResolver resourceResolver = SecurityHelper.getServiceResourceResolver(resourceResolverFactory, EventsConstants.CORE_SERVICE_USER)) {
+        try (ResourceResolver resourceResolver = SecurityHelper.getServiceResourceResolver(
+                resourceResolverFactory, EventsConstants.EPAM_EVENTS_SEARCH_SERVICE_USER)) {
             EventsSearchService searchService = searchServiceFactory.getSearchService();
 
             Session session = resourceResolver.adaptTo(Session.class);

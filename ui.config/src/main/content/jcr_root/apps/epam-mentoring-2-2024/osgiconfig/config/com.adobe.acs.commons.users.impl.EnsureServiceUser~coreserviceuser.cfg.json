@@ -1,7 +1,6 @@
 {
   "aces": [
-    "type=allow;privileges=jcr:read,jcr:write,jcr:lockManagement,jcr:versionManagement,jcr:nodeTypeManagement,jcr:retentionManagement,jcr:lifecycleManagement;path=/content",
-    "type=allow;privileges=jcr:read,jcr:write,jcr:lockManagement,jcr:versionManagement,jcr:nodeTypeManagement,jcr:retentionManagement,jcr:lifecycleManagement;path=/etc/epam-mentoring-2-2024/events"
+    "type=allow;privileges=jcr:read,jcr:write,jcr:lockManagement,jcr:versionManagement,jcr:nodeTypeManagement,jcr:retentionManagement,jcr:lifecycleManagement;path=/content"
   ],
   "ensure-immediately": "true",
   "principalName": "core-service-user",
