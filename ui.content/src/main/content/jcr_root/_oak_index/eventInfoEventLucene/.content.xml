@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jcr:root xmlns:oak="http://jackrabbit.apache.org/oak/ns/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
+          jcr:primaryType="oak:QueryIndexDefinition"
+          forceReindex="{Boolean}true"
+          reindex="{Boolean}false"
+          async="[async,nrt]"
+          compatVersion="{Long}2"
+          evaluatePathRestrictions="{Boolean}true"
+          includedPaths="[/content]"
+          queryPaths="[/content]"
+          type="lucene">
+    <indexRules jcr:primaryType="nt:unstructured">
+        <nt:unstructured jcr:primaryType="nt:unstructured">
+            <properties jcr:primaryType="nt:unstructured">
+                <event
+                        jcr:primaryType="nt:unstructured"
+                        nullCheckEnabled="{Boolean}true"
+                        propertyIndex="{Boolean}true"
+                        type="String"/>
+            </properties>
+        </nt:unstructured>
+    </indexRules>
+</jcr:root>
