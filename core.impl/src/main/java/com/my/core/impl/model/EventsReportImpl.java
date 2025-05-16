@@ -5,7 +5,7 @@ import com.my.core.service.EventsService;
 import com.my.core.service.search.SearchStrategy;
 import org.apache.sling.api.resource.Resource;
 import org.apache.sling.models.annotations.Model;
-import org.osgi.service.component.annotations.Reference;
+import org.apache.sling.models.annotations.injectorspecific.OSGiService;
 
 import javax.annotation.PostConstruct;
 import java.time.Duration;
@@ -14,7 +14,7 @@ import java.util.Map;
 @Model (adaptables = Resource.class, adapters = EventsReport.class)
 public class EventsReportImpl implements EventsReport {
 
-    @Reference
+    @OSGiService
     private EventsService eventsService;
 
     private int unconfiguredEventInfoCount;
@@ -40,6 +40,8 @@ public class EventsReportImpl implements EventsReport {
         this.deactivatedEventPagesCount = eventsReport.getDeactivatedEventPagesCount();
         this.neverActivatedEventPagesCount = eventsReport.getNeverActivatedEventPagesCount();
         this.eventPagesWithEventCount = eventsReport.getEventPagesWithEventCount();
+        this.searchStrategy = eventsReport.getSearchStrategy();
+        this.totalSearchTime = eventsReport.getTotalSearchTime();
     }
 
     @Override

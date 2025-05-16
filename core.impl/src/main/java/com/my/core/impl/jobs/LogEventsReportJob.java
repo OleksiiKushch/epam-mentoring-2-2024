@@ -32,7 +32,7 @@ public class LogEventsReportJob implements JobConsumer {
     private static final String INDENTATION_EVENT_PAGES_WITH_EVENT_COUNT = MAIN_INDENTATION + "\t";
     private static final String EVENT_PAGES_WITH_EVENT_COUNT_ENTRY_DELIMETER = " - ";
 
-    private static final String REPORT_LOG = "Event Report (search strategy: {}; time in milliseconds: {}):" +
+    private static final String REPORT_LOG = "Event Report (search strategy: {}; total search time in milliseconds: {} ms):" +
             MAIN_INDENTATION + "Number of unconfigured Event Info components and its descendants: {}" +
             MAIN_INDENTATION + "Number of COMPLETED Events: {}" +
             MAIN_INDENTATION + "Number of ONGOING Events: {}" +
