@@ -99,17 +99,17 @@ public class DefaultEventsService implements EventsService {
             result.setDeactivatedEventPagesCount(searchService.getAllDeactivatedEventPages(session).size());
             result.setNeverActivatedEventPagesCount(searchService.getAllNeverActivatedEventPages(session).size());
 
-            /* Map<String, Integer> eventPagesWithEventCount =
+            Map<String, Integer> eventPagesWithEventCount =
                     Stream.concat(Stream.concat(completedEvents.stream(), ongoingEvents.stream()), upcomingEvents.stream())
                             .map(ServiceUtils::getNodePath)
                             .map(eventPath -> Map.entry(eventPath, searchService.getAllEventPagesWithEvent(session, eventPath).size()))
                             .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-            result.setEventPagesWithEventCount(eventPagesWithEventCount); */
+            result.setEventPagesWithEventCount(eventPagesWithEventCount);
 
             // Alternative implementation of getting event pages with event count (`setEventPagesWithEventCount` method) via a single query (using techniques such as JOIN).
             // Warning: The Query Builder implementation is limited in nesting (how deep the component containing the event is). This is configurable in the corresponding implementation.
             // Also, as a result, this implementation does not include events that are not used anywhere in the content (not configured in any EventInfo component or its descendants (like EventInfoWithImage)).
-            result.setEventPagesWithEventCount(searchService.getAllEventPagesWithUsedEvents(session));
+            // result.setEventPagesWithEventCount(searchService.getAllEventPagesWithUsedEvents(session));
 
             result.setSearchStrategy(searchServiceFactory.getSearchStrategy());
             result.setTotalSearchTime(Duration.between(beforeTimeInstant, Instant.now()));

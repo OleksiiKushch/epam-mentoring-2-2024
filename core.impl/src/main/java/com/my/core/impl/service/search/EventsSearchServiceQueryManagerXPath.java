@@ -35,7 +35,7 @@ public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQue
                     "[(@sling:resourceType = 'epam-mentoring-2-2024/components/eventinfo' or " +
                         "@sling:resourceType = 'epam-mentoring-2-2024/components/eventinfowithimage') and " +
                         "not(@event)] | " +
-                "/jcr:root/conf/epam-mentoring-2-2024/settings/wcm/templates/some-test-page/structure//*" +
+                "/jcr:root/conf//*" +
                     "[(@sling:resourceType = 'epam-mentoring-2-2024/components/eventinfo' or " +
                         "@sling:resourceType = 'epam-mentoring-2-2024/components/eventinfowithimage') and " +
                         "not(@event)])";
@@ -216,8 +216,7 @@ public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQue
 
         QueryResult queryResult = executeQuery(query);
 
-        return prepareResultWithGroupByNodePath(queryResult);
-        // return groupByNodePath(prepareResult(queryResult));
+        return groupByStringProperty(prepareResult(queryResult), getEventPropertyFunction());
     }
 
     @Override

@@ -20,7 +20,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.stream.Collectors;
+import java.util.function.Function;
 
 public abstract class EventsSearchServiceQueryManager implements EventsSearchService {
 
@@ -94,13 +94,6 @@ public abstract class EventsSearchServiceQueryManager implements EventsSearchSer
         return result;
     }
 
-    protected Map<String, Integer> groupByNodePath(List<Node> result) {
-        return result.stream()
-                .collect(Collectors.groupingBy(
-                        node -> ServiceUtils.getNodeStringProperty(node, EventsConstants.EVENT_PROPERTY),
-                        Collectors.reducing(0, e -> 1, Integer::sum)));
-    }
-
     protected NodeIterator getResultNodeIterator(QueryResult queryResult) {
         try {
             return queryResult.getNodes();  // TODO: Check if the returned NodeIterator can be null. If yes, remove the nonNull check below.
@@ -108,6 +101,10 @@ public abstract class EventsSearchServiceQueryManager implements EventsSearchSer
             LOGGER.error(exception.getMessage());
             throw new ServiceException(exception.getMessage());
         }
+    }
+
+    protected Function<Node, String> getEventPropertyFunction() {
+        return node -> ServiceUtils.getNodeStringProperty(node, EventsConstants.EVENT_PROPERTY);
     }
 
     protected enum QueryType {

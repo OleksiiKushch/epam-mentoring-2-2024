@@ -31,7 +31,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Component (service = EventsSearchService.class, immediate = true)
 @Designate (ocd = EventsSearchServiceQueryBuilder.Configuration.class)
@@ -86,7 +85,7 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
         Map<String, String> queryMap = new HashMap<>();
         queryMap.put("1_group.p.or", "true");
         queryMap.put("1_group.1_path", "/content");
-        queryMap.put("1_group.2_path", "/conf/epam-mentoring-2-2024/settings/wcm/templates/some-test-page/structure");
+        queryMap.put("1_group.2_path", "/conf");
         queryMap.put("2_group.p.or", "true");
         queryMap.put("2_group.1_property", JcrResourceConstants.SLING_RESOURCE_TYPE_PROPERTY);
         queryMap.put("2_group.1_property.value", EventsConstants.EVENT_INFO_RESOURCE_TYPE);
@@ -262,7 +261,7 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
      * Also, I was try to use the following Query Builder predicate `property.depth=X`. This lets you check the properties (use them in search conditions)
      * of child nodes at a certain number of levels underneath (below), which doesn't help us much. Unfortunately,
      * it does not work the other way — it does not go up to parent nodes, which is exactly what we would need.
-     * If you set the value for this predicate to something like 2, it adds a wildcard structure like `/&#x2A;/&#x2A;`.
+     * If you set the value for this predicate to something like 2, it adds a wildcard structure like `/&#42;/&#42;`.
      * I was hoping that if the value were negative, like -2, it would add something like `../../`, but sadly, that’s not how it works.
      * Too bad — that would’ve been cool.
      * <br/>
@@ -288,8 +287,8 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
      * [
      * (@sling:resourceType = 'epam-mentoring-2-2024/components/eventinfo'
      *  or @sling:resourceType = 'epam-mentoring-2-2024/components/eventinfowithimage')
-     * and (_x002e_./_x002e_./@cq:template = '/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page'
-     *  or _x002e_./_x002e_./_x002e_./@cq:template = '/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page')
+     * and (../../@cq:template = '/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page'
+     *  or ../../../@cq:template = '/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page')
      * and (@event)
      * ]
      * order by @event descending
@@ -312,26 +311,26 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
         queryMap.put("p.limit", "-1");
 
         queryMap.put("2_group.p.or", "true");
-        StringBuilder currentNestingPattern = new StringBuilder(EVENT_COMPONENT_MIN_NESTING_PATTERN);
-        for (int i = 0; i <= eventComponentMaxNestingLevel; i++) {
-            queryMap.put("2_group." + i + "_property", currentNestingPattern + JcrResourceConstants.NT_TEMPLATE);
-            queryMap.put("2_group." + i + "_property.value", EventsConstants.EVENT_PAGE_TEMPLATE_PATH);
+        if (eventComponentMaxNestingLevel >= EVENT_COMPONENT_MIN_NESTING_LEVEL) {
+            StringBuilder currentNestingPattern = new StringBuilder(EVENT_COMPONENT_MIN_NESTING_PATTERN);
+            for (int i = 0; i <= eventComponentMaxNestingLevel; i++) {
+                queryMap.put("2_group." + i + "_property", currentNestingPattern + JcrResourceConstants.NT_TEMPLATE);
+                queryMap.put("2_group." + i + "_property.value", EventsConstants.EVENT_PAGE_TEMPLATE_PATH);
 
-            // If the maximum nesting level matches the minimum nesting level (0) or is less, we don't need to do this. // TODO: remove this comment
-            if (eventComponentMaxNestingLevel > EVENT_COMPONENT_MIN_NESTING_LEVEL &&
-                    i <= eventComponentMaxNestingLevel - 1) { // On the last iteration, we don't need to do this anymore.
-                currentNestingPattern.append("../");
+                if (eventComponentMaxNestingLevel > EVENT_COMPONENT_MIN_NESTING_LEVEL &&
+                        i <= eventComponentMaxNestingLevel - 1) { // On the last iteration, we don't need to do this anymore.
+                    currentNestingPattern.append("../");
+                }
             }
+        } else {
+            queryMap.put("2_group.0_property", EVENT_COMPONENT_MIN_NESTING_PATTERN + JcrResourceConstants.NT_TEMPLATE);
+            queryMap.put("2_group.0_property.value", EventsConstants.EVENT_PAGE_TEMPLATE_PATH);
         }
 
         Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
 
-        List<Node> queryResult = prepareResult(query);
-
-        return queryResult.stream()
-                .collect(Collectors.groupingBy(
-                        node -> ServiceUtils.getNodeStringProperty(node, EventsConstants.EVENT_PROPERTY),
-                        Collectors.reducing(0, e -> 1, Integer::sum)));
+        return groupByStringProperty(prepareResult(query),
+                                     node -> ServiceUtils.getNodeStringProperty(node, EventsConstants.EVENT_PROPERTY));
     }
 
     private List<Node> prepareResult(Query query) {
@@ -359,7 +358,10 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
 
         @AttributeDefinition (
                 name = "Event Component Max Nesting Level",
-                description = "Some methods in the target service have a limit on how deep they search for items on a page (this applies to methods like `getAllEventPagesWithUsedEvents`). This value sets the maximum depth level on the page where the search will be done (items that are deeper than this level will not be found during the search)."
+                description = "Some methods in the target service have a limit on how deep they search for items on a page " +
+                        "(this applies to methods like `getAllEventPagesWithUsedEvents`). This value sets the maximum depth level on the page " +
+                        "where the search will be done (items that are deeper than this level will not be found during the search). " +
+                        "Default value: 2; Min value: 0 (if a negative value is entered, the minimum value will be used instead)."
         )
         int eventComponentMaxNestingLevel() default 2;
     }

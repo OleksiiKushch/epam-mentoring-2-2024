@@ -32,8 +32,7 @@ public class EventsSearchServiceQueryManagerSQL2 extends EventsSearchServiceQuer
     @Override
     public List<Node> getAllUnconfiguredEventInfoComponents(Session session) {
         String queryString = "SELECT * FROM [nt:unstructured] AS node " +
-                "WHERE (ISDESCENDANTNODE(node, '/content') OR " +
-                "ISDESCENDANTNODE(node, '/conf/epam-mentoring-2-2024/settings/wcm/templates/some-test-page/structure')) AND (" +
+                "WHERE (ISDESCENDANTNODE(node, '/content') OR ISDESCENDANTNODE(node, '/conf')) AND (" +
                 "node.[sling:resourceType] = 'epam-mentoring-2-2024/components/eventinfo' OR " +
                 "node.[sling:resourceType] = 'epam-mentoring-2-2024/components/eventinfowithimage') AND " +
                 "node.[event] IS NULL";
@@ -190,8 +189,7 @@ public class EventsSearchServiceQueryManagerSQL2 extends EventsSearchServiceQuer
 
         QueryResult queryResult = executeQuery(query);
 
-        return prepareResultWithGroupByNodePath(queryResult);
-        // return groupByNodePath(prepareResult(queryResult));
+        return groupByStringProperty(prepareResult(queryResult), getEventPropertyFunction());
     }
 
     @Override
