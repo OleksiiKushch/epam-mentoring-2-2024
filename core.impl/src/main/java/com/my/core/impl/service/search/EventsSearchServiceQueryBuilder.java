@@ -361,7 +361,7 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
                 description = "Some methods in the target service have a limit on how deep they search for items on a page " +
                         "(this applies to methods like `getAllEventPagesWithUsedEvents`). This value sets the maximum depth level on the page " +
                         "where the search will be done (items that are deeper than this level will not be found during the search). " +
-                        "Default value: 2; Min value: 0 (if a negative value is entered, the minimum value will be used instead)."
+                        "Default value: 2; Min value: 0 (page root container). If a negative value is entered, the minimum value will be used instead."
         )
         int eventComponentMaxNestingLevel() default 2;
     }
