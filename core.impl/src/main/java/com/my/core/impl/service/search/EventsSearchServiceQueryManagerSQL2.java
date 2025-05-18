@@ -4,19 +4,20 @@ import javax.jcr.Node;
 import javax.jcr.NodeIterator;
 import javax.jcr.query.Query;
 import com.my.core.impl.constants.EventsConstants;
+import com.my.core.impl.utils.ServiceUtils;
 import com.my.core.service.search.EventsSearchService;
 import com.my.core.service.search.SearchStrategy;
-import org.osgi.framework.ServiceException;
 import org.osgi.service.component.annotations.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.jcr.RepositoryException;
 import javax.jcr.Session;
 import javax.jcr.query.QueryResult;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 @Component (service = EventsSearchService.class, immediate = true)
 public class EventsSearchServiceQueryManagerSQL2 extends EventsSearchServiceQueryManager {
@@ -31,7 +32,8 @@ public class EventsSearchServiceQueryManagerSQL2 extends EventsSearchServiceQuer
     @Override
     public List<Node> getAllUnconfiguredEventInfoComponents(Session session) {
         String queryString = "SELECT * FROM [nt:unstructured] AS node " +
-                "WHERE ISDESCENDANTNODE(node, '/content') AND (" +
+                "WHERE (ISDESCENDANTNODE(node, '/content') OR " +
+                "ISDESCENDANTNODE(node, '/conf/epam-mentoring-2-2024/settings/wcm/templates/some-test-page/structure')) AND (" +
                 "node.[sling:resourceType] = 'epam-mentoring-2-2024/components/eventinfo' OR " +
                 "node.[sling:resourceType] = 'epam-mentoring-2-2024/components/eventinfowithimage') AND " +
                 "node.[event] IS NULL";
@@ -48,7 +50,8 @@ public class EventsSearchServiceQueryManagerSQL2 extends EventsSearchServiceQuer
         String queryString = "SELECT * FROM [" + EventsConstants.EPM_EVENT + "] AS node " +
                 "WHERE (ISDESCENDANTNODE(node, '/content/epam-mentoring-2-2024') OR " +
                 "ISDESCENDANTNODE(node, '/etc/epam-mentoring-2-2024/events')) AND " +
-                "node.[" + EventsConstants.END_DATE_PROPERTY + "] <= CAST('" + LocalDateTime.now().format(DATE_TIME_FORMATTER) + "' AS DATE)";
+                "node.[" + EventsConstants.END_DATE_PROPERTY + "] <= CAST('" + LocalDateTime.now().format(DATE_TIME_FORMATTER) + "' AS DATE) " +
+                "ORDER BY node.[" + EventsConstants.NAME_PROPERTY + "]";
 
         Query query = createQuery(getQueryManager(session), queryString);
 
@@ -64,7 +67,8 @@ public class EventsSearchServiceQueryManagerSQL2 extends EventsSearchServiceQuer
                 "WHERE (ISDESCENDANTNODE(node, '/content/epam-mentoring-2-2024') OR " +
                 "ISDESCENDANTNODE(node, '/etc/epam-mentoring-2-2024/events')) AND " +
                 "node.[" + EventsConstants.END_DATE_PROPERTY + "] >= CAST('" + currentDateTimeStr + "' AS DATE) AND " +
-                "node.[" + EventsConstants.START_DATE_PROPERTY + "] <= CAST('" + currentDateTimeStr + "' AS DATE)";
+                "node.[" + EventsConstants.START_DATE_PROPERTY + "] <= CAST('" + currentDateTimeStr + "' AS DATE) " +
+                "ORDER BY node.[" + EventsConstants.NAME_PROPERTY + "]";
 
         Query query = createQuery(getQueryManager(session), queryString);
 
@@ -78,7 +82,8 @@ public class EventsSearchServiceQueryManagerSQL2 extends EventsSearchServiceQuer
         String queryString = "SELECT * FROM [" + EventsConstants.EPM_EVENT + "] AS node " +
                 "WHERE (ISDESCENDANTNODE(node, '/content/epam-mentoring-2-2024') OR " +
                 "ISDESCENDANTNODE(node, '/etc/epam-mentoring-2-2024/events')) AND " +
-                "node.[" + EventsConstants.START_DATE_PROPERTY + "] >= CAST('" + LocalDateTime.now().format(DATE_TIME_FORMATTER) + "' AS DATE)";
+                "node.[" + EventsConstants.START_DATE_PROPERTY + "] >= CAST('" + LocalDateTime.now().format(DATE_TIME_FORMATTER) + "' AS DATE) " +
+                "ORDER BY node.[" + EventsConstants.NAME_PROPERTY + "]";
 
         Query query = createQuery(getQueryManager(session), queryString);
 
@@ -142,20 +147,13 @@ public class EventsSearchServiceQueryManagerSQL2 extends EventsSearchServiceQuer
         return prepareResult(queryResult);
     }
 
-    // TODO: Try to create single query (using `JOIN`) if possible, just for practice.
     @Override
     public List<Node> getAllEventPagesWithEvent(Session session, String eventPath) {
         List<Node> eventPages = getAllEventPages(session);
 
         List<Node> result = new ArrayList<>();
         for (Node eventPage : eventPages) {
-            String eventPagePath;
-            try {
-                eventPagePath = eventPage.getPath();
-            } catch (RepositoryException exception) {
-                LOGGER.error(exception.getMessage());
-                throw new ServiceException(exception.getMessage());
-            }
+            String eventPagePath = ServiceUtils.getNodePath(eventPage);
 
             String queryString = "SELECT * FROM [nt:unstructured] AS component " +
                     "WHERE ISDESCENDANTNODE(component, '" + eventPagePath + "') " +
@@ -167,20 +165,33 @@ public class EventsSearchServiceQueryManagerSQL2 extends EventsSearchServiceQuer
 
             QueryResult queryResult = executeQuery(query);
 
-            NodeIterator resultIterator;
-            try {
-                resultIterator = queryResult.getNodes();
-            } catch (RepositoryException exception) {
-                LOGGER.error(exception.getMessage());
-                throw new ServiceException(exception.getMessage());
-            }
+            NodeIterator resultIterator = getResultNodeIterator(queryResult);
 
-            if (resultIterator.hasNext()) {
+            if (Objects.nonNull(resultIterator) && resultIterator.hasNext()) {
                 result.add(eventPage);
             }
         }
 
         return result;
+    }
+
+    @Override
+    public Map<String, Integer> getAllEventPagesWithUsedEvents(Session session) {
+        String queryString = "SELECT childnode.* FROM [cq:PageContent] AS page " +
+                "INNER JOIN [nt:unstructured] AS childnode " +
+                "ON ISDESCENDANTNODE(childnode, page) " +
+                "WHERE ISDESCENDANTNODE(page, '/content') " +
+                    "AND page.[cq:template] = '/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page' " +
+                    "AND childnode.[sling:resourceType] IN('epam-mentoring-2-2024/components/eventinfo', 'epam-mentoring-2-2024/components/eventinfowithimage') " +
+                    "AND childnode.[event] IS NOT NULL " +
+                "ORDER BY childnode.[event] DESC";
+
+        Query query = createQuery(getQueryManager(session), queryString);
+
+        QueryResult queryResult = executeQuery(query);
+
+        return prepareResultWithGroupByNodePath(queryResult);
+        // return groupByNodePath(prepareResult(queryResult));
     }
 
     @Override

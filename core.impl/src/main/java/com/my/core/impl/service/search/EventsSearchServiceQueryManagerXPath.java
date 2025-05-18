@@ -1,22 +1,23 @@
 package com.my.core.impl.service.search;
 
 import com.my.core.impl.constants.EventsConstants;
+import com.my.core.impl.utils.ServiceUtils;
 import com.my.core.service.search.EventsSearchService;
 import com.my.core.service.search.SearchStrategy;
-import org.osgi.framework.ServiceException;
 import org.osgi.service.component.annotations.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.jcr.Node;
 import javax.jcr.NodeIterator;
-import javax.jcr.RepositoryException;
 import javax.jcr.Session;
 import javax.jcr.query.Query;
 import javax.jcr.query.QueryResult;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 @Component (service = EventsSearchService.class, immediate = true)
 public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQueryManager {
@@ -30,10 +31,14 @@ public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQue
 
     @Override
     public List<Node> getAllUnconfiguredEventInfoComponents(Session session) {
-        String queryString = "/jcr:root/content//*" +
-                "[(@sling:resourceType = 'epam-mentoring-2-2024/components/eventinfo' or " +
-                    "@sling:resourceType = 'epam-mentoring-2-2024/components/eventinfowithimage') and " +
-                    "not(@event)]";
+        String queryString = "(/jcr:root/content//*" +
+                    "[(@sling:resourceType = 'epam-mentoring-2-2024/components/eventinfo' or " +
+                        "@sling:resourceType = 'epam-mentoring-2-2024/components/eventinfowithimage') and " +
+                        "not(@event)] | " +
+                "/jcr:root/conf/epam-mentoring-2-2024/settings/wcm/templates/some-test-page/structure//*" +
+                    "[(@sling:resourceType = 'epam-mentoring-2-2024/components/eventinfo' or " +
+                        "@sling:resourceType = 'epam-mentoring-2-2024/components/eventinfowithimage') and " +
+                        "not(@event)])";
 
         Query query = createQuery(getQueryManager(session), queryString);
 
@@ -43,6 +48,7 @@ public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQue
     }
 
     /**
+     * <pre><code>
      * (
      *   /jcr:root/content/epam-mentoring-2-2024//element(*, epm:event)
      *   [
@@ -53,7 +59,9 @@ public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQue
      *   [
      *   ((@endDate < xs:dateTime('2025-04-17T00:07:15.000+03:00')))
      *   ]
+     *   order by @name
      * )
+     * </code></pre>
      */
     @Override
     public List<Node> getAllCompletedEvents(Session session) {
@@ -63,7 +71,8 @@ public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQue
                     "@endDate <= '" + now + "'] | " +
                 "/jcr:root/etc/epam-mentoring-2-2024/events//*" +
                 "[@jcr:primaryType='" + EventsConstants.EPM_EVENT + "' and " +
-                    "@endDate <= '" + now + "'])";
+                    "@endDate <= '" + now + "'] " +
+                "order by @name)";
 
         Query query = createQuery(getQueryManager(session), queryString);
 
@@ -82,7 +91,8 @@ public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQue
                 "/jcr:root/etc/epam-mentoring-2-2024/events//*" +
                 "[@jcr:primaryType='" + EventsConstants.EPM_EVENT + "' and " +
                     "@endDate >= '" + now + "' and " +
-                    "@startDate <= '" + now + "'])";
+                    "@startDate <= '" + now + "']" +
+                "order by @name)";
 
         Query query = createQuery(getQueryManager(session), queryString);
 
@@ -99,7 +109,8 @@ public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQue
                     "@startDate >= '" + now + "'] | " +
                 "/jcr:root/etc/epam-mentoring-2-2024/events//*" +
                 "[@jcr:primaryType='" + EventsConstants.EPM_EVENT + "' and " +
-                    "@startDate >= '" + now + "'])";
+                    "@startDate >= '" + now + "']" +
+                "order by @name)";
 
         Query query = createQuery(getQueryManager(session), queryString);
 
@@ -169,13 +180,7 @@ public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQue
 
         List<Node> result = new ArrayList<>();
         for (Node eventPage : eventPages) {
-            String eventPagePath;
-            try {
-                eventPagePath = eventPage.getPath();
-            } catch (RepositoryException exception) {
-                LOGGER.error(exception.getMessage());
-                throw new ServiceException(exception.getMessage());
-            }
+            String eventPagePath = ServiceUtils.getNodePath(eventPage);
 
             String queryString = "/jcr:root" + eventPagePath + "//*" +
                     "[(@sling:resourceType='epam-mentoring-2-2024/components/eventinfo' or " +
@@ -186,20 +191,33 @@ public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQue
 
             QueryResult queryResult = executeQuery(query);
 
-            NodeIterator resultIterator;
-            try {
-                resultIterator = queryResult.getNodes();
-            } catch (RepositoryException exception) {
-                LOGGER.error(exception.getMessage());
-                throw new ServiceException(exception.getMessage());
-            }
+            NodeIterator resultIterator = getResultNodeIterator(queryResult);
 
-            if (resultIterator.hasNext()) {
+            if (Objects.nonNull(resultIterator) && resultIterator.hasNext()) {
                 result.add(eventPage);
             }
         }
 
         return result;
+    }
+
+    @Override
+    public Map<String, Integer> getAllEventPagesWithUsedEvents(Session session) {
+        String queryString = "/jcr:root/content//*" +
+                "[(@jcr:primaryType='cq:PageContent') and " +
+                "(@cq:template='/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page')] " +
+                    "//element(*, nt:unstructured) " +
+                    "[(@sling:resourceType='epam-mentoring-2-2024/components/eventinfo' or " +
+                        "@sling:resourceType='epam-mentoring-2-2024/components/eventinfowithimage') and " +
+                    "@event] " +
+                "order by @event descending";
+
+        Query query = createQuery(getQueryManager(session), queryString);
+
+        QueryResult queryResult = executeQuery(query);
+
+        return prepareResultWithGroupByNodePath(queryResult);
+        // return groupByNodePath(prepareResult(queryResult));
     }
 
     @Override

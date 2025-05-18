@@ -5,6 +5,7 @@ import com.my.core.impl.constants.EventsConstants;
 import com.my.core.impl.model.EventsReportImpl;
 import com.my.core.impl.utils.GeneralUtils;
 import com.my.core.impl.utils.SecurityHelper;
+import com.my.core.impl.utils.ServiceUtils;
 import com.my.core.impl.utils.ValidationUtils;
 import com.my.core.model.Event;
 import com.my.core.model.EventsReport;
@@ -21,7 +22,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.jcr.Node;
-import javax.jcr.RepositoryException;
 import javax.jcr.Session;
 import java.time.Duration;
 import java.time.Instant;
@@ -99,28 +99,23 @@ public class DefaultEventsService implements EventsService {
             result.setDeactivatedEventPagesCount(searchService.getAllDeactivatedEventPages(session).size());
             result.setNeverActivatedEventPagesCount(searchService.getAllNeverActivatedEventPages(session).size());
 
-            Map<String, Integer> eventPagesWithEventCount =
+            /* Map<String, Integer> eventPagesWithEventCount =
                     Stream.concat(Stream.concat(completedEvents.stream(), ongoingEvents.stream()), upcomingEvents.stream())
-                            .map(this::getNodePath)
+                            .map(ServiceUtils::getNodePath)
                             .map(eventPath -> Map.entry(eventPath, searchService.getAllEventPagesWithEvent(session, eventPath).size()))
                             .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+            result.setEventPagesWithEventCount(eventPagesWithEventCount); */
 
-            result.setEventPagesWithEventCount(eventPagesWithEventCount);
+            // Alternative implementation of getting event pages with event count (`setEventPagesWithEventCount` method) via a single query (using techniques such as JOIN).
+            // Warning: The Query Builder implementation is limited in nesting (how deep the component containing the event is). This is configurable in the corresponding implementation.
+            // Also, as a result, this implementation does not include events that are not used anywhere in the content (not configured in any EventInfo component or its descendants (like EventInfoWithImage)).
+            result.setEventPagesWithEventCount(searchService.getAllEventPagesWithUsedEvents(session));
 
             result.setSearchStrategy(searchServiceFactory.getSearchStrategy());
             result.setTotalSearchTime(Duration.between(beforeTimeInstant, Instant.now()));
 
             return result;
         } catch (LoginException exception) {
-            LOGGER.error(exception.getMessage());
-            throw new ServiceException(exception.getMessage());
-        }
-    }
-
-    private String getNodePath(Node node) {
-        try {
-            return node.getPath();
-        } catch (RepositoryException exception) {
             LOGGER.error(exception.getMessage());
             throw new ServiceException(exception.getMessage());
         }
