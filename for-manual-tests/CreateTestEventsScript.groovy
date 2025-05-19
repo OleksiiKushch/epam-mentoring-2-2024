@@ -3,7 +3,7 @@
  *
  * Expected result (it includes only content from /content/epam-mentoring-2-2024/testevents and /etc/epam-mentoring-2-2024/events):
  *
- * Number of unconfigured Event Info components and its descendants: 28 ([some-test-page template structure locked: 3] + [event-page template initial: 1] + [activated: 3] + [deactivated: 1] + [never activated: 3] + [some test: 3] + [with nesting: 9] + [test1: 2] + [test2: 1] + [test3: 2] + [test4: 0])
+ * Number of unconfigured Event Info components and its descendants: 31 ([some-test-page template structure locked: 3] + [event-page template initial: 1] + [activated: 3] + [deactivated: 1] + [never activated: 3] + [some test: 3] + [with nesting: 12] + [test1: 2] + [test2: 1] + [test3: 2] + [test4: 0])
  * Number of COMPLETED Events: 7 (5 updated in this script and 2 additional "unused" from content (their date is not updated by the script and they are always completed))
  * Number of ONGOING Events: 4
  * Number of UPCOMING Events: 5

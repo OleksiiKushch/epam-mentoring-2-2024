@@ -33,12 +33,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Component (
-        service = EventsSearchService.class,
-        immediate = true,
-        property = {    // TODO: This is not required now, but it might be useful for `EventsSearchServiceProvider`. Investigate this.
-                EventsConstants.SEARCH_STRATEGY_PROPERTY + GeneralConstants.EQUALS + "QUERY_BUILDER"
-        })
+@Component (service = EventsSearchService.class, immediate = true)
 @Designate (ocd = EventsSearchServiceQueryBuilder.Configuration.class)
 public class EventsSearchServiceQueryBuilder implements EventsSearchService {
 

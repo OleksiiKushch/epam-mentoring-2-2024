@@ -3,8 +3,6 @@ package com.my.core.impl.service.search;
 import com.my.core.service.search.EventsSearchService;
 import com.my.core.service.search.SearchServiceProvider;
 import com.my.core.service.search.SearchStrategy;
-import org.apache.sling.commons.osgi.Order;
-import org.apache.sling.commons.osgi.RankedServices;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Modified;
@@ -15,7 +13,9 @@ import org.osgi.service.metatype.annotations.AttributeDefinition;
 import org.osgi.service.metatype.annotations.Designate;
 import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 @Component (service = SearchServiceProvider.class, immediate = true)
 @Designate (ocd = EventsSearchServiceProviderImpl.Configuration.class)
@@ -26,35 +26,37 @@ public class EventsSearchServiceProviderImpl implements SearchServiceProvider<Ev
     private SearchStrategy searchStrategy;
     private EventsSearchService eventsSearchService;
 
-    private final RankedServices<EventsSearchService> eventsSearchServices = new RankedServices<>(Order.ASCENDING);
+    private final Map<SearchStrategy, EventsSearchService> eventsSearchServices = new HashMap<>();
+
+    @Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
+    protected void bindEventsSearchServices(EventsSearchService eventsSearchService) {
+        eventsSearchServices.put(eventsSearchService.getSearchStrategy(), eventsSearchService);
+    }
+
+    protected void unbindEventsSearchServices(EventsSearchService eventsSearchService) {
+        eventsSearchServices.remove(eventsSearchService.getSearchStrategy());
+    }
 
     @Activate
     @Modified
     public void activate(Configuration configuration) {
         searchStrategy = configuration.searchStrategy();
-        eventsSearchService = eventsSearchServices.getList().stream()
-                .filter(service -> service.getSearchStrategy().equals(searchStrategy))
-                .findFirst()
+        eventsSearchService = Optional.ofNullable(eventsSearchServices.get(searchStrategy))
+                // For some reason, the `activate` method is called before the `bind` method.
+                // So if the `activate` method throws an exception, AEM tries to create the OSGi service again and calls `activate` a few more times.
+                // At some point, the `bind` method finally gets called, which fills the `eventsSearchServices` field.
+                // After that, the `activate` method runs successfully, and the corresponding service is created without issues.
                 .orElseThrow(() -> new IllegalArgumentException(formErrorMessage(searchStrategy)));
-    }
-
-    @Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
-    protected void bindEventsSearchServices(EventsSearchService eventsSearchService, Map<String, Object> properties) {
-        this.eventsSearchServices.bind(eventsSearchService, properties);
-    }
-
-    protected void unbindEventsSearchServices(EventsSearchService eventsSearchService, Map<String, Object> properties) {
-        this.eventsSearchServices.unbind(eventsSearchService, properties);
-    }
-
-    @Override
-    public EventsSearchService getSearchService() {
-        return eventsSearchService;
     }
 
     @Override
     public SearchStrategy getSearchStrategy() {
         return searchStrategy;
+    }
+
+    @Override
+    public EventsSearchService getSearchService() {
+        return eventsSearchService;
     }
 
     private String formErrorMessage(Object... messageArguments) {

@@ -20,12 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-@Component (
-        service = EventsSearchService.class,
-        immediate = true,
-        property = {
-                EventsConstants.SEARCH_STRATEGY_PROPERTY + GeneralConstants.EQUALS + "QUERY_MANAGER_SQL2"
-        })
+@Component (service = EventsSearchService.class, immediate = true)
 public class EventsSearchServiceQueryManagerSQL2 extends EventsSearchServiceQueryManager {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsSearchServiceQueryManagerSQL2.class);
