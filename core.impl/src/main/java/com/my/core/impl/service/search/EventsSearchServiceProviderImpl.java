@@ -15,7 +15,6 @@ import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 
 @Component (service = SearchServiceProvider.class, immediate = true)
 @Designate (ocd = EventsSearchServiceProviderImpl.Configuration.class)
@@ -24,7 +23,6 @@ public class EventsSearchServiceProviderImpl implements SearchServiceProvider<Ev
     private static final String ERROR_MSG = "Invalid search strategy: '%s'";
 
     private SearchStrategy searchStrategy;
-    private EventsSearchService eventsSearchService;
 
     private final Map<SearchStrategy, EventsSearchService> eventsSearchServices = new HashMap<>();
 
@@ -41,12 +39,6 @@ public class EventsSearchServiceProviderImpl implements SearchServiceProvider<Ev
     @Modified
     public void activate(Configuration configuration) {
         searchStrategy = configuration.searchStrategy();
-        eventsSearchService = Optional.ofNullable(eventsSearchServices.get(searchStrategy))
-                // For some reason, the `activate` method is called before the `bind` method.
-                // So if the `activate` method throws an exception, AEM tries to create the OSGi service again and calls `activate` a few more times.
-                // At some point, the `bind` method finally gets called, which fills the `eventsSearchServices` field.
-                // After that, the `activate` method runs successfully, and the corresponding service is created without issues.
-                .orElseThrow(() -> new IllegalArgumentException(formErrorMessage(searchStrategy)));
     }
 
     @Override
@@ -56,7 +48,7 @@ public class EventsSearchServiceProviderImpl implements SearchServiceProvider<Ev
 
     @Override
     public EventsSearchService getSearchService() {
-        return eventsSearchService;
+        return eventsSearchServices.get(searchStrategy);
     }
 
     private String formErrorMessage(Object... messageArguments) {
