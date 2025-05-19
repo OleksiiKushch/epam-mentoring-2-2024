@@ -10,7 +10,7 @@ import com.my.core.impl.utils.ValidationUtils;
 import com.my.core.model.Event;
 import com.my.core.model.EventsReport;
 import com.my.core.service.search.EventsSearchService;
-import com.my.core.service.search.SearchServiceFactory;
+import com.my.core.service.search.SearchServiceProvider;
 import com.my.core.service.EventsService;
 import org.apache.sling.api.resource.LoginException;
 import org.apache.sling.api.resource.ResourceResolver;
@@ -47,7 +47,7 @@ public class DefaultEventsService implements EventsService {
     @Reference
     private EventsConfiguration eventsConfiguration;
     @Reference
-    private SearchServiceFactory<EventsSearchService> searchServiceFactory;
+    private SearchServiceProvider<EventsSearchService> searchServiceProvider;
 
     /**
      * Considers only the events located under the default root path for events, as defined in the configuration {@link com.my.core.impl.config.EventsConfigurationImpl}.
@@ -74,7 +74,7 @@ public class DefaultEventsService implements EventsService {
     public EventsReport prepareEventsReport() {
         try (ResourceResolver resourceResolver = SecurityHelper.getServiceResourceResolver(
                 resourceResolverFactory, EventsConstants.EPAM_EVENTS_SEARCH_SERVICE_USER)) {
-            EventsSearchService searchService = searchServiceFactory.getSearchService();
+            EventsSearchService searchService = searchServiceProvider.getSearchService();
 
             Session session = resourceResolver.adaptTo(Session.class);
 
@@ -111,7 +111,7 @@ public class DefaultEventsService implements EventsService {
             // Also, as a result, this implementation does not include events that are not used anywhere in the content (not configured in any EventInfo component or its descendants (like EventInfoWithImage)).
             // result.setEventPagesWithEventCount(searchService.getAllEventPagesWithUsedEvents(session));
 
-            result.setSearchStrategy(searchServiceFactory.getSearchStrategy());
+            result.setSearchStrategy(searchServiceProvider.getSearchStrategy());
             result.setTotalSearchTime(Duration.between(beforeTimeInstant, Instant.now()));
 
             return result;

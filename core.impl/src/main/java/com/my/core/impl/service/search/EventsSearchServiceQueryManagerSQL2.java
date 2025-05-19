@@ -4,6 +4,7 @@ import javax.jcr.Node;
 import javax.jcr.NodeIterator;
 import javax.jcr.query.Query;
 import com.my.core.impl.constants.EventsConstants;
+import com.my.core.impl.constants.GeneralConstants;
 import com.my.core.impl.utils.ServiceUtils;
 import com.my.core.service.search.EventsSearchService;
 import com.my.core.service.search.SearchStrategy;
@@ -19,7 +20,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-@Component (service = EventsSearchService.class, immediate = true)
+@Component (
+        service = EventsSearchService.class,
+        immediate = true,
+        property = {
+                EventsConstants.SEARCH_STRATEGY_PROPERTY + GeneralConstants.EQUALS + "QUERY_MANAGER_SQL2"
+        })
 public class EventsSearchServiceQueryManagerSQL2 extends EventsSearchServiceQueryManager {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsSearchServiceQueryManagerSQL2.class);

@@ -1,4 +1,6 @@
 /**
+ * TODO: Automatically run this script on build.
+ *
  * Expected result (it includes only content from /content/epam-mentoring-2-2024/testevents and /etc/epam-mentoring-2-2024/events):
  *
  * Number of unconfigured Event Info components and its descendants: 28 ([some-test-page template structure locked: 3] + [event-page template initial: 1] + [activated: 3] + [deactivated: 1] + [never activated: 3] + [some test: 3] + [with nesting: 9] + [test1: 2] + [test2: 1] + [test3: 2] + [test4: 0])

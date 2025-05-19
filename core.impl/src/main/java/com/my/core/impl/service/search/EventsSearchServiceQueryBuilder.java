@@ -9,6 +9,7 @@ import com.day.cq.search.QueryBuilder;
 import com.day.cq.search.result.Hit;
 import com.day.crx.JcrConstants;
 import com.my.core.impl.constants.EventsConstants;
+import com.my.core.impl.constants.GeneralConstants;
 import com.my.core.impl.utils.ServiceUtils;
 import com.my.core.service.search.EventsSearchService;
 import com.my.core.service.search.SearchStrategy;
@@ -32,7 +33,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Component (service = EventsSearchService.class, immediate = true)
+@Component (
+        service = EventsSearchService.class,
+        immediate = true,
+        property = {    // TODO: This is not required now, but it might be useful for `EventsSearchServiceProvider`. Investigate this.
+                EventsConstants.SEARCH_STRATEGY_PROPERTY + GeneralConstants.EQUALS + "QUERY_BUILDER"
+        })
 @Designate (ocd = EventsSearchServiceQueryBuilder.Configuration.class)
 public class EventsSearchServiceQueryBuilder implements EventsSearchService {
 

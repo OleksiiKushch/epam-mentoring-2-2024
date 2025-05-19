@@ -33,6 +33,8 @@ public class EventsConstants {
     public static final String PATH_PROPERTY = "path";
     public static final String EVENT_PROPERTY = "event";
 
+    public static final String SEARCH_STRATEGY_PROPERTY = "searchStrategy";
+
     public static final String EPM_EVENT_NODE_PREDICATE = "epmEventNodePredicate";
 
     public static final String EVENTS_GROUP_ITEMS_ROOT_NODE_NAME = "events";
