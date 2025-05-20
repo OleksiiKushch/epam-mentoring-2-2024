@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0"
+          xmlns:cq="http://www.day.com/jcr/cq/1.0"
+          xmlns:jcr="http://www.jcp.org/jcr/1.0"
+          jcr:primaryType="cq:Page">
+    <jcr:content
+            jcr:primaryType="cq:PageContent"
+            jcr:title="EPAM Test Events"
+            sling:resourceType="core/wcm/components/page/v3/page">
+        <completed-event-1-8b6ddf1a-e40d-414e-8465-486de24793d9
+                jcr:primaryType="epm:event"
+                name="Test Completed Event 1"
+                startDate="{Date}2025-03-04T12:00:00.000+02:00"
+                endDate="{Date}2025-03-06T12:00:00.000+02:00"/>
+        <completed-event-2-03d94034-e180-4035-a519-22c878bf6f5a
+                jcr:primaryType="epm:event"
+                name="Test Completed Event 2"
+                startDate="{Date}2025-03-09T12:00:00.000+02:00"
+                endDate="{Date}2025-03-12T12:00:00.000+02:00"/>
+        <completed-event-3-462de6f4-4016-4016-8d56-06c6463dd969
+                jcr:primaryType="epm:event"
+                name="Test Completed Event 3"
+                startDate="{Date}2025-03-15T12:00:00.000+02:00"
+                endDate="{Date}2025-03-16T12:00:00.000+02:00"/>
+        <completed-event-4-3bf92500-9fa3-459d-a52f-3cee615c6cce
+                jcr:primaryType="epm:event"
+                name="Test Completed Event 4"
+                startDate="{Date}2025-03-15T12:00:00.000+02:00"
+                endDate="{Date}2025-03-18T12:00:00.000+02:00"/>
+        <ongoing-event-1-4dd955a0-20e2-434a-9a0e-7b69dcf0bc50
+                jcr:primaryType="epm:event"
+                name="Test Ongoing Event 1"
+                startDate="{Date}2025-03-22T12:00:00.000+02:00"
+                endDate="{Date}2025-03-25T12:00:00.000+02:00"/>
+        <ongoing-event-2-c2b9dba4-f1a3-4663-b785-507930d25bdc
+                jcr:primaryType="epm:event"
+                name="Test Ongoing Event 2"
+                startDate="{Date}2025-03-23T12:00:00.000+02:00"
+                endDate="{Date}2025-03-25T12:00:00.000+02:00"/>
+        <upcoming-event-1-2a4e4d2f-d128-4f5c-b0e4-e7f1fd6eaf46
+                jcr:primaryType="epm:event"
+                name="Test Upcoming Event 1"
+                startDate="{Date}2025-03-26T12:00:00.000+02:00"
+                endDate="{Date}2025-03-28T12:00:00.000+02:00"/>
+        <upcoming-event-2-60f582b8-423c-4a50-9be1-95e697326e24
+                jcr:primaryType="epm:event"
+                name="Test Upcoming Event 2"
+                startDate="{Date}2025-03-29T12:00:00.000+02:00"
+                endDate="{Date}2025-03-31T12:00:00.000+02:00"/>
+        <upcoming-event-3-f6898102-3bb3-4fcd-8ddb-b675245c509e
+                jcr:primaryType="epm:event"
+                name="Test Upcoming Event 3"
+                startDate="{Date}2025-03-30T12:00:00.000+02:00"
+                endDate="{Date}2025-04-02T12:00:00.000+02:00"/>
+        <unused-event-1-f1d71fc9-5106-4bb2-8bff-f97714b87700
+                jcr:primaryType="epm:event"
+                name="Test Unused Event 1"
+                startDate="{Date}2025-03-10T18:15:00.000+02:00"
+                endDate="{Date}2025-03-12T18:15:00.000+02:00"/>
+        <unused-event-2-661d9a7f-5b4e-40e9-9719-ae1af0c11316
+                jcr:primaryType="epm:event"
+                name="Test Unused Event 2"
+                startDate="{Date}2025-03-15T18:15:00.000+02:00"
+                endDate="{Date}2025-03-18T18:15:00.000+02:00"/>
+    </jcr:content>
+</jcr:root>

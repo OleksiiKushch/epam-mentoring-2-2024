@@ -2,4 +2,8 @@
 <workspaceFilter version="1.0">
     <filter root="/conf/epam-mentoring-2-2024"/>
     <filter root="/content/epam-mentoring-2-2024"/>
+
+    <!-- Oak indexes that are deployed using the classic (more common) approach (under the path in the codebase and filter). -->
+    <filter root="/oak:index/eventInfoEventLucene"/>
+    <filter root="/oak:index/epmEventName"/>
 </workspaceFilter>

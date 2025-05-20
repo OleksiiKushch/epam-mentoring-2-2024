@@ -1,0 +1,5 @@
+<'epm'='http://com.my/epm'>
+[epm:event] > nt:unstructured
+  - name (STRING)
+  - startDate (DATE)
+  - endDate (DATE)

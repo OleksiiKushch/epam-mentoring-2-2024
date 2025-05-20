@@ -1,0 +1,29 @@
+<div data-sly-use.eventsReport="com.my.core.model.EventsReport">
+    <h2>Event Report</h2>
+
+    <p>Search strategy: ${eventsReport.searchStrategy}</p>
+    <p>Total search time in milliseconds: ${eventsReport.totalSearchTime.toMillis} ms</p>
+
+    <h3>Summary:</h3>
+    <ul>
+        <li>Number of unconfigured Event Info components and its descendants: ${eventsReport.unconfiguredEventInfoCount}</li>
+        <li>Number of COMPLETED Events: ${eventsReport.completedEventsCount}</li>
+        <li>Number of ONGOING Events: ${eventsReport.ongoingEventsCount}</li>
+        <li>Number of UPCOMING Events: ${eventsReport.upcomingEventsCount}</li>
+        <li>Number of ACTIVATED pages based on the Event Page template: ${eventsReport.activatedEventPagesCount}</li>
+        <li>Number of DEACTIVATED pages based on the Event Page template: ${eventsReport.deactivatedEventPagesCount}</li>
+        <li>Number of NEVER ACTIVATED pages based on the Event Page template: ${eventsReport.neverActivatedEventPagesCount}</li>
+    </ul>
+
+    <h3 data-sly-test="${!eventsReport.eventPagesWithEventCount.isEmpty}">
+        Number of pages based on the Event Page template and with the following Event (ID):
+    </h3>
+    <ul data-sly-test="${!eventsReport.eventPagesWithEventCount.isEmpty}">
+        <li data-sly-repeat.key="${eventsReport.eventPagesWithEventCount}">
+            ${eventsReport.eventPagesWithEventCount[key]} - ${key}
+        </li>
+    </ul>
+    <p data-sly-test="${!eventsReport.eventPagesWithEventCount || eventsReport.eventPagesWithEventCount.isEmpty}">
+        No events were found in the system!
+    </p>
+</div>

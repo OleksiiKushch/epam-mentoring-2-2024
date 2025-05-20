@@ -1,0 +1,7 @@
+{
+  "scripts": [
+    "create path (sling:OrderedFolder) /etc/epam-mentoring-2-2024/events",
+    "create service user epam-events-search-service-user",
+    "set ACL on /content/epam-mentoring-2-2024,/etc/epam-mentoring-2-2024/events\n\tallow jcr:read for epam-events-search-service-user\nend"
+  ]
+}
