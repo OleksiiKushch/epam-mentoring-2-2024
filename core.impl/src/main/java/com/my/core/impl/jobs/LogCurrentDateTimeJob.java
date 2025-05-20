@@ -24,8 +24,6 @@ public class LogCurrentDateTimeJob implements JobConsumer {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(LogCurrentDateTimeJob.class);
 
-    public static final String TOPIC = "logCurrentDateTime/job";
-
     private static final String LOG_CURRENT_DATE_TIME_MESSAGE =
             "Executing LogCurrentDateTimeJob. Triggered successfully by User ID: {}; Timestamp: {}";
     private static final String EXCEPTION_LOG_MESSAGE = "Something went wrong. Exception: {}";

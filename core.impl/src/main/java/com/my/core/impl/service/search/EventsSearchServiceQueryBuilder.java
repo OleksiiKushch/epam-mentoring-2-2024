@@ -9,7 +9,6 @@ import com.day.cq.search.QueryBuilder;
 import com.day.cq.search.result.Hit;
 import com.day.crx.JcrConstants;
 import com.my.core.impl.constants.EventsConstants;
-import com.my.core.impl.constants.GeneralConstants;
 import com.my.core.impl.utils.ServiceUtils;
 import com.my.core.service.search.EventsSearchService;
 import com.my.core.service.search.SearchStrategy;

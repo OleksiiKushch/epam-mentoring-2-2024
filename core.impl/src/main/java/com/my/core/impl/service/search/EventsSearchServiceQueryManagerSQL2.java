@@ -4,13 +4,10 @@ import javax.jcr.Node;
 import javax.jcr.NodeIterator;
 import javax.jcr.query.Query;
 import com.my.core.impl.constants.EventsConstants;
-import com.my.core.impl.constants.GeneralConstants;
 import com.my.core.impl.utils.ServiceUtils;
 import com.my.core.service.search.EventsSearchService;
 import com.my.core.service.search.SearchStrategy;
 import org.osgi.service.component.annotations.Component;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import javax.jcr.Session;
 import javax.jcr.query.QueryResult;
@@ -22,8 +19,6 @@ import java.util.Objects;
 
 @Component (service = EventsSearchService.class, immediate = true)
 public class EventsSearchServiceQueryManagerSQL2 extends EventsSearchServiceQueryManager {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(EventsSearchServiceQueryManagerSQL2.class);
 
     @Override
     public SearchStrategy getSearchStrategy() {

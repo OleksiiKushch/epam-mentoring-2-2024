@@ -24,9 +24,9 @@ import java.util.stream.Collectors;
 )
 public class LogEventsReportJob implements JobConsumer {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(LogEventsReportJob.class);
-
     public static final String TOPIC = "logEventsReport/job";
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(LogEventsReportJob.class);
 
     private static final String MAIN_INDENTATION = "\n\t";
     private static final String INDENTATION_EVENT_PAGES_WITH_EVENT_COUNT = MAIN_INDENTATION + "\t";

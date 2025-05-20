@@ -20,8 +20,6 @@ import java.util.Map;
 @Designate (ocd = EventsSearchServiceProviderImpl.Configuration.class)
 public class EventsSearchServiceProviderImpl implements SearchServiceProvider<EventsSearchService> {
 
-    private static final String ERROR_MSG = "Invalid search strategy: '%s'";
-
     private SearchStrategy searchStrategy;
 
     private final Map<SearchStrategy, EventsSearchService> eventsSearchServices = new HashMap<>();
@@ -49,10 +47,6 @@ public class EventsSearchServiceProviderImpl implements SearchServiceProvider<Ev
     @Override
     public EventsSearchService getSearchService() {
         return eventsSearchServices.get(searchStrategy);
-    }
-
-    private String formErrorMessage(Object... messageArguments) {
-        return String.format(ERROR_MSG, messageArguments);
     }
 
     @ObjectClassDefinition (
