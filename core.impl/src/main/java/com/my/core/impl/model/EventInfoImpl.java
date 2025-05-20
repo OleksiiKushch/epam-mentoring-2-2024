@@ -21,7 +21,7 @@ import java.util.Objects;
 )
 public class EventInfoImpl implements EventInfo {
 
-    @ValueMapValue(name = "event")
+    @ValueMapValue(name = EventsConstants.EVENT_PROPERTY)
     private String resourcePath;
 
     @SlingObject

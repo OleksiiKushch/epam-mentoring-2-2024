@@ -1,6 +1,5 @@
 package com.my.core.impl.jobs;
 
-import com.my.core.impl.constants.EventsConstants;
 import com.my.core.impl.constants.GeneralConstants;
 import org.apache.sling.event.jobs.Job;
 import org.apache.sling.event.jobs.consumer.JobConsumer;
@@ -16,10 +15,12 @@ import java.time.LocalDateTime;
         immediate = true,
         property = {
                 Constants.SERVICE_DESCRIPTION + GeneralConstants.EQUALS + "Log Current Date Time Job",
-                JobConsumer.PROPERTY_TOPICS + GeneralConstants.EQUALS + EventsConstants.LOG_CURRENT_DATE_TIME_JOB_CONSUMER_TOPIC
+                JobConsumer.PROPERTY_TOPICS + GeneralConstants.EQUALS + LogCurrentDateTimeJob.TOPIC
         }
 )
 public class LogCurrentDateTimeJob implements JobConsumer {
+
+    public static final String TOPIC = "logCurrentDateTime/job";
 
     private static final Logger LOGGER = LoggerFactory.getLogger(LogCurrentDateTimeJob.class);
 

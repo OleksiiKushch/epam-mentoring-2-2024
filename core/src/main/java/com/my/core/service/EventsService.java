@@ -7,5 +7,8 @@ import java.util.List;
 
 public interface EventsService {
 
+    /**
+     * Returns list of current events (ongoing and upcoming) (event end date is after current date (parameter `now`)).
+     */
     List<Event> getCurrentEvents(LocalDateTime now);
 }

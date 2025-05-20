@@ -1,3 +1,4 @@
+// TODO: Create UI tests to cover the following validation functionality (maybe use Selenium or something similar).
 (function () {
   const constants = EPAM.mentoring.events.constants.general;
   const messages = EPAM.mentoring.events.constants.messages;
@@ -108,6 +109,10 @@
     }
   }
 
+  // TODO: Fix bug. If you upload an incorrect event (e.g., one with a date validation error, such as an event being more than 3 days old),
+  //  then upload the same event as second, the bug will be reproduced. A modal window with an error will be displayed,
+  //  but after closing it, a gray screen will remain (as if another modal error window is still active).
+  //  This can be fixed, for example, by pressing the ESC key on the keyboard.
   function validateDateTime(element) {
     const $element = $(element);
     const attributeName = element.getAttribute(constants.NAME_ATTRIBUTE);
