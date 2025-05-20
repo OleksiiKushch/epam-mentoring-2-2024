@@ -2,13 +2,12 @@ package com.my.core.impl.service;
 
 import com.my.core.config.EventsConfiguration;
 import com.my.core.impl.constants.EventsConstants;
-import com.my.core.impl.model.EventsReportImpl;
 import com.my.core.impl.utils.GeneralUtils;
 import com.my.core.impl.utils.SecurityHelper;
 import com.my.core.impl.utils.ServiceUtils;
 import com.my.core.impl.utils.ValidationUtils;
 import com.my.core.model.Event;
-import com.my.core.model.EventsReport;
+import com.my.core.model.EventsReportDTO;
 import com.my.core.service.search.EventsSearchService;
 import com.my.core.service.search.SearchServiceProvider;
 import com.my.core.service.EventsService;
@@ -71,7 +70,7 @@ public class DefaultEventsService implements EventsService {
     }
 
     @Override
-    public EventsReport prepareEventsReport() {
+    public EventsReportDTO prepareEventsReport() {
         try (ResourceResolver resourceResolver = SecurityHelper.getServiceResourceResolver(
                 resourceResolverFactory, EventsConstants.EPAM_EVENTS_SEARCH_SERVICE_USER)) {
             EventsSearchService searchService = searchServiceProvider.getSearchService();
@@ -89,32 +88,34 @@ public class DefaultEventsService implements EventsService {
             List<Node> ongoingEvents = searchService.getAllOngoingEvents(session);
             List<Node> upcomingEvents = searchService.getAllUpcomingEvents(session);
 
-            EventsReportImpl result = new EventsReportImpl();
-
-            result.setUnconfiguredEventInfoCount(searchService.getAllUnconfiguredEventInfoComponents(session).size());
-            result.setCompletedEventsCount(completedEvents.size());
-            result.setOngoingEventsCount(ongoingEvents.size());
-            result.setUpcomingEventsCount(upcomingEvents.size());
-            result.setActivatedEventPagesCount(searchService.getAllActivatedEventPages(session).size());
-            result.setDeactivatedEventPagesCount(searchService.getAllDeactivatedEventPages(session).size());
-            result.setNeverActivatedEventPagesCount(searchService.getAllNeverActivatedEventPages(session).size());
+            List<Node> unconfiguredEventInfoComponents = searchService.getAllUnconfiguredEventInfoComponents(session);
+            List<Node> activatedEventPages = searchService.getAllActivatedEventPages(session);
+            List<Node> deactivatedEventPages = searchService.getAllDeactivatedEventPages(session);
+            List<Node> neverActivatedEventPages = searchService.getAllNeverActivatedEventPages(session);
 
             Map<String, Integer> eventPagesWithEventCount =
                     Stream.concat(Stream.concat(completedEvents.stream(), ongoingEvents.stream()), upcomingEvents.stream())
                             .map(ServiceUtils::getNodePath)
                             .map(eventPath -> Map.entry(eventPath, searchService.getAllEventPagesWithEvent(session, eventPath).size()))
                             .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-            result.setEventPagesWithEventCount(eventPagesWithEventCount);
 
             // Alternative implementation of getting event pages with event count (`setEventPagesWithEventCount` method) via a single query (using techniques such as JOIN).
             // Warning: The Query Builder implementation is limited in nesting (how deep the component containing the event is). This is configurable in the corresponding implementation.
             // Also, as a result, this implementation does not include events that are not used anywhere in the content (not configured in any EventInfo component or its descendants (like EventInfoWithImage)).
-            // result.setEventPagesWithEventCount(searchService.getAllEventPagesWithUsedEvents(session));
+            // Map<String, Integer> eventPagesWithEventCount = searchService.getAllEventPagesWithUsedEvents(session);
 
-            result.setSearchStrategy(searchServiceProvider.getSearchStrategy());
-            result.setTotalSearchTime(Duration.between(beforeTimeInstant, Instant.now()));
-
-            return result;
+            return new EventsReportDTO(
+                    unconfiguredEventInfoComponents.size(),
+                    completedEvents.size(),
+                    ongoingEvents.size(),
+                    upcomingEvents.size(),
+                    activatedEventPages.size(),
+                    deactivatedEventPages.size(),
+                    neverActivatedEventPages.size(),
+                    eventPagesWithEventCount,
+                    searchServiceProvider.getSearchStrategy(),
+                    Duration.between(beforeTimeInstant, Instant.now())
+            );
         } catch (LoginException exception) {
             LOGGER.error(exception.getMessage());
             throw new ServiceException(exception.getMessage());

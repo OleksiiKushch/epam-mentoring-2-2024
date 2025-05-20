@@ -1,7 +1,7 @@
 package com.my.core.impl.jobs;
 
 import com.my.core.impl.constants.GeneralConstants;
-import com.my.core.model.EventsReport;
+import com.my.core.model.EventsReportDTO;
 import com.my.core.service.EventsService;
 import org.apache.sling.event.jobs.Job;
 import org.apache.sling.event.jobs.consumer.JobConsumer;
@@ -49,7 +49,7 @@ public class LogEventsReportJob implements JobConsumer {
 
     @Override
     public JobResult process(Job job) {
-        EventsReport result = eventsService.prepareEventsReport();
+        EventsReportDTO result = eventsService.prepareEventsReport();
         LOGGER.info(REPORT_LOG, result.getSearchStrategy(), result.getTotalSearchTime().toMillis(),
                     result.getUnconfiguredEventInfoCount(),
                     result.getCompletedEventsCount(),

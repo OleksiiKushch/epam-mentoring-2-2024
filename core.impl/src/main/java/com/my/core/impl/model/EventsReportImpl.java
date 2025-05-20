@@ -1,5 +1,6 @@
 package com.my.core.impl.model;
 
+import com.my.core.model.EventsReportDTO;
 import com.my.core.model.EventsReport;
 import com.my.core.service.EventsService;
 import com.my.core.service.search.SearchStrategy;
@@ -17,128 +18,64 @@ public class EventsReportImpl implements EventsReport {
     @OSGiService
     private EventsService eventsService;
 
-    private int unconfiguredEventInfoCount;
-    private int completedEventsCount;
-    private int ongoingEventsCount;
-    private int upcomingEventsCount;
-    private int activatedEventPagesCount;
-    private int deactivatedEventPagesCount;
-    private int neverActivatedEventPagesCount;
-    private Map<String, Integer> eventPagesWithEventCount;
-
-    private SearchStrategy searchStrategy;
-    private Duration totalSearchTime;
+    private EventsReportDTO eventsReportDTO;
 
     @PostConstruct
     public void init() {
-        EventsReport eventsReport = getEventsService().prepareEventsReport();
-        this.unconfiguredEventInfoCount = eventsReport.getUnconfiguredEventInfoCount();
-        this.completedEventsCount = eventsReport.getCompletedEventsCount();
-        this.ongoingEventsCount = eventsReport.getOngoingEventsCount();
-        this.upcomingEventsCount = eventsReport.getUpcomingEventsCount();
-        this.activatedEventPagesCount = eventsReport.getActivatedEventPagesCount();
-        this.deactivatedEventPagesCount = eventsReport.getDeactivatedEventPagesCount();
-        this.neverActivatedEventPagesCount = eventsReport.getNeverActivatedEventPagesCount();
-        this.eventPagesWithEventCount = eventsReport.getEventPagesWithEventCount();
-        this.searchStrategy = eventsReport.getSearchStrategy();
-        this.totalSearchTime = eventsReport.getTotalSearchTime();
+        eventsReportDTO = getEventsService().prepareEventsReport();
     }
 
     @Override
     public int getUnconfiguredEventInfoCount() {
-        return unconfiguredEventInfoCount;
+        return eventsReportDTO.getUnconfiguredEventInfoCount();
     }
 
     @Override
     public int getCompletedEventsCount() {
-        return completedEventsCount;
+        return eventsReportDTO.getCompletedEventsCount();
     }
 
     @Override
     public int getOngoingEventsCount() {
-        return ongoingEventsCount;
+        return eventsReportDTO.getOngoingEventsCount();
     }
 
     @Override
     public int getUpcomingEventsCount() {
-        return upcomingEventsCount;
+        return eventsReportDTO.getUpcomingEventsCount();
     }
 
     @Override
     public int getActivatedEventPagesCount() {
-        return activatedEventPagesCount;
+        return eventsReportDTO.getActivatedEventPagesCount();
     }
 
     @Override
     public int getDeactivatedEventPagesCount() {
-        return deactivatedEventPagesCount;
+        return eventsReportDTO.getDeactivatedEventPagesCount();
     }
 
     @Override
     public int getNeverActivatedEventPagesCount() {
-        return neverActivatedEventPagesCount;
+        return eventsReportDTO.getNeverActivatedEventPagesCount();
     }
 
     @Override
     public Map<String, Integer> getEventPagesWithEventCount() {
-        return eventPagesWithEventCount;
+        return eventsReportDTO.getEventPagesWithEventCount();
     }
 
     @Override
     public SearchStrategy getSearchStrategy() {
-        return searchStrategy;
+        return eventsReportDTO.getSearchStrategy();
     }
 
     @Override
     public Duration getTotalSearchTime() {
-        return totalSearchTime;
+        return eventsReportDTO.getTotalSearchTime();
     }
 
     public EventsService getEventsService() {
         return eventsService;
-    }
-
-    public void setUnconfiguredEventInfoCount(int unconfiguredEventInfoCount) {
-        this.unconfiguredEventInfoCount = unconfiguredEventInfoCount;
-    }
-
-    public void setCompletedEventsCount(int completedEventsCount) {
-        this.completedEventsCount = completedEventsCount;
-    }
-
-    public void setOngoingEventsCount(int ongoingEventsCount) {
-        this.ongoingEventsCount = ongoingEventsCount;
-    }
-
-    public void setUpcomingEventsCount(int upcomingEventsCount) {
-        this.upcomingEventsCount = upcomingEventsCount;
-    }
-
-    public void setActivatedEventPagesCount(int activatedEventPagesCount) {
-        this.activatedEventPagesCount = activatedEventPagesCount;
-    }
-
-    public void setDeactivatedEventPagesCount(int deactivatedEventPagesCount) {
-        this.deactivatedEventPagesCount = deactivatedEventPagesCount;
-    }
-
-    public void setNeverActivatedEventPagesCount(int neverActivatedEventPagesCount) {
-        this.neverActivatedEventPagesCount = neverActivatedEventPagesCount;
-    }
-
-    public void setEventPagesWithEventCount(Map<String, Integer> eventPagesWithEventCount) {
-        this.eventPagesWithEventCount = eventPagesWithEventCount;
-    }
-
-    public void setSearchStrategy(SearchStrategy searchStrategy) {
-        this.searchStrategy = searchStrategy;
-    }
-
-    public void setTotalSearchTime(Duration totalSearchTime) {
-        this.totalSearchTime = totalSearchTime;
-    }
-
-    public void setEventsService(EventsService eventsService) {
-        this.eventsService = eventsService;
     }
 }

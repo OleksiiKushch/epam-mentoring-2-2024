@@ -1,7 +1,7 @@
 package com.my.core.service;
 
 import com.my.core.model.Event;
-import com.my.core.model.EventsReport;
+import com.my.core.model.EventsReportDTO;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -13,5 +13,5 @@ public interface EventsService {
      */
     List<Event> getCurrentEvents(LocalDateTime now);
 
-    EventsReport prepareEventsReport();
+    EventsReportDTO prepareEventsReport();
 }
