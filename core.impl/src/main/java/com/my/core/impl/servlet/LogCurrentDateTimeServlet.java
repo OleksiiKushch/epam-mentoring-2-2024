@@ -1,7 +1,7 @@
 package com.my.core.impl.servlet;
 
-import com.my.core.impl.constants.EventsConstants;
 import com.my.core.impl.constants.GeneralConstants;
+import com.my.core.impl.jobs.LogCurrentDateTimeJob;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
 import org.apache.sling.api.servlets.SlingAllMethodsServlet;
@@ -38,7 +38,7 @@ public class LogCurrentDateTimeServlet extends SlingAllMethodsServlet {
         Map<String, Object> props = new HashMap<>();    // Some payload
         String userID = getUserID(request);
         props.put(GeneralConstants.USER_ID_PROPERTY, userID);
-        jobManager.addJob(EventsConstants.LOG_CURRENT_DATE_TIME_JOB_CONSUMER_TOPIC, props);
+        jobManager.addJob(LogCurrentDateTimeJob.TOPIC, props);
         LOGGER.debug(JOB_TRIGGERED_LOG_MESSAGE, userID);
         response.setStatus(SlingHttpServletResponse.SC_OK);
         response.setContentType(GeneralConstants.MediaTypes.APPLICATION_JSON);

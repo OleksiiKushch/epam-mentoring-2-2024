@@ -11,9 +11,14 @@ public class EventsConstants {
 
     public static final String EVENT_INFO_DATE_FROMAT = "EEEE, MMMM d 'at' hh:mm a, yyyy";
 
-    public static final String DEFAULT_EVENTS_ROOT_NODE_PATH = "/content/epam-mentoring-2-2024/epamevents/jcr:content";
+    public static final String SITE_NAME = "epam-mentoring-2-2024";
 
-    public static final String EVENT_PAGE_TEMPLATE_PATH = "/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page";
+    public static final String SITE_CONTENT_ROOT_PATH = GeneralConstants.CONTENT_ROOT_PATH + GeneralConstants.SLASH + SITE_NAME;
+    public static final String SITE_CONF_ROOT_PATH = GeneralConstants.CONF_ROOT_PATH + GeneralConstants.SLASH + SITE_NAME;
+
+    public static final String DEFAULT_EVENTS_ROOT_NODE_PATH = SITE_CONTENT_ROOT_PATH + "/epamevents/jcr:content";
+
+    public static final String EVENT_PAGE_TEMPLATE_PATH = SITE_CONF_ROOT_PATH + "/settings/wcm/templates/event-page";
 
     public static final String EPAM_EVENTS_SERVICE_USER = "epameventsserviceuser";
     public static final String EPAM_EVENTS_SERVICE_USER_PRINCIPAL_NAME = "epam-events-service-user";
@@ -25,6 +30,7 @@ public class EventsConstants {
     public static final String START_DATE_PROPERTY = "startDate";
     public static final String END_DATE_PROPERTY = "endDate";
     public static final String PATH_PROPERTY = "path";
+    public static final String EVENT_PROPERTY = "event";
 
     public static final String EPM_EVENT_NODE_PREDICATE = "epmEventNodePredicate";
 
@@ -32,13 +38,12 @@ public class EventsConstants {
 
     public static final String ROOT_PATH_EVENTS_GROUP_DIALOG_VARIABLE = "eventsRootPath";
 
-    public static final String COMPONENTS_ROOT_PATH = "epam-mentoring-2-2024/components/";
+    public static final String COMPONENTS_ROOT_PATH = SITE_NAME + "/components/";
     public static final String EVENTSGROUP_COMPONENT_NAME = "eventsgroup";
     public static final String EVENTS_GROUP_RESOURCE_TYPE = COMPONENTS_ROOT_PATH + EVENTSGROUP_COMPONENT_NAME;
     public static final String EVENT_INFO_RESOURCE_TYPE = COMPONENTS_ROOT_PATH + "eventinfo";
 
-    // Unique identifiers for JobConsumers.
-    public static final String LOG_CURRENT_DATE_TIME_JOB_CONSUMER_TOPIC  = "logCurrentDateTime/job";
+    // Unique identifiers for event listeners (i.e., event topics).
     public static final String LOG_CREATED_EVENT_OSGI_EVENT_TOPIC  = "logCreatedEvent/event";
 
 }

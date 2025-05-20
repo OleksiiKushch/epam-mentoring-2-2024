@@ -25,6 +25,12 @@ public final class JcrUtils {
     private static final String NAME_IS_EMPTY_ERROR_MESSAGE = "Name cannot be empty.";
     private static final String PROPERTY_NAME_IS_EMPTY_ERROR_MESSAGE = "Property name cannot be empty.";
 
+    public static final Map<Integer, String> eventTypeNames = Map.of(
+            Event.NODE_ADDED, "Added",
+            Event.NODE_REMOVED, "Removed",
+            Event.PROPERTY_CHANGED, "Changed Property"
+    );
+
     private JcrUtils() {}
 
     public static Node getOrCreateNode(Session session, String path) throws RepositoryException {
@@ -99,10 +105,4 @@ public final class JcrUtils {
             node.removeMixin(mixinType.getName());
         }
     }
-
-    public static final Map<Integer, String> eventTypeNames = Map.of(
-            Event.NODE_ADDED, "Added",
-            Event.NODE_REMOVED, "Removed",
-            Event.PROPERTY_CHANGED, "Changed Property"
-    );
 }

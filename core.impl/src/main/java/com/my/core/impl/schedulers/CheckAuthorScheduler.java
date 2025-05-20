@@ -82,16 +82,18 @@ public class CheckAuthorScheduler implements Runnable {
     }
 
     @ObjectClassDefinition (
-            name="Check Author Scheduled Task",
+            name="Check Author Scheduled Task Configuration",
             description = "A simple check of the date and time on the author instance for a cron-job-like (scheduled) task."
     )
-    public static @interface Configuration {
+    @interface Configuration {
+
+        String SCHEDULER_EXPRESSION_DEFAULT_VALUE = "0 */3 * * * ?";
 
         @AttributeDefinition (
                 name = "Cron-job expression",
                 description = "Set the cron-job expression for scheduler execution. Default: at every 3rd minute.",
-                defaultValue = "0 */3 * * * ?"
+                defaultValue = SCHEDULER_EXPRESSION_DEFAULT_VALUE   // TODO: Investigate what the following property does, is it required?
         )
-        String schedulerExpression();
+        String schedulerExpression() default SCHEDULER_EXPRESSION_DEFAULT_VALUE;
     }
 }

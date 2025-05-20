@@ -32,6 +32,7 @@ public class GeneralConstants {
     public static final String PREDICATE_NAME_PROPERTY = "predicate.name";
 
     public static final String CONTENT_ROOT_PATH = "/content";
+    public static final String CONF_ROOT_PATH = "/conf";
 
     public static final String VALUE_PROPERTY = "value";
     public static final String TEXT_PROPERTY = "text";
