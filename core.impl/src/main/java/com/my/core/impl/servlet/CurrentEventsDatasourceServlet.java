@@ -29,6 +29,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+/**
+ * Sling Servlet that represents source of data (current active (incoming) events,
+ * that are either not completed or did not start yet, or in other words, ongoing and upcoming events).
+ */
 @Component (service = Servlet.class)
 @SlingServletResourceTypes (
         resourceTypes = "epam-mentoring-2-2024/currentevents/datasource",

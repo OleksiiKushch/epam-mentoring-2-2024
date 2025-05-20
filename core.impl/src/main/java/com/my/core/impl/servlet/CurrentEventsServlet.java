@@ -34,9 +34,10 @@ import java.util.Objects;
  *   <li>If the <b>now</b> parameter isn't in a valid ISO 8601 format, it will handle the following exception and prepare a bad request response.</li>
  * </ul>
  * <b>Example Requests:</b>
+ * <p>There is a node in the project (located at /content/epam-mentoring-2-2024/currentevents in the repository) that is mapped to the following resource type.</p>
  * <ul>
- *   <li>GET /bin/epam-mentoring-2-2024/epamevents</li>
- *   <li>GET /bin/epam-mentoring-2-2024/epamevents?now=2024-10-16T12:45</li>
+ *   <li>GET /content/epam-mentoring-2-2024/currentevents.json</li>
+ *   <li>GET /content/epam-mentoring-2-2024/currentevents.json?now=2024-10-16T12:45</li>
  * </ul>
  */
 @Component (service = Servlet.class)

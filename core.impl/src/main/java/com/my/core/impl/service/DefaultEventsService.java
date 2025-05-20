@@ -35,6 +35,9 @@ public class DefaultEventsService implements EventsService {
     @Reference
     private EventsConfiguration eventsConfiguration;
 
+    /**
+     * Considers only the events located under the default root path for events, as defined in the configuration {@link com.my.core.impl.config.EventsConfigurationImpl}.
+     */
     @Override
     public List<Event> getCurrentEvents(LocalDateTime now) {
         ValidationUtils.notNull(now, NOW_IS_NULL_ERROR_MESSAGE);

@@ -16,8 +16,7 @@ EPAM.mentoring.events.constants.general = {
   NAME_ATTRIBUTE: 'name',
   ID_ATTRIBUTE: 'id',
 
-  PROPERTY_SLING_HINT_DELIMITER: '@',
-  SLING_TYPE_HINT: this.PROPERTY_SLING_HINT_DELIMITER + 'TypeHint',
+  SLING_TYPE_HINT: '@TypeHint',
 
   DATE_TYPE: 'Date',
 

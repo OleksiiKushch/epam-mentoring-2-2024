@@ -130,6 +130,7 @@ public class EventsConfigurationImpl implements EventsConfiguration {
     )
     @interface Configuration {
 
+        // TODO: Try implementing a version with multiple root patches for events. However, it seems like a really tough task.
         @AttributeDefinition (
                 name = "rootPath",
                 description = "Events root node path. " +
