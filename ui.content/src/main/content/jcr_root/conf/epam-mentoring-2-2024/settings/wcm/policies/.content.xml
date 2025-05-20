@@ -29,6 +29,15 @@
                         <jcr:content jcr:primaryType="nt:unstructured"/>
                         <section jcr:primaryType="nt:unstructured"/>
                     </policy_someGeneral>
+                    <policy_someGeneral_epamEvents
+                            jcr:description="Policy that allows adding some general core and EPAM events (Event Info / With Image Component) components into the responsivegrid."
+                            jcr:primaryType="nt:unstructured"
+                            jcr:title="Some General and EPAM Events Components with container"
+                            sling:resourceType="wcm/core/components/policy/policy"
+                            components="[core/wcm/components/image/v3/image,core/wcm/components/text/v2/text,core/wcm/components/title/v3/title,group:EPAM AEM Mentoring Program: Intermediate (season 2\, year 2024) - Content]">
+                        <jcr:content jcr:primaryType="nt:unstructured"/>
+                        <section jcr:primaryType="nt:unstructured"/>
+                    </policy_someGeneral_epamEvents>
                 </top-responsivegrid>
                 <bottom-responsivegrid jcr:primaryType="nt:unstructured">
                     <policy_someGeneral_epamEvents
@@ -40,6 +49,15 @@
                         <jcr:content jcr:primaryType="nt:unstructured"/>
                         <section jcr:primaryType="nt:unstructured"/>
                     </policy_someGeneral_epamEvents>
+                    <policy_someGeneral_epamEvents_with_container
+                            jcr:description="Policy that allows adding some general core and EPAM events (Event Info / With Image Component) components (including container) into the responsivegrid."
+                            jcr:primaryType="nt:unstructured"
+                            jcr:title="Some General and EPAM Events Components with container"
+                            sling:resourceType="wcm/core/components/policy/policy"
+                            components="[core/wcm/components/image/v3/image,core/wcm/components/text/v2/text,core/wcm/components/title/v3/title,group:EPAM AEM Mentoring Program: Intermediate (season 2\, year 2024) - Content,/libs/wcm/foundation/components/responsivegrid]">
+                        <jcr:content jcr:primaryType="nt:unstructured"/>
+                        <section jcr:primaryType="nt:unstructured"/>
+                    </policy_someGeneral_epamEvents_with_container>
                 </bottom-responsivegrid>
             </components>
         </foundation>

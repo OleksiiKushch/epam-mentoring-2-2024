@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0"
+          xmlns:cq="http://www.day.com/jcr/cq/1.0"
+          xmlns:jcr="http://www.jcp.org/jcr/1.0"
+          xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
+          jcr:primaryType="cq:Page">
+    <jcr:content
+            cq:template="/conf/epam-mentoring-2-2024/settings/wcm/templates/some-test-page"
+            jcr:primaryType="cq:PageContent"
+            jcr:title="Some Test Page (another template (not event page) with some structure locked Event Info (and its descendants, e.g., Event Info With Image) components)"
+            sling:resourceType="epam-mentoring-2-2024/components/contentpage">
+        <bottom-responsivegrid
+                jcr:primaryType="nt:unstructured"
+                sling:resourceType="wcm/foundation/components/responsivegrid">
+            <title
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="core/wcm/components/title/v3/title"/>
+            <text
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="core/wcm/components/text/v2/text"
+                    text="[BOTTOM] Some test events."
+                    textIsRich="true"/>
+            <eventinfo
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="epam-mentoring-2-2024/components/eventinfo"
+                    event="/etc/epam-mentoring-2-2024/events/test-completed-event-5-de2f27fb-ba4d-42fd-9f3e-2805e10ff1d2"/>
+            <eventinfo_1001921101
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="epam-mentoring-2-2024/components/eventinfo"/>
+            <eventinfo_2083742918
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="epam-mentoring-2-2024/components/eventinfo"
+                    event="/etc/epam-mentoring-2-2024/events/test-ongoing-event-3-9c7845b0-3588-4f53-8094-a8a72e401e88"/>
+            <eventinfowithimage
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="epam-mentoring-2-2024/components/eventinfowithimage"/>
+            <eventinfowithimage_893343552
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="epam-mentoring-2-2024/components/eventinfowithimage"
+                    event="/etc/epam-mentoring-2-2024/events/test-upcoming-event-5-6fb86141-175c-4544-a884-0cae4aad20a6"/>
+            <eventinfowithimage_920699375
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="epam-mentoring-2-2024/components/eventinfowithimage"/>
+        </bottom-responsivegrid>
+    </jcr:content>
+</jcr:root>

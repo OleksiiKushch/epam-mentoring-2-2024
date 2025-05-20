@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0"
+          xmlns:cq="http://www.day.com/jcr/cq/1.0"
+          xmlns:jcr="http://www.jcp.org/jcr/1.0"
+          xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
+          jcr:primaryType="cq:Page">
+    <jcr:content
+            cq:template="/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page"
+            jcr:primaryType="cq:PageContent"
+            jcr:title="Deactivated Test Event Page"
+            sling:resourceType="epam-mentoring-2-2024/components/contentpage">
+        <bottom-responsivegrid
+                jcr:primaryType="nt:unstructured"
+                sling:resourceType="wcm/foundation/components/responsivegrid">
+            <eventinfowithimage
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="epam-mentoring-2-2024/components/eventinfowithimage"
+                    event="/content/epam-mentoring-2-2024/testevents/jcr:content/completed-event-1-8b6ddf1a-e40d-414e-8465-486de24793d9"/>
+            <eventinfo
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="epam-mentoring-2-2024/components/eventinfo"
+                    event="/content/epam-mentoring-2-2024/testevents/jcr:content/completed-event-2-03d94034-e180-4035-a519-22c878bf6f5a"/>
+            <eventinfowithimage_953701481
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="epam-mentoring-2-2024/components/eventinfowithimage"/>
+            <eventinfo_1457040022
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="epam-mentoring-2-2024/components/eventinfo"
+                    event="/etc/epam-mentoring-2-2024/events/test-ongoing-event-3-9c7845b0-3588-4f53-8094-a8a72e401e88"/>
+        </bottom-responsivegrid>
+    </jcr:content>
+</jcr:root>

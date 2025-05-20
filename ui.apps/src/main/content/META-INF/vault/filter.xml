@@ -2,5 +2,9 @@
 <workspaceFilter version="1.0">
     <filter root="/apps/epam-mentoring-2-2024/clientlibs"/>
     <filter root="/apps/epam-mentoring-2-2024/components"/>
+
+    <!-- Oak indexes that are deployed using the Ensure Oak Index service from ACS. -->
+    <filter root="/apps/epam-mentoring-2-2024/oak-index"/>
+
     <filter root="/apps/epm"/>
 </workspaceFilter>

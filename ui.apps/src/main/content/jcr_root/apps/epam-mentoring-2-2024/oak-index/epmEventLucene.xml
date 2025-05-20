@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jcr:root xmlns:oak="http://jackrabbit.apache.org/oak/ns/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:nt="http://www.jcp.org/jcr/nt/1.0" xmlns:epm="http://com.my/epm"
+          jcr:primaryType="oak:Unstructured"
+          forceReindex="{Boolean}true"
+          reindex="{Boolean}false"
+          async="async"
+          compatVersion="{Long}2"
+          evaluatePathRestrictions="{Boolean}true"
+          includedPaths="[/content/epam-mentoring-2-2024,/etc/epam-mentoring-2-2024/events]"
+          queryPaths="[/content/epam-mentoring-2-2024,/etc/epam-mentoring-2-2024/events]"
+          type="lucene">
+    <indexRules jcr:primaryType="nt:unstructured">
+        <epm:event jcr:primaryType="nt:unstructured"
+                   indexNodeName="{Boolean}true">
+            <properties jcr:primaryType="nt:unstructured">
+                <name
+                        jcr:primaryType="nt:unstructured"
+                        propertyIndex="{Boolean}true"
+                        type="String"/>
+                <startDate
+                        jcr:primaryType="nt:unstructured"
+                        propertyIndex="{Boolean}true"
+                        type="Date"/>
+                <endDate
+                        jcr:primaryType="nt:unstructured"
+                        propertyIndex="{Boolean}true"
+                        type="Date"/>
+            </properties>
+        </epm:event>
+    </indexRules>
+</jcr:root>
