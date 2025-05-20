@@ -1,9 +1,14 @@
 package com.my.core.impl.service.search;
 
+import com.adobe.aemds.guide.utils.JcrResourceConstants;
+import com.day.cq.replication.ReplicationActionType;
+import com.day.cq.replication.ReplicationStatus;
 import com.my.core.impl.constants.EventsConstants;
+import com.my.core.impl.constants.GeneralConstants;
 import com.my.core.impl.utils.ServiceUtils;
 import com.my.core.service.search.EventsSearchService;
 import com.my.core.service.search.SearchStrategy;
+import org.apache.jackrabbit.JcrConstants;
 import org.osgi.service.component.annotations.Component;
 
 import javax.jcr.Node;
@@ -27,14 +32,14 @@ public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQue
 
     @Override
     public List<Node> getAllUnconfiguredEventInfoComponents(Session session) {
-        String queryString = "(/jcr:root/content//*" +
-                    "[(@sling:resourceType = 'epam-mentoring-2-2024/components/eventinfo' or " +
-                        "@sling:resourceType = 'epam-mentoring-2-2024/components/eventinfowithimage') and " +
-                        "not(@event)] | " +
+        String queryString = "(/jcr:root" + GeneralConstants.CONTENT_ROOT_PATH + "//*" +
+                    "[(@" + JcrResourceConstants.SLING_RESOURCE_TYPE_PROPERTY + " = '" + EventsConstants.EVENT_INFO_RESOURCE_TYPE + "' or " +
+                        "@" + JcrResourceConstants.SLING_RESOURCE_TYPE_PROPERTY + " = '" + EventsConstants.EVENT_INFO_WITH_IMAGE_RESOURCE_TYPE + "') and " +
+                        "not(@" + EventsConstants.EVENT_PROPERTY + ")] | " +
                 "/jcr:root/conf//*" +
-                    "[(@sling:resourceType = 'epam-mentoring-2-2024/components/eventinfo' or " +
-                        "@sling:resourceType = 'epam-mentoring-2-2024/components/eventinfowithimage') and " +
-                        "not(@event)])";
+                    "[(@" + JcrResourceConstants.SLING_RESOURCE_TYPE_PROPERTY + " = '" + EventsConstants.EVENT_INFO_RESOURCE_TYPE + "' or " +
+                        "@" + JcrResourceConstants.SLING_RESOURCE_TYPE_PROPERTY + " = '" + EventsConstants.EVENT_INFO_WITH_IMAGE_RESOURCE_TYPE + "') and " +
+                        "not(@" + EventsConstants.EVENT_PROPERTY + ")])";
 
         Query query = createQuery(getQueryManager(session), queryString);
 
@@ -62,13 +67,13 @@ public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQue
     @Override
     public List<Node> getAllCompletedEvents(Session session) {
         String now = LocalDateTime.now().format(DATE_TIME_FORMATTER);
-        String queryString = "(/jcr:root/content/epam-mentoring-2-2024//*" +
-                "[@jcr:primaryType='" + EventsConstants.EPM_EVENT + "' and " +
-                    "@endDate <= '" + now + "'] | " +
-                "/jcr:root/etc/epam-mentoring-2-2024/events//*" +
-                "[@jcr:primaryType='" + EventsConstants.EPM_EVENT + "' and " +
-                    "@endDate <= '" + now + "'] " +
-                "order by @name)";
+        String queryString = "(/jcr:root" + EventsConstants.SITE_CONTENT_ROOT_PATH + "//*" +
+                "[@" + JcrConstants.JCR_PRIMARYTYPE +  "='" + EventsConstants.EPM_EVENT + "' and " +
+                    "@" + EventsConstants.END_DATE_PROPERTY + " <= '" + now + "'] | " +
+                "/jcr:root" + EventsConstants.SITE_ETC_EVENTS_ROOT_PATH + "//*" +
+                "[@" + JcrConstants.JCR_PRIMARYTYPE + "='" + EventsConstants.EPM_EVENT + "' and " +
+                    "@" + EventsConstants.END_DATE_PROPERTY + " <= '" + now + "'] " +
+                "order by @" + EventsConstants.NAME_PROPERTY + ")";
 
         Query query = createQuery(getQueryManager(session), queryString);
 
@@ -80,15 +85,15 @@ public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQue
     @Override
     public List<Node> getAllOngoingEvents(Session session) {
         String now = LocalDateTime.now().format(DATE_TIME_FORMATTER);
-        String queryString = "(/jcr:root/content/epam-mentoring-2-2024//*" +
-                "[@jcr:primaryType='" + EventsConstants.EPM_EVENT + "' and " +
-                    "@endDate >= '" + now + "' and " +
-                    "@startDate <= '" + now + "'] | " +
-                "/jcr:root/etc/epam-mentoring-2-2024/events//*" +
-                "[@jcr:primaryType='" + EventsConstants.EPM_EVENT + "' and " +
-                    "@endDate >= '" + now + "' and " +
-                    "@startDate <= '" + now + "']" +
-                "order by @name)";
+        String queryString = "(/jcr:root" + EventsConstants.SITE_CONTENT_ROOT_PATH + "//*" +
+                "[@" + JcrConstants.JCR_PRIMARYTYPE + "='" + EventsConstants.EPM_EVENT + "' and " +
+                    "@" + EventsConstants.END_DATE_PROPERTY + " >= '" + now + "' and " +
+                    "@" + EventsConstants.START_DATE_PROPERTY + " <= '" + now + "'] | " +
+                "/jcr:root" + EventsConstants.SITE_ETC_EVENTS_ROOT_PATH + "//*" +
+                "[@" + JcrConstants.JCR_PRIMARYTYPE + "='" + EventsConstants.EPM_EVENT + "' and " +
+                    "@" + EventsConstants.END_DATE_PROPERTY + " >= '" + now + "' and " +
+                    "@" + EventsConstants.START_DATE_PROPERTY + " <= '" + now + "']" +
+                "order by @" + EventsConstants.NAME_PROPERTY + ")";
 
         Query query = createQuery(getQueryManager(session), queryString);
 
@@ -100,13 +105,13 @@ public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQue
     @Override
     public List<Node> getAllUpcomingEvents(Session session) {
         String now = LocalDateTime.now().format(DATE_TIME_FORMATTER);
-        String queryString = "(/jcr:root/content/epam-mentoring-2-2024//*" +
-                "[@jcr:primaryType='" + EventsConstants.EPM_EVENT + "' and " +
-                    "@startDate >= '" + now + "'] | " +
-                "/jcr:root/etc/epam-mentoring-2-2024/events//*" +
-                "[@jcr:primaryType='" + EventsConstants.EPM_EVENT + "' and " +
-                    "@startDate >= '" + now + "']" +
-                "order by @name)";
+        String queryString = "(/jcr:root" + EventsConstants.SITE_CONTENT_ROOT_PATH + "//*" +
+                "[@" + JcrConstants.JCR_PRIMARYTYPE + "='" + EventsConstants.EPM_EVENT + "' and " +
+                    "@" + EventsConstants.START_DATE_PROPERTY + " >= '" + now + "'] | " +
+                "/jcr:root" + EventsConstants.SITE_ETC_EVENTS_ROOT_PATH + "//*" +
+                "[@" + JcrConstants.JCR_PRIMARYTYPE + "='" + EventsConstants.EPM_EVENT + "' and " +
+                    "@" + EventsConstants.START_DATE_PROPERTY + " >= '" + now + "']" +
+                "order by @" + EventsConstants.NAME_PROPERTY + ")";
 
         Query query = createQuery(getQueryManager(session), queryString);
 
@@ -117,10 +122,10 @@ public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQue
 
     @Override
     public List<Node> getAllActivatedEventPages(Session session) {
-        String queryString = "/jcr:root/content//*" +
-                "[(@jcr:primaryType='cq:PageContent') and " +
-                    "(@cq:template='/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page') and " +
-                    "(@cq:lastReplicationAction='Activate')]";
+        String queryString = "/jcr:root" + GeneralConstants.CONTENT_ROOT_PATH + "//*" +
+                "[(@" + JcrConstants.JCR_PRIMARYTYPE + "='" + JcrResourceConstants.CQ_PAGE_CONTENT + "') and " +
+                    "(@" + JcrResourceConstants.NT_TEMPLATE + "='" + EventsConstants.EVENT_PAGE_TEMPLATE_PATH + "') and " +
+                    "(@" + ReplicationStatus.NODE_PROPERTY_LAST_REPLICATION_ACTION + "='" + ReplicationActionType.ACTIVATE.getName() + "')]";
 
         Query query = createQuery(getQueryManager(session), queryString);
 
@@ -131,10 +136,10 @@ public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQue
 
     @Override
     public List<Node> getAllDeactivatedEventPages(Session session) {
-        String queryString = "/jcr:root/content//*" +
-                "[(@jcr:primaryType='cq:PageContent') and " +
-                    "(@cq:template='/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page') and " +
-                    "(@cq:lastReplicationAction='Deactivate')]";
+        String queryString = "/jcr:root" + GeneralConstants.CONTENT_ROOT_PATH + "//*" +
+                "[(@" + JcrConstants.JCR_PRIMARYTYPE + "='" + JcrResourceConstants.CQ_PAGE_CONTENT + "') and " +
+                    "(@" + JcrResourceConstants.NT_TEMPLATE + "='" + EventsConstants.EVENT_PAGE_TEMPLATE_PATH + "') and " +
+                    "(@" + ReplicationStatus.NODE_PROPERTY_LAST_REPLICATION_ACTION + "='" + ReplicationActionType.DEACTIVATE.getName() + "')]";
 
         Query query = createQuery(getQueryManager(session), queryString);
 
@@ -145,10 +150,10 @@ public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQue
 
     @Override
     public List<Node> getAllNeverActivatedEventPages(Session session) {
-        String queryString = "/jcr:root/content//*" +
-                "[(@jcr:primaryType='cq:PageContent') and " +
-                "(@cq:template='/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page') and " +
-                "not(@cq:lastReplicationAction)]";
+        String queryString = "/jcr:root" + GeneralConstants.CONTENT_ROOT_PATH + "//*" +
+                "[(@" + JcrConstants.JCR_PRIMARYTYPE + "='" + JcrResourceConstants.CQ_PAGE_CONTENT + "') and " +
+                    "(@" + JcrResourceConstants.NT_TEMPLATE + "='" + EventsConstants.EVENT_PAGE_TEMPLATE_PATH + "') and " +
+                    "not(@" + ReplicationStatus.NODE_PROPERTY_LAST_REPLICATION_ACTION + ")]";
 
         Query query = createQuery(getQueryManager(session), queryString);
 
@@ -159,9 +164,9 @@ public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQue
 
     @Override
     public List<Node> getAllEventPages(Session session) {
-        String queryString = "/jcr:root/content//*" +
-                "[(@jcr:primaryType='cq:PageContent') and " +
-                    "(@cq:template='/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page')]";
+        String queryString = "/jcr:root" + GeneralConstants.CONTENT_ROOT_PATH + "//*" +
+                "[(@" + JcrConstants.JCR_PRIMARYTYPE + "='" + JcrResourceConstants.CQ_PAGE_CONTENT + "') and " +
+                    "(@" + JcrResourceConstants.NT_TEMPLATE + "='" + EventsConstants.EVENT_PAGE_TEMPLATE_PATH + "')]";
 
         Query query = createQuery(getQueryManager(session), queryString);
 
@@ -179,9 +184,9 @@ public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQue
             String eventPagePath = ServiceUtils.getNodePath(eventPage);
 
             String queryString = "/jcr:root" + eventPagePath + "//*" +
-                    "[(@sling:resourceType='epam-mentoring-2-2024/components/eventinfo' or " +
-                        "@sling:resourceType='epam-mentoring-2-2024/components/eventinfowithimage') and " +
-                        "@event='" + eventPath + "']";
+                    "[(@" + JcrResourceConstants.SLING_RESOURCE_TYPE_PROPERTY + "='" + EventsConstants.EVENT_INFO_RESOURCE_TYPE + "' or " +
+                        "@" + JcrResourceConstants.SLING_RESOURCE_TYPE_PROPERTY + "='" + EventsConstants.EVENT_INFO_WITH_IMAGE_RESOURCE_TYPE + "') and " +
+                        "@" + EventsConstants.EVENT_PROPERTY + "='" + eventPath + "']";
 
             Query query = createQuery(getQueryManager(session), queryString);
 
@@ -199,14 +204,14 @@ public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQue
 
     @Override
     public Map<String, Integer> getAllEventPagesWithUsedEvents(Session session) {
-        String queryString = "/jcr:root/content//*" +
-                "[(@jcr:primaryType='cq:PageContent') and " +
-                "(@cq:template='/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page')] " +
-                    "//element(*, nt:unstructured) " +
-                    "[(@sling:resourceType='epam-mentoring-2-2024/components/eventinfo' or " +
-                        "@sling:resourceType='epam-mentoring-2-2024/components/eventinfowithimage') and " +
-                    "@event] " +
-                "order by @event descending";
+        String queryString = "/jcr:root" + GeneralConstants.CONTENT_ROOT_PATH + "//*" +
+                "[(@" + JcrConstants.JCR_PRIMARYTYPE + "='" + JcrResourceConstants.CQ_PAGE_CONTENT + "') and " +
+                "(@" + JcrResourceConstants.NT_TEMPLATE + "='" + EventsConstants.EVENT_PAGE_TEMPLATE_PATH + "')] " +
+                    "//element(*, " + com.day.crx.JcrConstants.NT_UNSTRUCTURED + ") " +
+                    "[(@" + JcrResourceConstants.SLING_RESOURCE_TYPE_PROPERTY + "='" + EventsConstants.EVENT_INFO_RESOURCE_TYPE + "' or " +
+                        "@" + JcrResourceConstants.SLING_RESOURCE_TYPE_PROPERTY + "='" + EventsConstants.EVENT_INFO_WITH_IMAGE_RESOURCE_TYPE + "') and " +
+                    "@" + EventsConstants.EVENT_PROPERTY + "] " +
+                "order by @" + EventsConstants.EVENT_PROPERTY + " descending";   // Added just for fun (practice) (:
 
         Query query = createQuery(getQueryManager(session), queryString);
 

@@ -9,6 +9,7 @@ import com.day.cq.search.QueryBuilder;
 import com.day.cq.search.result.Hit;
 import com.day.crx.JcrConstants;
 import com.my.core.impl.constants.EventsConstants;
+import com.my.core.impl.constants.GeneralConstants;
 import com.my.core.impl.utils.ServiceUtils;
 import com.my.core.service.search.EventsSearchService;
 import com.my.core.service.search.SearchStrategy;
@@ -84,8 +85,9 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
     public List<Node> getAllUnconfiguredEventInfoComponents(Session session) {
         Map<String, String> queryMap = new HashMap<>();
         queryMap.put("1_group.p.or", "true");
-        queryMap.put("1_group.1_path", "/content");
-        queryMap.put("1_group.2_path", "/conf");
+        queryMap.put("1_group.1_path", GeneralConstants.CONTENT_ROOT_PATH);
+        queryMap.put("1_group.2_path", GeneralConstants.CONF_ROOT_PATH);
+        queryMap.put("type", JcrConstants.NT_UNSTRUCTURED);
         queryMap.put("2_group.p.or", "true");
         queryMap.put("2_group.1_property", JcrResourceConstants.SLING_RESOURCE_TYPE_PROPERTY);
         queryMap.put("2_group.1_property.value", EventsConstants.EVENT_INFO_RESOURCE_TYPE);
@@ -104,12 +106,12 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
     public List<Node> getAllCompletedEvents(Session session) {
         Map<String, String> queryMap = new HashMap<>();
         queryMap.put("group.p.or", "true");
-        queryMap.put("group.1_path", "/content/epam-mentoring-2-2024");
-        queryMap.put("group.2_path", "/etc/epam-mentoring-2-2024/events");
+        queryMap.put("group.1_path", EventsConstants.SITE_CONTENT_ROOT_PATH);
+        queryMap.put("group.2_path", EventsConstants.SITE_ETC_EVENTS_ROOT_PATH);
         queryMap.put("type", EventsConstants.EPM_EVENT);
         queryMap.put("daterange.property", EventsConstants.END_DATE_PROPERTY);
         queryMap.put("daterange.upperBound", LocalDateTime.now().toString());
-        queryMap.put("orderby", "@name");
+        queryMap.put("orderby", "@" + EventsConstants.NAME_PROPERTY);
         queryMap.put("p.limit", "-1");
 
         Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
@@ -122,15 +124,15 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
         String currentDateTimeStr = LocalDateTime.now().toString();
         Map<String, String> queryMap = new HashMap<>();
         queryMap.put("group.p.or", "true");
-        queryMap.put("group.1_path", "/content/epam-mentoring-2-2024");
-        queryMap.put("group.2_path", "/etc/epam-mentoring-2-2024/events");
+        queryMap.put("group.1_path", EventsConstants.SITE_CONTENT_ROOT_PATH);
+        queryMap.put("group.2_path", EventsConstants.SITE_ETC_EVENTS_ROOT_PATH);
         queryMap.put("type", EventsConstants.EPM_EVENT);
         queryMap.put("1_daterange.property", EventsConstants.END_DATE_PROPERTY);
         queryMap.put("1_daterange.lowerBound", currentDateTimeStr);
         queryMap.put("1_daterange.lowerOperation", ">=");
         queryMap.put("2_daterange.property", EventsConstants.START_DATE_PROPERTY);
         queryMap.put("2_daterange.upperBound", currentDateTimeStr);
-        queryMap.put("orderby", "@name");
+        queryMap.put("orderby", "@" + EventsConstants.NAME_PROPERTY);
         queryMap.put("p.limit", "-1");
 
         Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
@@ -142,12 +144,12 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
     public List<Node> getAllUpcomingEvents(Session session) {
         Map<String, String> queryMap = new HashMap<>();
         queryMap.put("group.p.or", "true");
-        queryMap.put("group.1_path", "/content/epam-mentoring-2-2024");
-        queryMap.put("group.2_path", "/etc/epam-mentoring-2-2024/events");
+        queryMap.put("group.1_path", EventsConstants.SITE_CONTENT_ROOT_PATH);
+        queryMap.put("group.2_path", EventsConstants.SITE_ETC_EVENTS_ROOT_PATH);
         queryMap.put("type", EventsConstants.EPM_EVENT);
         queryMap.put("daterange.property", EventsConstants.START_DATE_PROPERTY);
         queryMap.put("daterange.lowerBound", LocalDateTime.now().toString());
-        queryMap.put("orderby", "@name");
+        queryMap.put("orderby", "@" + EventsConstants.NAME_PROPERTY);
         queryMap.put("p.limit", "-1");
 
         Query query = getBuilder().createQuery(PredicateGroup.create(queryMap), session);
@@ -158,7 +160,7 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
     @Override
     public List<Node> getAllActivatedEventPages(Session session) {
         Map<String, String> queryMap = new HashMap<>();
-        queryMap.put("path", "/content");
+        queryMap.put("path", GeneralConstants.CONTENT_ROOT_PATH);
         queryMap.put("type", JcrResourceConstants.CQ_PAGE_CONTENT);
         queryMap.put("1_property", JcrResourceConstants.NT_TEMPLATE);
         queryMap.put("1_property.value", EventsConstants.EVENT_PAGE_TEMPLATE_PATH);
@@ -174,7 +176,7 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
     @Override
     public List<Node> getAllDeactivatedEventPages(Session session) {
         Map<String, String> queryMap = new HashMap<>();
-        queryMap.put("path", "/content");
+        queryMap.put("path", GeneralConstants.CONTENT_ROOT_PATH);
         queryMap.put("type", JcrResourceConstants.CQ_PAGE_CONTENT);
         queryMap.put("1_property", JcrResourceConstants.NT_TEMPLATE);
         queryMap.put("1_property.value", EventsConstants.EVENT_PAGE_TEMPLATE_PATH);
@@ -190,7 +192,7 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
     @Override
     public List<Node> getAllNeverActivatedEventPages(Session session) {
         Map<String, String> queryMap = new HashMap<>();
-        queryMap.put("path", "/content");
+        queryMap.put("path", GeneralConstants.CONTENT_ROOT_PATH);
         queryMap.put("type", JcrResourceConstants.CQ_PAGE_CONTENT);
         queryMap.put("1_property", JcrResourceConstants.NT_TEMPLATE);
         queryMap.put("1_property.value", EventsConstants.EVENT_PAGE_TEMPLATE_PATH);
@@ -206,7 +208,7 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
     @Override
     public List<Node> getAllEventPages(Session session) {
         Map<String, String> queryMap = new HashMap<>();
-        queryMap.put("path", "/content");
+        queryMap.put("path", GeneralConstants.CONTENT_ROOT_PATH);
         queryMap.put("type", JcrResourceConstants.CQ_PAGE_CONTENT);
         queryMap.put("property", JcrResourceConstants.NT_TEMPLATE);
         queryMap.put("property.value", EventsConstants.EVENT_PAGE_TEMPLATE_PATH);
@@ -297,7 +299,7 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
     @Override
     public Map<String, Integer> getAllEventPagesWithUsedEvents(Session session) {
         Map<String, String> queryMap = new HashMap<>();
-        queryMap.put("path", "/content");
+        queryMap.put("path", GeneralConstants.CONTENT_ROOT_PATH);
         queryMap.put("type", JcrConstants.NT_UNSTRUCTURED);
         queryMap.put("1_group.p.or", "true");
         queryMap.put("1_group.1_property", JcrResourceConstants.SLING_RESOURCE_TYPE_PROPERTY);
@@ -306,7 +308,7 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
         queryMap.put("1_group.2_property.value", EventsConstants.EVENT_INFO_WITH_IMAGE_RESOURCE_TYPE);
         queryMap.put("property", EventsConstants.EVENT_PROPERTY);
         queryMap.put("property.operation", "exists");
-        queryMap.put("orderby", "@event");
+        queryMap.put("orderby", "@" + EventsConstants.EVENT_PROPERTY);
         queryMap.put("orderby.sort", "desc");   // Added just for fun (practice) (:
         queryMap.put("p.limit", "-1");
 

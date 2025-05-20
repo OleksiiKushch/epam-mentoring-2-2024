@@ -17,6 +17,7 @@ public class EventsConstants {
     public static final String SITE_CONF_ROOT_PATH = GeneralConstants.CONF_ROOT_PATH + GeneralConstants.SLASH + SITE_NAME;
 
     public static final String DEFAULT_EVENTS_ROOT_NODE_PATH = SITE_CONTENT_ROOT_PATH + "/epamevents/jcr:content";
+    public static final String SITE_ETC_EVENTS_ROOT_PATH = "/etc/" + SITE_NAME + "/events";
 
     public static final String EVENT_PAGE_TEMPLATE_PATH = SITE_CONF_ROOT_PATH + "/settings/wcm/templates/event-page";
 
