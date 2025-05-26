@@ -70,19 +70,14 @@ public class DefaultTabManagerMBean extends AnnotatedStandardMBean implements Ta
 
     @Override
     public String createTag(String path, String title, String description) {
-        String result;
-
         if (StringUtils.isBlank(path)) {
-            result = String.format(REQIERED_FIELD_CANNOT_BE_BLANK_MSG, PATH_FIELD_NAME);
-            LOGGER.warn(result);
-            return result;
+            return logAndReturnWarnResultMessage(REQIERED_FIELD_CANNOT_BE_BLANK_MSG, PATH_FIELD_NAME);
         }
 
         try (ResourceResolver resourceResolver = SecurityHelper.getServiceResourceResolver(resourceResolverFactory, EventsConstants.TAG_MANAGER_SERVICE_USER)) {
             TagManager tagManager = resourceResolver.adaptTo(TagManager.class);
             if (Objects.isNull(tagManager)) {
-                LOGGER.error(CANNOT_GET_TAG_MANAGER_MSG);
-                return CANNOT_GET_TAG_MANAGER_MSG;
+                return logAndReturnErrorResultMessage(CANNOT_GET_TAG_MANAGER_MSG);
             }
 
             if (StringUtils.isEmpty(title)) {
@@ -92,222 +87,188 @@ public class DefaultTabManagerMBean extends AnnotatedStandardMBean implements Ta
 
             try {
                 tagManager.createTag(path, title, description);
-                result = String.format(SUCCESSFULLY_CREATED_TAG_MSG, path, title);
-                LOGGER.info(result);
+                return logAndReturnInfoResultMessage(SUCCESSFULLY_CREATED_TAG_MSG, path, title);
             } catch (InvalidTagFormatException exception) {
-                result = String.format(FAILED_TO_CREATE_TAG_MSG, path, title, exception.getMessage());
-                LOGGER.error(result, exception);
+                return logAndReturnExceptionWithMessage(exception, FAILED_TO_CREATE_TAG_MSG, path, title, exception.getMessage());
             }
-
-            return result;
         } catch (LoginException exception) {
-            LOGGER.error(exception.getMessage(), exception);
-            return exception.getMessage();
+            return logAndReturnExceptionMessage(exception);
         }
     }
 
     @Override
     public String deleteTag(String path) {
-        String result;
-
         if (StringUtils.isBlank(path)) {
-            result = String.format(REQIERED_FIELD_CANNOT_BE_BLANK_MSG, PATH_FIELD_NAME);
-            LOGGER.warn(result);
-            return result;
+            return logAndReturnWarnResultMessage(REQIERED_FIELD_CANNOT_BE_BLANK_MSG, PATH_FIELD_NAME);
         }
 
         try (ResourceResolver resourceResolver = SecurityHelper.getServiceResourceResolver(resourceResolverFactory, EventsConstants.TAG_MANAGER_SERVICE_USER)) {
             TagManager tagManager = resourceResolver.adaptTo(TagManager.class);
             if (Objects.isNull(tagManager)) {
-                LOGGER.error(CANNOT_GET_TAG_MANAGER_MSG);
-                return CANNOT_GET_TAG_MANAGER_MSG;
+                return logAndReturnErrorResultMessage(CANNOT_GET_TAG_MANAGER_MSG);
             }
 
             Tag tag = tagManager.resolve(path);
             if (Objects.nonNull(tag)) {
                 tagManager.deleteTag(tag);
-                result = String.format(SUCCESSFULLY_DELETED_TAG_MSG, path);
-                LOGGER.info(result);
+                return logAndReturnInfoResultMessage(SUCCESSFULLY_DELETED_TAG_MSG, path);
             } else {
-                result = String.format(TAG_NOT_FOUND_MSG, path);
-                LOGGER.warn(result);
+                return logAndReturnWarnResultMessage(TAG_NOT_FOUND_MSG, path);
             }
-
-            return result;
         } catch (LoginException exception) {
-            LOGGER.error(exception.getMessage(), exception);
-            return exception.getMessage();
+            return logAndReturnExceptionMessage(exception);
         }
     }
 
     @Override
     public String mergeTag(String path1, String path2) {
-        String result;
-
         if (StringUtils.isBlank(path1)) {
-            result = String.format(REQIERED_FIELD_CANNOT_BE_BLANK_MSG, PATH1_FIELD_NAME);
-            LOGGER.warn(result);
-            return result;
+            return logAndReturnWarnResultMessage(REQIERED_FIELD_CANNOT_BE_BLANK_MSG, PATH1_FIELD_NAME);
         }
 
         if (StringUtils.isBlank(path2)) {
-            result = String.format(REQIERED_FIELD_CANNOT_BE_BLANK_MSG, PATH2_FIELD_NAME);
-            LOGGER.warn(result);
-            return result;
+            return logAndReturnWarnResultMessage(REQIERED_FIELD_CANNOT_BE_BLANK_MSG, PATH2_FIELD_NAME);
         }
 
         try (ResourceResolver resourceResolver = SecurityHelper.getServiceResourceResolver(resourceResolverFactory, EventsConstants.TAG_MANAGER_SERVICE_USER)) {
             TagManager tagManager = resourceResolver.adaptTo(TagManager.class);
             if (Objects.isNull(tagManager)) {
-                LOGGER.error(CANNOT_GET_TAG_MANAGER_MSG);
-                return CANNOT_GET_TAG_MANAGER_MSG;
+                return logAndReturnErrorResultMessage(CANNOT_GET_TAG_MANAGER_MSG);
             }
 
             Tag tag1 = tagManager.resolve(path1);
             if (Objects.isNull(tag1)) {
-                result = String.format(TAG_NOT_FOUND_MSG, path1);
-                LOGGER.warn(result);
-                return result;
+                return logAndReturnWarnResultMessage(TAG_NOT_FOUND_MSG, path1);
             }
 
             Tag tag2 = tagManager.resolve(path2);
             if (Objects.isNull(tag2)) {
-                result = String.format(TAG_NOT_FOUND_MSG, path2);
-                LOGGER.warn(result);
-                return result;
+                return logAndReturnWarnResultMessage(TAG_NOT_FOUND_MSG, path2);
             }
 
             try {
                 tagManager.mergeTag(tag1, tag2);
-                result = String.format(SUCCESSFULLY_MERGED_TAGS_MSG, path1, path2);
-                LOGGER.info(result);
+                return logAndReturnInfoResultMessage(SUCCESSFULLY_MERGED_TAGS_MSG, path1, path2);
             } catch (TagException exception) {
-                result = String.format(FAILED_TO_MERGE_TAGS_MSG, path1, path2, exception.getMessage());
-                LOGGER.error(result, exception);
+                return logAndReturnExceptionWithMessage(exception, FAILED_TO_MERGE_TAGS_MSG, path1, path2, exception.getMessage());
             }
-
-            return result;
         } catch (LoginException exception) {
-            LOGGER.error(exception.getMessage(), exception);
-            return exception.getMessage();
+            return logAndReturnExceptionMessage(exception);
         }
     }
 
     @Override
     public String moveTag(String targetTagPath, String destinationPath) {
-        String result;
-
         if (StringUtils.isBlank(targetTagPath)) {
-            result = String.format(REQIERED_FIELD_CANNOT_BE_BLANK_MSG, TARGET_TAG_PATH_FIELD_NAME);
-            LOGGER.warn(result);
-            return result;
+            return logAndReturnWarnResultMessage(REQIERED_FIELD_CANNOT_BE_BLANK_MSG, TARGET_TAG_PATH_FIELD_NAME);
         }
 
         if (StringUtils.isBlank(destinationPath)) {
-            result = String.format(REQIERED_FIELD_CANNOT_BE_BLANK_MSG, DESTINATION_PATH_FIELD_NAME);
-            LOGGER.warn(result);
-            return result;
+            return logAndReturnWarnResultMessage(REQIERED_FIELD_CANNOT_BE_BLANK_MSG, DESTINATION_PATH_FIELD_NAME);
         }
 
         if (targetTagPath.equals(destinationPath)) {
-            LOGGER.warn(TARGET_AND_DESTINATION_MOVE_PATHES_ARE_MATCH_MSG);
-            return TARGET_AND_DESTINATION_MOVE_PATHES_ARE_MATCH_MSG;
+            return logAndReturnWarnResultMessage(TARGET_AND_DESTINATION_MOVE_PATHES_ARE_MATCH_MSG);
         }
 
         try (ResourceResolver resourceResolver = SecurityHelper.getServiceResourceResolver(resourceResolverFactory, EventsConstants.TAG_MANAGER_SERVICE_USER)) {
             TagManager tagManager = resourceResolver.adaptTo(TagManager.class);
             if (Objects.isNull(tagManager)) {
-                LOGGER.error(CANNOT_GET_TAG_MANAGER_MSG);
-                return CANNOT_GET_TAG_MANAGER_MSG;
+                return logAndReturnErrorResultMessage(CANNOT_GET_TAG_MANAGER_MSG);
             }
 
             Tag tag = tagManager.resolve(targetTagPath);
             if (Objects.isNull(tag)) {
-                result = String.format(TAG_NOT_FOUND_MSG, targetTagPath);
-                LOGGER.warn(result);
-                return result;
+                return logAndReturnWarnResultMessage(TAG_NOT_FOUND_MSG, targetTagPath);
             }
 
             try {
                 tagManager.moveTag(tag, destinationPath);
-                result = String.format(SUCCESSFULLY_MOVED_TAG_MSG, targetTagPath, destinationPath);
-                LOGGER.info(result);
+                return logAndReturnInfoResultMessage(SUCCESSFULLY_MOVED_TAG_MSG, targetTagPath, destinationPath);
             } catch (InvalidTagFormatException | TagException exception) {
-                result = String.format(FAILED_TO_MOVE_TAG_MSG, targetTagPath, destinationPath, exception.getMessage());
-                LOGGER.error(result, exception);
+                return logAndReturnExceptionWithMessage(exception, FAILED_TO_MOVE_TAG_MSG, targetTagPath, destinationPath, exception.getMessage());
             }
-
-            return result;
         } catch (LoginException exception) {
-            LOGGER.error(exception.getMessage(), exception);
-            return exception.getMessage();
+            return logAndReturnExceptionMessage(exception);
         }
     }
 
     @Override
     public String editTag(String targetTagPath, String newTitle, String newDescription) {
-        String result;
-
         if (StringUtils.isBlank(targetTagPath)) {
-            result = String.format(REQIERED_FIELD_CANNOT_BE_BLANK_MSG, TARGET_TAG_PATH_FIELD_NAME);
-            LOGGER.warn(result);
-            return result;
+            return logAndReturnWarnResultMessage(REQIERED_FIELD_CANNOT_BE_BLANK_MSG, TARGET_TAG_PATH_FIELD_NAME);
         }
 
         try (ResourceResolver resourceResolver = SecurityHelper.getServiceResourceResolver(resourceResolverFactory, EventsConstants.TAG_MANAGER_SERVICE_USER)) {
             TagManager tagManager = resourceResolver.adaptTo(TagManager.class);
             if (Objects.isNull(tagManager)) {
-                LOGGER.error(CANNOT_GET_TAG_MANAGER_MSG);
-                return CANNOT_GET_TAG_MANAGER_MSG;
+                return logAndReturnErrorResultMessage(CANNOT_GET_TAG_MANAGER_MSG);
             }
 
             Tag tag = tagManager.resolve(targetTagPath);
             if (Objects.isNull(tag)) {
-                result = String.format(TAG_NOT_FOUND_MSG, targetTagPath);
-                LOGGER.warn(result);
-                return result;
+                return logAndReturnWarnResultMessage(TAG_NOT_FOUND_MSG, targetTagPath);
             }
 
             Node tagNode = tag.adaptTo(Node.class);
             if (Objects.isNull(tagNode)) {
-                result = String.format(CANNOT_ADAPT_TAG_TO_NODE_MSG, targetTagPath);
-                LOGGER.error(result);
-                return result;
+                return logAndReturnErrorResultMessage(CANNOT_ADAPT_TAG_TO_NODE_MSG, targetTagPath);
             }
 
             try {
                 String updatedPropertiesResult = UPDATED_PROPERTIES_MSG;
-                String oldTitle = JcrUtils.getPropertyOrEmptyString(tagNode, JcrConstants.JCR_TITLE);
-                if (!oldTitle.equals(newTitle)) {
-                    tagNode.setProperty(JcrConstants.JCR_TITLE, newTitle);
-                    updatedPropertiesResult += StringUtils.SPACE +
-                            String.format(UPDATED_PROPERTY_MSG, JcrConstants.JCR_TITLE, oldTitle, newTitle);
-                }
-
-                String oldDescription = JcrUtils.getPropertyOrEmptyString(tagNode, JcrConstants.JCR_DESCRIPTION);
-                if (!oldDescription.equals(newDescription)) {
-                    tagNode.setProperty(JcrConstants.JCR_DESCRIPTION, newDescription);
-                    updatedPropertiesResult += StringUtils.SPACE +
-                            String.format(UPDATED_PROPERTY_MSG, JcrConstants.JCR_DESCRIPTION, oldDescription, newDescription);
-                }
+                updatedPropertiesResult += updatePropertyIfChanged(tagNode, JcrConstants.JCR_TITLE, newTitle);
+                updatedPropertiesResult += updatePropertyIfChanged(tagNode, JcrConstants.JCR_DESCRIPTION, newDescription);
 
                 if (UPDATED_PROPERTIES_MSG.equals(updatedPropertiesResult)) {
-                    result = String.format(NOTHING_TO_UPDATE_MSG, targetTagPath);
-                    LOGGER.warn(result);
+                    return logAndReturnWarnResultMessage(NOTHING_TO_UPDATE_MSG, targetTagPath);
                 } else {
                     tagNode.getSession().save();
-                    result = String.format(SUCCESSFULLY_EDITED_TAG_MSG, targetTagPath) + StringUtils.SPACE + updatedPropertiesResult;
-                    LOGGER.info(result);
+                    return logAndReturnInfoResultMessage(String.format(SUCCESSFULLY_EDITED_TAG_MSG, targetTagPath) + StringUtils.SPACE + updatedPropertiesResult);
                 }
             } catch (RepositoryException exception) {
-                result = String.format(FAILED_TO_EDIT_TAG_MSG, targetTagPath, exception.getMessage());
-                LOGGER.error(result, exception);
+                return logAndReturnExceptionWithMessage(exception, FAILED_TO_EDIT_TAG_MSG, targetTagPath, exception.getMessage());
             }
-
-            return result;
         } catch (LoginException exception) {
-            LOGGER.error(exception.getMessage(), exception);
-            return exception.getMessage();
+            return logAndReturnExceptionMessage(exception);
         }
+    }
+
+    private String updatePropertyIfChanged(Node node, String propertyName, String newValue) throws RepositoryException {
+        String oldValue = JcrUtils.getPropertyOrEmptyString(node, propertyName);
+        if (!oldValue.equals(newValue)) {
+            node.setProperty(propertyName, newValue);
+            return StringUtils.SPACE + String.format(UPDATED_PROPERTY_MSG, propertyName, oldValue, newValue);
+        }
+        return StringUtils.EMPTY;
+    }
+
+    private String logAndReturnInfoResultMessage(String message, Object... args) {
+        String result = String.format(message, args);
+        LOGGER.info(result);
+        return result;
+    }
+
+    private String logAndReturnWarnResultMessage(String message, Object... args) {
+        String result = String.format(message, args);
+        LOGGER.warn(result);
+        return result;
+    }
+
+    private String logAndReturnErrorResultMessage(String message, Object... args) {
+        String result = String.format(message, args);
+        LOGGER.error(result);
+        return result;
+    }
+
+    private String logAndReturnExceptionWithMessage(Exception exception, String message, Object... args) {
+        String result = String.format(message, args);
+        LOGGER.error(result, exception);
+        return result;
+    }
+
+    private String logAndReturnExceptionMessage(Exception exception) {
+        LOGGER.error(exception.getMessage(), exception);
+        return exception.getMessage();
     }
 }
