@@ -8,11 +8,13 @@ import com.day.cq.tagging.TagException;
 import com.day.cq.tagging.TagManager;
 import com.my.core.impl.constants.EventsConstants;
 import com.my.core.impl.constants.GeneralConstants;
-import com.my.core.impl.utils.JcrUtils;
 import com.my.core.impl.utils.SecurityHelper;
 import com.my.core.service.TagManagerMBean;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.sling.api.resource.LoginException;
+import org.apache.sling.api.resource.ModifiableValueMap;
+import org.apache.sling.api.resource.PersistenceException;
+import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.resource.ResourceResolver;
 import org.apache.sling.api.resource.ResourceResolverFactory;
 import org.osgi.service.component.annotations.Component;
@@ -20,8 +22,6 @@ import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.jcr.Node;
-import javax.jcr.RepositoryException;
 import javax.management.DynamicMBean;
 import javax.management.NotCompliantMBeanException;
 import java.util.Objects;
@@ -30,8 +30,7 @@ import java.util.Objects;
         service = DynamicMBean.class,
         immediate = true,
         property = {
-                // TODO: Do we need to set up the package for the interface or the implementation here?
-                "jmx.objectname=com.my.core.service:type=Tag Manager"
+                "jmx.objectname=com.my.core.service:type=TagManager"
         }
 )
 public class DefaultTabManagerMBean extends AnnotatedStandardMBean implements TagManagerMBean {
@@ -40,6 +39,7 @@ public class DefaultTabManagerMBean extends AnnotatedStandardMBean implements Ta
 
     private static final String CANNOT_GET_TAG_MANAGER_MSG = "Unable to obtain TagManager instance.";
     private static final String CANNOT_ADAPT_TAG_TO_NODE_MSG = "Unable to adapt tag to node by path: '%s'";
+    private static final String CANNOT_ADAPT_TAG_TO_RESOURCE_MSG = "Unable to adapt tag to resource by path: '%s'";
     private static final String TAG_NOT_FOUND_MSG = "Tag not found at path: '%s'";
     private static final String REQIERED_FIELD_CANNOT_BE_BLANK_MSG = "Field '%s' is a required and cannot be blank.";
     private static final String SUCCESSFULLY_CREATED_TAG_MSG = "Successfully created tag by path: '%s' (%s)";
@@ -218,23 +218,22 @@ public class DefaultTabManagerMBean extends AnnotatedStandardMBean implements Ta
                 return logAndReturnWarnResultMessage(TAG_NOT_FOUND_MSG, targetTagPath);
             }
 
-            Node tagNode = tag.adaptTo(Node.class);
-            if (Objects.isNull(tagNode)) {
-                return logAndReturnErrorResultMessage(CANNOT_ADAPT_TAG_TO_NODE_MSG, targetTagPath);
+            Resource tagResource = tag.adaptTo(Resource.class);
+            if (Objects.isNull(tagResource)) {
+                return logAndReturnErrorResultMessage(CANNOT_ADAPT_TAG_TO_RESOURCE_MSG, targetTagPath);
             }
 
             try {
                 String updatedPropertiesResult = UPDATED_PROPERTIES_MSG;
-                updatedPropertiesResult += updatePropertyIfChanged(tagNode, JcrConstants.JCR_TITLE, newTitle);
-                updatedPropertiesResult += updatePropertyIfChanged(tagNode, JcrConstants.JCR_DESCRIPTION, newDescription);
+                updatedPropertiesResult += updatePropertyIfChanged(tagResource, JcrConstants.JCR_TITLE, newTitle);
+                updatedPropertiesResult += updatePropertyIfChanged(tagResource, JcrConstants.JCR_DESCRIPTION, newDescription);
 
                 if (UPDATED_PROPERTIES_MSG.equals(updatedPropertiesResult)) {
                     return logAndReturnWarnResultMessage(NOTHING_TO_UPDATE_MSG, targetTagPath);
                 } else {
-                    tagNode.getSession().save();
                     return logAndReturnInfoResultMessage(String.format(SUCCESSFULLY_EDITED_TAG_MSG, targetTagPath) + StringUtils.SPACE + updatedPropertiesResult);
                 }
-            } catch (RepositoryException exception) {
+            } catch (PersistenceException exception) {
                 return logAndReturnExceptionWithMessage(exception, FAILED_TO_EDIT_TAG_MSG, targetTagPath, exception.getMessage());
             }
         } catch (LoginException exception) {
@@ -242,10 +241,15 @@ public class DefaultTabManagerMBean extends AnnotatedStandardMBean implements Ta
         }
     }
 
-    private String updatePropertyIfChanged(Node node, String propertyName, String newValue) throws RepositoryException {
-        String oldValue = JcrUtils.getPropertyOrEmptyString(node, propertyName);
-        if (!oldValue.equals(newValue)) {
-            node.setProperty(propertyName, newValue);
+    private String updatePropertyIfChanged(Resource resource, String propertyName, String newValue) throws PersistenceException {
+        ModifiableValueMap properties = resource.adaptTo(ModifiableValueMap.class);
+        if (Objects.isNull(properties))
+            return StringUtils.EMPTY;
+
+        String oldValue = properties.get(propertyName, StringUtils.EMPTY);
+        if (!Objects.equals(oldValue, newValue)) {
+            properties.put(propertyName, newValue);
+            resource.getResourceResolver().commit();
             return StringUtils.SPACE + String.format(UPDATED_PROPERTY_MSG, propertyName, oldValue, newValue);
         }
         return StringUtils.EMPTY;

@@ -7,14 +7,12 @@ import javax.jcr.Node;
 import javax.jcr.Property;
 import javax.jcr.RepositoryException;
 import javax.jcr.Session;
-import javax.jcr.Value;
 import javax.jcr.nodetype.NodeType;
 import javax.jcr.observation.Event;
 import java.io.File;
 import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.Map;
-import java.util.Objects;
 
 public final class JcrUtils {
 
@@ -106,18 +104,5 @@ public final class JcrUtils {
         for (NodeType mixinType : node.getMixinNodeTypes()) {
             node.removeMixin(mixinType.getName());
         }
-    }
-
-    public static String getPropertyOrEmptyString(Node node, String strProperty) throws RepositoryException {
-        ValidationUtils.notNull(node, NODE_IS_NULL_ERROR_MESSAGE);
-        Property property = node.getProperty(strProperty);
-        if (Objects.isNull(property))
-            return StringUtils.EMPTY;
-
-        Value value = property.getValue();
-        if (Objects.isNull(value))
-            return StringUtils.EMPTY;
-
-        return value.getString();
     }
 }
