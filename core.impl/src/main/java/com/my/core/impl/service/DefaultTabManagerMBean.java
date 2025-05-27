@@ -157,6 +157,14 @@ public class DefaultTabManagerMBean extends AnnotatedStandardMBean implements Ta
         }
     }
 
+    // TODO: This implementation slightly different from the one in Touch UI (localhost:4502/aem/tags).
+    //  If the destination path does not include a new tag name (i.e., it ends at a parent tag), the system will attempt to append the target tag's name as the next segment of the destination path.
+    //  Examples:
+    //  If you have the tags:
+    //  > `category-tag/subcategory1-tag/tag-name`
+    //  > `category-tag/subcategory2-tag`
+    //  and you try to move `category-tag/subcategory1-tag/tag-name` to `category-tag/subcategory2-tag`, the system will automatically append `/tag-name` to the destination path, resulting in `category-tag/subcategory2-tag/tag-name`.
+    //  Maybe also repeating this implementation and automatically adding the corresponding segment at the end of the destination path.
     @Override
     public String moveTag(String targetTagPath, String destinationPath) {
         if (StringUtils.isBlank(targetTagPath)) {
