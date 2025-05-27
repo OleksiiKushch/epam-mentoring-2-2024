@@ -1,0 +1,8 @@
+{
+  "aces": [
+    "type=allow;privileges=jcr:read,jcr:write,rep:write;path=/content/cq:tags"
+  ],
+  "ensure-immediately": "true",
+  "principalName": "tag-manager-service-user",
+  "type": "add"
+}

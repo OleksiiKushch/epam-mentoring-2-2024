@@ -2,6 +2,7 @@
   "user.mapping": [
     "epam-mentoring-2-2024.core.impl:epameventsserviceuser=epam-events-service-user",
     "epam-mentoring-2-2024.core.impl:coreserviceuser=core-service-user",
-    "epam-mentoring-2-2024.core.impl:epameventssearchserviceuser=epam-events-search-service-user"
+    "epam-mentoring-2-2024.core.impl:epameventssearchserviceuser=epam-events-search-service-user",
+    "epam-mentoring-2-2024.core.impl:tagmanagerserviceuser=tag-manager-service-user"
   ]
 }

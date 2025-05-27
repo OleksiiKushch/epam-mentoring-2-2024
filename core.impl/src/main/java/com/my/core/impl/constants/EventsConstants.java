@@ -25,6 +25,7 @@ public class EventsConstants {
     public static final String EPAM_EVENTS_SERVICE_USER_PRINCIPAL_NAME = "epam-events-service-user";
     public static final String CORE_SERVICE_USER = "coreserviceuser";
     public static final String EPAM_EVENTS_SEARCH_SERVICE_USER = "epameventssearchserviceuser";
+    public static final String TAG_MANAGER_SERVICE_USER = "tagmanagerserviceuser";
 
     public static final String EPM_EVENT = "epm:event";
 
