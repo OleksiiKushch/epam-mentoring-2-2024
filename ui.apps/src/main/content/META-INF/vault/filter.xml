@@ -7,4 +7,7 @@
     <filter root="/apps/epam-mentoring-2-2024/oak-index"/>
 
     <filter root="/apps/epm"/>
+
+    <filter root="/apps/settings/wcm" mode="update"/>
+    <filter root="/apps/settings/wcm/designs/epam-mentoring-2-2024"/>
 </workspaceFilter>

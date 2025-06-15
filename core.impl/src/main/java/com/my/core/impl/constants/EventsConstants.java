@@ -13,6 +13,8 @@ public class EventsConstants {
 
     public static final String SITE_NAME = "epam-mentoring-2-2024";
 
+    public static final String GENERAL_SERVICE_VENDOR = "EPAM Events";
+
     public static final String SITE_CONTENT_ROOT_PATH = GeneralConstants.CONTENT_ROOT_PATH + GeneralConstants.SLASH + SITE_NAME;
     public static final String SITE_CONF_ROOT_PATH = GeneralConstants.CONF_ROOT_PATH + GeneralConstants.SLASH + SITE_NAME;
 
@@ -34,6 +36,27 @@ public class EventsConstants {
     public static final String END_DATE_PROPERTY = "endDate";
     public static final String PATH_PROPERTY = "path";
     public static final String EVENT_PROPERTY = "event";
+    public static final String STATUS_PROPERTY = "status";
+
+    public static final String EMAIL_SUBJECT_PARAM = "subject";
+    public static final String EMAIL_SENDER_EMAIL_PARAM = "senderEmail";
+    public static final String EMAIL_SENDER_NAME_PARAM = "senderName";
+    public static final String EMAIL_RECIPIENT_NAME_PARAM = "recipientName";
+    public static final String EMAIL_APPROVER_EMAIL_PARAM = "approverEmail";
+    public static final String EMAIL_COMMENT_PARAM = "comment";
+    public static final String EMAIL_EVENT_PATH_PARAM = "eventPath";
+
+    public static final String EVENT_RESULT_STATUS_PROPERTY = "resultStatus";
+    public static final String EVENT_RESULT_COMMENT_PROPERTY = "resultComment";
+
+    public static final String EVENT_USER_ID_PROPERTY = "userId";
+
+    public static final String APPROVED_STATUS = "APPROVED";
+    public static final String REJECTED_STATUS = "REJECTED";
+
+    public static final String WORKFLOW_STEP_RECIPIENTS_PROPERTY = "RECIPIENTS";
+    public static final String WORKFLOW_STEP_SUBJECT_PROPERTY = "SUBJECT";
+    public static final String WORKFLOW_STEP_SENDER_ID_PROPERTY = "SENDER_ID";
 
     public static final String EPM_EVENT_NODE_PREDICATE = "epmEventNodePredicate";
 

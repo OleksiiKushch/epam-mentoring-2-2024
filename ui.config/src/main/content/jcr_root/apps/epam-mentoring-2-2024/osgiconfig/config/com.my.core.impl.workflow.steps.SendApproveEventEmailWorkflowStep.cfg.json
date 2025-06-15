@@ -1,0 +1,6 @@
+{
+  "senderEmail": "epm.events.notification@test.com",
+  "approveEventEmailSubject": "Notification: EPAM Event Modification Result Status",
+  "approvedEventEmailTemplatePath": "/etc/notification/email/epam-mentoring-2-2024/event-approved.html",
+  "rejectedEventEmailTemplatePath": "/etc/notification/email/epam-mentoring-2-2024/event-rejected.html"
+}

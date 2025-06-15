@@ -37,7 +37,7 @@
                         <filter><root>/apps</root></filter>
                         <filter><root>/apps/epam-mentoring-2-2024</root></filter>
                         <!-- Common overlay roots -->
-                                                <filter><root>/apps/sling</root></filter>
+                        <filter><root>/apps/sling</root></filter>
                         <filter><root>/apps/cq</root></filter>
                         <filter><root>/apps/dam</root></filter>
                         <filter><root>/apps/wcm</root></filter>

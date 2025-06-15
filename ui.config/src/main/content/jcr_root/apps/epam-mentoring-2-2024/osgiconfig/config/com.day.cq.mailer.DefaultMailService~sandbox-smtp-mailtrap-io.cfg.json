@@ -1,0 +1,8 @@
+{
+  "smtp.user": "6fce1571f0ed84",
+  "smtp.password": "0971346d151ff9",
+  "from.address": "epm.events.notification@test.com",
+  "smtp.host": "sandbox.smtp.mailtrap.io",
+  "smtp.port": "2525",
+  "debug.email": true
+}
