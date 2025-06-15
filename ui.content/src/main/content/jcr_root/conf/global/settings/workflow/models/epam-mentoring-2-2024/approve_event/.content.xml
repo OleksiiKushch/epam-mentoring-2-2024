@@ -3,8 +3,6 @@
           jcr:primaryType="cq:Page">
     <jcr:content
             cq:designPath="/apps/settings/wcm/designs/epam-mentoring-2-2024"
-            cq:lastModified="{Date}2025-06-15T20:09:39.837+03:00"
-            cq:lastModifiedBy="admin"
             cq:template="/libs/cq/workflow/templates/model"
             jcr:primaryType="cq:PageContent"
             jcr:title="Approve Event"
@@ -13,11 +11,7 @@
                 jcr:primaryType="nt:unstructured"
                 sling:resourceType="foundation/components/parsys">
             <participant
-                    jcr:created="{Date}2025-06-09T23:08:20.670+03:00"
-                    jcr:createdBy="admin"
                     jcr:description="Step where the admin approves or rejects the modified EPAM event."
-                    jcr:lastModified="{Date}2025-06-11T01:04:41.377+03:00"
-                    jcr:lastModifiedBy="admin"
                     jcr:primaryType="nt:unstructured"
                     jcr:title="Admin Participant"
                     sling:resourceType="cq/workflow/components/model/participant">
@@ -26,10 +20,6 @@
                         PARTICIPANT="admin"/>
             </participant>
             <or
-                    jcr:created="{Date}2025-06-10T00:02:34.107+03:00"
-                    jcr:createdBy="admin"
-                    jcr:lastModified="{Date}2025-06-10T00:02:34.107+03:00"
-                    jcr:lastModifiedBy="admin"
                     jcr:primaryType="nt:unstructured"
                     sling:resourceType="cq/workflow/components/model/or"
                     branches="2"
@@ -38,11 +28,7 @@
                         jcr:primaryType="nt:unstructured"
                         sling:resourceType="cq/flow/components/parsys">
                     <process
-                            jcr:created="{Date}2025-06-09T23:08:39.181+03:00"
-                            jcr:createdBy="admin"
                             jcr:description="Step where the APPROVED status is set for the target EPAM event."
-                            jcr:lastModified="{Date}2025-06-15T16:01:00.585+03:00"
-                            jcr:lastModifiedBy="admin"
                             jcr:primaryType="nt:unstructured"
                             jcr:title="Approve Event"
                             sling:resourceType="cq/workflow/components/model/process">
@@ -57,11 +43,7 @@
                         jcr:primaryType="nt:unstructured"
                         sling:resourceType="cq/flow/components/parsys">
                     <process
-                            jcr:created="{Date}2025-06-10T00:05:46.337+03:00"
-                            jcr:createdBy="admin"
                             jcr:description="Step where the REJECTED status is set for the target EPAM event."
-                            jcr:lastModified="{Date}2025-06-11T01:04:30.262+03:00"
-                            jcr:lastModifiedBy="admin"
                             jcr:primaryType="nt:unstructured"
                             jcr:title="Reject Event"
                             sling:resourceType="cq/workflow/components/model/process">
@@ -74,11 +56,7 @@
                 </_x0032_>
             </or>
             <sendapproveeventemai
-                    jcr:created="{Date}2025-06-15T20:08:30.748+03:00"
-                    jcr:createdBy="admin"
                     jcr:description="EPAM Events custom workflow step for sending an e-mail to the user from their profile."
-                    jcr:lastModified="{Date}2025-06-15T20:09:39.834+03:00"
-                    jcr:lastModifiedBy="admin"
                     jcr:primaryType="nt:unstructured"
                     jcr:title="Send E-mail Workflow Step"
                     sling:resourceType="epam-mentoring-2-2024/components/workflow/sendapproveeventemailworkflowstep">

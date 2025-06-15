@@ -8,8 +8,6 @@
           title="Approve Event">
     <metaData
             cq:generatingPage="/conf/global/settings/workflow/models/epam-mentoring-2-2024/approve_event/jcr:content"
-            cq:lastModified="{Long}1750007400678"
-            cq:lastModifiedBy="admin"
             jcr:primaryType="nt:unstructured"/>
     <nodes jcr:primaryType="nt:unstructured">
         <node0
