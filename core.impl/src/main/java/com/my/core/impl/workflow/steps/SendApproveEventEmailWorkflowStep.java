@@ -45,6 +45,24 @@ public class SendApproveEventEmailWorkflowStep implements WorkflowProcess {
 
     private static final String CANNOT_ADAPT_RESOURCE_RESOLVER_MSG = "Unable to adapt WorkflowSession to ResourceResolver.";
     private static final String CANNOT_ADAPT_USER_MANAGER_MSG = "Unable to adapt ResourceResolver to UserManager.";
+    private static final String INVALID_EMAIL_TEMPLATE_PATH_MSG = "Invalid email template path for result status: '{}'. Cannot send e-mail.";
+    private static final String EMPTY_EMAIL_SUBJECT_MSG = "Email subject is empty. Please check the workflow step dialog or the OSGi configuration.";
+    private static final String CANNOT_RESOLVE_SENDER_MSG = "Could not resolve the sender authorizable. Terminating the e-mail sending process.";
+    private static final String SENDER_EMAIL_IS_EMPTY_MSG = "Sender's e-mail address is empty. Terminating the e-mail sending process.";
+    private static final String SENDER_NAME_IS_EMPTY_MSG = "Sender's name is empty. Proceeding with an empty sender name.";
+    private static final String FAILED_TO_GET_APPROVER_MSG = "Failed to retrieve approver with ID '{}' due to a repository error: {}";
+    private static final String EMPTY_PAYLOAD_PATH_MSG = "Workflow payload path is empty. Cannot determine which event to process.";
+    private static final String CANNOT_FIND_RECIPIENT_MSG = "Could not find recipient with ID '{}'. Skipping this and all subsequent recipients.";
+    private static final String RECIPIENT_EMAIL_NOT_FOUND_MSG = "Recipient with ID '{}' does not have an e-mail address. Skipping this and all subsequent recipients.";
+    private static final String EMAIL_SENT_SUCCESS_MSG = "Successfully sent e-mail notification for event '{}' to '{}'.";
+    private static final String EMAIL_SEND_FAILED_MSG = "Failed to send e-mail notification for event '{}' to '{}'. Failure list: {}";
+    private static final String RECIPIENT_PROCESSING_ERROR_MSG = "A repository error occurred while processing recipients: {}";
+    private static final String SENDER_ID_NOT_SET_MSG = "Sender ID not set in workflow step dialog; using default sender from OSGi configuration: '{}'";
+    private static final String FAILED_TO_GET_SENDER_MSG = "Failed to retrieve sender authorizable with ID '{}' due to a repository error: {}";
+    private static final String FAILED_TO_GET_USER_PROPERTY_MSG = "Failed to get user property for user due to a repository error: {}";
+    private static final String CANNOT_FIND_APPROVER_FOR_EMAIL_MSG = "Cannot find approver user. Using the default value '{}' as the approver e-mail.";
+    private static final String APPROVER_EMAIL_NOT_FOUND_MSG = "Approver with ID '{}' does not have an e-mail address in their profile. Using the default value as the approver e-mail.";
+    private static final String SUBJECT_NOT_SET_MSG = "Subject not set in workflow step dialog; using value from OSGi configuration.";
 
     private static final String NO_COMMENT_MESSAGE = "No additional comments.";
 
@@ -84,31 +102,31 @@ public class SendApproveEventEmailWorkflowStep implements WorkflowProcess {
         String resultStatus = workflowMetaDataMap.get(EventsConstants.EVENT_RESULT_STATUS_PROPERTY, String.class);
         String emailTemplatePath = getEmailTemplatePath(resultStatus);
         if (StringUtils.isEmpty(emailTemplatePath)) {
-            LOGGER.error("");
+            LOGGER.error(INVALID_EMAIL_TEMPLATE_PATH_MSG, resultStatus);
             return;
         }
 
         String subject = getSubject(metaDataMap);
         if (StringUtils.isEmpty(subject)) {
-            LOGGER.error("");
+            LOGGER.error(EMPTY_EMAIL_SUBJECT_MSG);
             return;
         }
 
         Authorizable sender = getSender(metaDataMap, userManager);
         if (Objects.isNull(sender)) {
-            LOGGER.error("");
+            LOGGER.error(CANNOT_RESOLVE_SENDER_MSG);
             return;
         }
 
         String senderEmail = getUserEmail(sender);
         if (StringUtils.isEmpty(senderEmail)) {
-            LOGGER.error("");
+            LOGGER.error(SENDER_EMAIL_IS_EMPTY_MSG);
             return;
         }
 
         String senderName = getUserName(sender);
         if (StringUtils.isEmpty(senderName)) {
-            LOGGER.warn("");
+            LOGGER.warn(SENDER_NAME_IS_EMPTY_MSG);
         }
 
         String approverId = workflowMetaDataMap.get(EventsConstants.EVENT_USER_ID_PROPERTY, String.class);
@@ -116,16 +134,15 @@ public class SendApproveEventEmailWorkflowStep implements WorkflowProcess {
         try {
             approver = userManager.getAuthorizable(approverId);
         } catch (RepositoryException exception) {
-            LOGGER.error("");
+            LOGGER.error(FAILED_TO_GET_APPROVER_MSG, approverId, exception.getMessage());
             return;
         }
         String approverEmail = getApproverEmail(approver, approverId);
 
-
         String comment = getComment(workflowMetaDataMap);
         String eventPath = workItem.getWorkflowData().getPayload().toString();
         if (StringUtils.isEmpty(eventPath)) {
-            LOGGER.error("");
+            LOGGER.error(EMPTY_PAYLOAD_PATH_MSG);
             return;
         }
 
@@ -134,13 +151,13 @@ public class SendApproveEventEmailWorkflowStep implements WorkflowProcess {
             for (String recipientId : recipientIds) {
                 Authorizable recipient = userManager.getAuthorizable(recipientId);
                 if (Objects.isNull(recipient)) {
-                    LOGGER.error("");
+                    LOGGER.error(CANNOT_FIND_RECIPIENT_MSG, recipientId);
                     break;
                 }
 
                 String recipientEmail = getUserEmail(recipient);
                 if (StringUtils.isEmpty(recipientEmail)) {
-                    LOGGER.error("");
+                    LOGGER.error(RECIPIENT_EMAIL_NOT_FOUND_MSG, recipientId);
                     break;
                 }
 
@@ -158,27 +175,27 @@ public class SendApproveEventEmailWorkflowStep implements WorkflowProcess {
                 List<String> failureList = emailService.sendEmail(emailTemplatePath, emailParams, recipientEmail);
 
                 if (failureList.isEmpty()) {
-                    LOGGER.info("");
+                    LOGGER.info(EMAIL_SENT_SUCCESS_MSG, eventPath, recipientEmail);
                 } else {
-                    LOGGER.error("");
+                    LOGGER.error(EMAIL_SEND_FAILED_MSG, eventPath, recipientEmail, failureList);
                 }
             }
         } catch (RepositoryException exception) {
-            LOGGER.error("");
+            LOGGER.error(RECIPIENT_PROCESSING_ERROR_MSG, exception.getMessage());
         }
     }
 
     private Authorizable getSender(MetaDataMap metaDataMap, UserManager userManager) {
         String senderId = metaDataMap.get(EventsConstants.WORKFLOW_STEP_SENDER_ID_PROPERTY, String.class);
         if (StringUtils.isEmpty(senderId)) {
-            LOGGER.debug("");
+            LOGGER.debug(SENDER_ID_NOT_SET_MSG, senderEmail);
             senderId = senderEmail;
         }
 
         try {
             return userManager.getAuthorizable(senderId);
         } catch (RepositoryException exception) {
-            LOGGER.error("");
+            LOGGER.error(FAILED_TO_GET_SENDER_MSG, senderId, exception.getMessage());
         }
 
         return null;
@@ -190,7 +207,7 @@ public class SendApproveEventEmailWorkflowStep implements WorkflowProcess {
             String familyName = authorizable.getProperty(GeneralConstants.USER_PROFILE_FAMILY_NAME_PROPERTY)[GeneralConstants.FIRST_INDEX].getString();
             return givenName + StringUtils.SPACE + familyName;
         } catch (RepositoryException exception) {
-            LOGGER.error("");
+            LOGGER.error(FAILED_TO_GET_USER_PROPERTY_MSG, exception.getMessage());
         }
         return StringUtils.EMPTY;
     }
@@ -201,7 +218,7 @@ public class SendApproveEventEmailWorkflowStep implements WorkflowProcess {
                 return authorizable.getProperty(GeneralConstants.USER_PROFILE_EMAIL_PROPERTY)[GeneralConstants.FIRST_INDEX].getString();
             }
         } catch (RepositoryException exception) {
-            LOGGER.error("");
+            LOGGER.error(FAILED_TO_GET_USER_PROPERTY_MSG, exception.getMessage());
         }
         return StringUtils.EMPTY;
     }
@@ -209,7 +226,7 @@ public class SendApproveEventEmailWorkflowStep implements WorkflowProcess {
     private @NotNull String getSubject(MetaDataMap metaDataMap) {
         String result = metaDataMap.get(EventsConstants.WORKFLOW_STEP_SUBJECT_PROPERTY, String.class);
         if (StringUtils.isEmpty(result)) {
-            LOGGER.debug("Subject not set in workflow step dialog; using value from OSGi configuration.");
+            LOGGER.debug(SUBJECT_NOT_SET_MSG);
             return approveEventEmailSubject;
         }
         return result;
@@ -235,13 +252,13 @@ public class SendApproveEventEmailWorkflowStep implements WorkflowProcess {
 
     private @NotNull String getApproverEmail(Authorizable approver, String defaultValue) {
         if (Objects.isNull(approver)) {
-            LOGGER.warn("");
+            LOGGER.warn(CANNOT_FIND_APPROVER_FOR_EMAIL_MSG, defaultValue);
             return defaultValue;
         }
 
         String result = getUserEmail(approver);
         if (StringUtils.isEmpty(result)) {
-            LOGGER.warn("");
+            LOGGER.warn(APPROVER_EMAIL_NOT_FOUND_MSG, defaultValue);
             return defaultValue;
         }
 
