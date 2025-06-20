@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0" xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
+    jcr:primaryType="nt:unstructured"
+    jcr:title="Send E-mail Workflow Step"
+    sling:resourceType="cq/gui/components/authoring/dialog">
+    <content
+            jcr:primaryType="nt:unstructured"
+            sling:resourceType="granite/ui/components/coral/foundation/tabs">
+        <items jcr:primaryType="nt:unstructured">
+            <common
+                    cq:hideOnEdit="true"
+                    jcr:primaryType="nt:unstructured"
+                    jcr:title="Common"
+                    sling:resourceType="granite/ui/components/coral/foundation/fixedcolumns"/>
+            <process
+                    cq:hideOnEdit="true"
+                    jcr:primaryType="nt:unstructured"
+                    jcr:title="Process"
+                    sling:resourceType="granite/ui/components/coral/foundation/fixedcolumns"/>
+            <processcommon
+                    jcr:primaryType="nt:unstructured"
+                    jcr:title="Common"
+                    sling:resourceType="granite/ui/components/coral/foundation/fixedcolumns">
+                <items jcr:primaryType="nt:unstructured">
+                    <column
+                            jcr:primaryType="nt:unstructured"
+                            sling:resourceType="granite/ui/components/coral/foundation/container">
+                        <items jcr:primaryType="nt:unstructured">
+                            <basic
+                                    jcr:primaryType="nt:unstructured"
+                                    sling:resourceType="granite/ui/components/coral/foundation/form/fieldset">
+                                <items jcr:primaryType="nt:unstructured">
+                                    <title
+                                            jcr:primaryType="nt:unstructured"
+                                            sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+                                            fieldLabel="Title"
+                                            value="Send E-mail Workflow Step"
+                                            name="./jcr:title"/>
+                                    <description
+                                            jcr:primaryType="nt:unstructured"
+                                            sling:resourceType="granite/ui/components/coral/foundation/form/textarea"
+                                            fieldLabel="Description"
+                                            value="EPAM Events custom workflow step for sending an e-mail to the user from their profile."
+                                            name="./jcr:description"/>
+                                </items>
+                            </basic>
+                            <advanced
+                                    jcr:primaryType="nt:unstructured"
+                                    jcr:title="Advanced Settings"
+                                    sling:resourceType="granite/ui/components/coral/foundation/form/fieldset">
+                                <items jcr:primaryType="nt:unstructured">
+                                    <advance
+                                            jcr:primaryType="nt:unstructured"
+                                            sling:resourceType="granite/ui/components/coral/foundation/form/checkbox"
+                                            text="Handler Advance"
+                                            fieldDescription="Check if your handler will advance to the next step."
+                                            value="true"
+                                            uncheckedValue="false"
+                                            name="./metaData/PROCESS_AUTO_ADVANCE"/>
+                                </items>
+                            </advanced>
+                        </items>
+                    </column>
+                </items>
+            </processcommon>
+            <processargs
+                    jcr:primaryType="nt:unstructured"
+                    jcr:title="Arguments"
+                    sling:resourceType="granite/ui/components/coral/foundation/fixedcolumns">
+                <items jcr:primaryType="nt:unstructured">
+                    <column
+                            jcr:primaryType="nt:unstructured"
+                            sling:resourceType="granite/ui/components/coral/foundation/container">
+                        <items jcr:primaryType="nt:unstructured">
+                            <arguments
+                                    jcr:primaryType="nt:unstructured"
+                                    jcr:title="Process Arguments"
+                                    sling:resourceType="granite/ui/components/coral/foundation/form/fieldset">
+                                <items jcr:primaryType="nt:unstructured">
+                                    <subject
+                                            jcr:primaryType="nt:unstructured"
+                                            sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+                                            fieldLabel="Subject"
+                                            fieldDescription="Enter the subject line for the email notification. This will appear as the subject in the recipient's inbox. By default (if it's empty), the value from the OSGi configuration will be taken."
+                                            value="Notification: EPAM Event Modification Result Status"
+                                            name="./metaData/SUBJECT"/>
+                                </items>
+                            </arguments>
+                            <users
+                                    jcr:primaryType="nt:unstructured"
+                                    jcr:title="Process Users"
+                                    sling:resourceType="granite/ui/components/coral/foundation/form/fieldset">
+                                <items jcr:primaryType="nt:unstructured">
+                                    <senderId
+                                            jcr:primaryType="cq:Widget"
+                                            sling:resourceType="granite/ui/components/coral/foundation/authorizable/autocomplete"
+                                            selector="user"
+                                            serviceUserFilter="exclude"
+                                            forceSelection="{Boolean}true"
+                                            fieldLabel="Sender"
+                                            fieldDescription="Select the user on whose behalf the email should be sent. By default (if it's empty), the value from the OSGi configuration will be taken."
+                                            value="epm-events-notification"
+                                            name="./metaData/SENDER_ID"/>
+                                    <recipients
+                                            jcr:primaryType="cq:Widget"
+                                            sling:resourceType="granite/ui/components/coral/foundation/authorizable/autocomplete"
+                                            selector="user"
+                                            serviceUserFilter="exclude"
+                                            forceSelection="{Boolean}true"
+                                            required="{Boolean}true"
+                                            allowBlank="{Boolean}false"
+                                            multiple="{Boolean}true"
+                                            fieldLabel="Recipients"
+                                            fieldDescription="Select users who will receive the email."
+                                            name="./metaData/RECIPIENTS"/>
+                                </items>
+                            </users>
+                        </items>
+                    </column>
+                </items>
+            </processargs>
+        </items>
+    </content>
+</jcr:root>

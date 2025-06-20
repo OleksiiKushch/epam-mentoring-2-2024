@@ -1,0 +1,5 @@
+{
+  "scripts": [
+    "create path /home/users/epam-mentoring-2-2024(rep:AuthorizableFolder mixin mix:lockable,rep:AccessControllable)"
+  ]
+}
