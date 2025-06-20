@@ -7,7 +7,7 @@
           disabledFeatures="[]"
           enabled="{Boolean}true"
           eventType="{Long}16"
-          excludeList=""
+          excludeList="event-user-data:changedByWorkflowProcess"
           features="[]"
           glob="/content/epam-mentoring-2-2024"
           nodetype="epm:event"

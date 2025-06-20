@@ -158,6 +158,7 @@ class DefaultEventsServiceTest {
         when(completedEventResource.adaptTo(Event.class)).thenReturn(completedEvent);
         when(completedEvent.getEndDate()).thenReturn(NOW_DATE);
         when(eventsRootNode.getChildren()).thenReturn(events);
+        when(completedEvent.getStatus()).thenReturn(EventsConstants.APPROVED_STATUS);
 
         List<Event> actualResult = testInstance.getCurrentEvents(NOW);
 
@@ -189,6 +190,7 @@ class DefaultEventsServiceTest {
         when(notCompletedEventResource.adaptTo(Event.class)).thenReturn(notCompletedEvent);
         when(notCompletedEvent.getEndDate()).thenReturn(null);
         when(eventsRootNode.getChildren()).thenReturn(events);
+        when(notCompletedEvent.getStatus()).thenReturn(EventsConstants.APPROVED_STATUS);
 
         List<Event> actualResult = testInstance.getCurrentEvents(NOW);
 
@@ -228,6 +230,38 @@ class DefaultEventsServiceTest {
         assertEquals(LOGIN_EXCEPTION_ERROR_MESSAGE, exception.getMessage());
     }
 
+    @Test
+    public void shouldNotReturnEvent_whenStatusIsRejected() throws LoginException {
+        when(resourceResolverFactory.getServiceResourceResolver(anyMap())).thenReturn(resourceResolver);
+        when(eventsConfiguration.getRootPath()).thenReturn(EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH);
+        when(resourceResolver.getResource(EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH)).thenReturn(eventsRootNode);
+        events = List.of(notCompletedEventResource);
+        when(notCompletedEventResource.adaptTo(Event.class)).thenReturn(notCompletedEvent);
+        when(eventsRootNode.getChildren()).thenReturn(events);
+        when(notCompletedEvent.getStatus()).thenReturn(EventsConstants.REJECTED_STATUS);
+
+        List<Event> actualResult = testInstance.getCurrentEvents(NOW);
+
+        assertNotNull(actualResult);
+        assertFalse(actualResult.contains(notCompletedEvent));
+    }
+
+    @Test
+    public void shouldNotReturnEvent_whenStatusIsNull() throws LoginException {
+        when(resourceResolverFactory.getServiceResourceResolver(anyMap())).thenReturn(resourceResolver);
+        when(eventsConfiguration.getRootPath()).thenReturn(EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH);
+        when(resourceResolver.getResource(EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH)).thenReturn(eventsRootNode);
+        events = List.of(notCompletedEventResource);
+        when(notCompletedEventResource.adaptTo(Event.class)).thenReturn(notCompletedEvent);
+        when(eventsRootNode.getChildren()).thenReturn(events);
+        when(notCompletedEvent.getStatus()).thenReturn(null);
+
+        List<Event> actualResult = testInstance.getCurrentEvents(NOW);
+
+        assertNotNull(actualResult);
+        assertFalse(actualResult.contains(notCompletedEvent));
+    }
+
     private void prepareHappyPath() throws LoginException {
         when(resourceResolverFactory.getServiceResourceResolver(anyMap())).thenReturn(resourceResolver);
         when(eventsConfiguration.getRootPath()).thenReturn(EventsConstants.DEFAULT_EVENTS_ROOT_NODE_PATH);
@@ -236,5 +270,7 @@ class DefaultEventsServiceTest {
         when(completedEventResource.adaptTo(Event.class)).thenReturn(completedEvent);
         when(notCompletedEventResource.adaptTo(Event.class)).thenReturn(notCompletedEvent);
         when(eventsRootNode.getChildren()).thenReturn(events);
+        when(completedEvent.getStatus()).thenReturn(EventsConstants.APPROVED_STATUS);
+        when(notCompletedEvent.getStatus()).thenReturn(EventsConstants.APPROVED_STATUS);
     }
 }

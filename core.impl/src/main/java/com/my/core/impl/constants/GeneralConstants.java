@@ -28,8 +28,6 @@ public class GeneralConstants {
 
     public static final String WORKFLOW_JCR_PATH_PAYLOAD_TYPE = "JCR_PATH";
 
-    public static final String STRING_PROPERTY_TYPE = "string"; // TODO: Remove this and use `String.class` instead.
-
     public static final String ACS_ENSURE_SERVICE_USER_CLASS_NAME = "com.adobe.acs.commons.users.impl.EnsureServiceUser";
     public static final String ACES_ACS_ENSURE_SERVICE_USER_CONFIG_ATTR = "aces";
     public static final String PRINCIPAL_NAME_ACS_ENSURE_SERVICE_USER_CONFIG_ATTR = "principalName";

@@ -68,15 +68,11 @@ public class ApproveEventWorkflowProcess implements WorkflowProcess {
             return;
         }
 
-        String result = metaDataMap.get(GeneralConstants.WORKFLOW_PROCESS_ARGUMENTS_PROPERTY, GeneralConstants.STRING_PROPERTY_TYPE);
+        String result = metaDataMap.get(GeneralConstants.WORKFLOW_PROCESS_ARGUMENTS_PROPERTY, String.class);
         if (EventsConstants.APPROVED_STATUS.equals(result) || EventsConstants.REJECTED_STATUS.equals(result)) {
             properties.put(EventsConstants.STATUS_PROPERTY, result);
             MetaDataMap workflowMetaDataMap = workItem.getWorkflowData().getMetaDataMap();
             workflowMetaDataMap.put(EventsConstants.EVENT_RESULT_STATUS_PROPERTY, result);
-            // TODO: It is not necessary to save this and you can get the comment as follows (via `workItem`):
-            //  `workItem.getMetaDataMap().get("comment", String.class);`
-            String resultComment = workItem.getMetaDataMap().get(GeneralConstants.WORKFLOW_STEP_COMMENT_PROPERTY, String.class);
-            workflowMetaDataMap.put(EventsConstants.EVENT_RESULT_COMMENT_PROPERTY, resultComment);
         } else {
             LOGGER.error(INVALID_WORKFLOW_ARGUMENT_MSG, EventsConstants.APPROVED_STATUS, EventsConstants.REJECTED_STATUS, result);
             return;

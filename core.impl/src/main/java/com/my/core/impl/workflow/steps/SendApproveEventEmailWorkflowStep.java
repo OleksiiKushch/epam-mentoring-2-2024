@@ -139,7 +139,7 @@ public class SendApproveEventEmailWorkflowStep implements WorkflowProcess {
         }
         String approverEmail = getApproverEmail(approver, approverId);
 
-        String comment = getComment(workflowMetaDataMap);
+        String comment = getComment(workItem);
         String eventPath = workItem.getWorkflowData().getPayload().toString();
         if (StringUtils.isEmpty(eventPath)) {
             LOGGER.error(EMPTY_PAYLOAD_PATH_MSG);
@@ -242,8 +242,8 @@ public class SendApproveEventEmailWorkflowStep implements WorkflowProcess {
         }
     }
 
-    private @NotNull String getComment(MetaDataMap workflowMetaDataMap) {
-        String result = workflowMetaDataMap.get(EventsConstants.EVENT_RESULT_COMMENT_PROPERTY, String.class);
+    private @NotNull String getComment(WorkItem workItem) {
+        String result = workItem.getMetaDataMap().get(GeneralConstants.WORKFLOW_STEP_COMMENT_PROPERTY, String.class);
         if (StringUtils.isEmpty(result)) {
             return NO_COMMENT_MESSAGE;
         }
