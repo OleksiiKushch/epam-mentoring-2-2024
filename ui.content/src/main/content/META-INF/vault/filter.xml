@@ -1,9 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <workspaceFilter version="1.0">
+    <filter root="/conf" mode="update"/>
+    <filter root="/conf/global/settings/workflow/launcher/config/epam-mentoring-2-2024"/>
+    <filter root="/conf/global/settings/workflow/models/epam-mentoring-2-2024"/>
     <filter root="/conf/epam-mentoring-2-2024"/>
+
     <filter root="/content/epam-mentoring-2-2024"/>
 
+    <filter root="/var" mode="update"/>
+    <filter root="/var/workflow/models/epam-mentoring-2-2024"/>
+
+    <filter root="/etc/notification/email/epam-mentoring-2-2024"/>
+
     <!-- Oak indexes that are deployed using the classic (more common) approach (under the path in the codebase and filter). -->
+    <filter root="/oak:index" mode="update"/>
     <filter root="/oak:index/eventInfoEventLucene"/>
     <filter root="/oak:index/epmEventName"/>
 </workspaceFilter>

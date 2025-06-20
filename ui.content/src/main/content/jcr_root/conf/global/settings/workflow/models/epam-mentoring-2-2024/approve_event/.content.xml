@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0" xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
+          jcr:primaryType="cq:Page">
+    <jcr:content
+            cq:designPath="/apps/settings/wcm/designs/epam-mentoring-2-2024"
+            cq:template="/libs/cq/workflow/templates/model"
+            jcr:primaryType="cq:PageContent"
+            jcr:title="Approve Event"
+            sling:resourceType="cq/workflow/components/pages/model">
+        <flow
+                jcr:primaryType="nt:unstructured"
+                sling:resourceType="foundation/components/parsys">
+            <participant
+                    jcr:description="Step where the admin approves or rejects the modified EPAM event."
+                    jcr:primaryType="nt:unstructured"
+                    jcr:title="Admin Participant"
+                    sling:resourceType="cq/workflow/components/model/participant">
+                <metaData
+                        jcr:primaryType="nt:unstructured"
+                        PARTICIPANT="admin"/>
+            </participant>
+            <or
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="cq/workflow/components/model/or"
+                    branches="2"
+                    orSplit="true">
+                <_x0031_
+                        jcr:primaryType="nt:unstructured"
+                        sling:resourceType="cq/flow/components/parsys">
+                    <process
+                            jcr:description="Step where the APPROVED status is set for the target EPAM event."
+                            jcr:primaryType="nt:unstructured"
+                            jcr:title="Approve Event"
+                            sling:resourceType="cq/workflow/components/model/process">
+                        <metaData
+                                jcr:primaryType="nt:unstructured"
+                                PROCESS="com.my.core.impl.workflow.steps.ApproveEventWorkflowProcess"
+                                PROCESS_ARGS="APPROVED"
+                                PROCESS_AUTO_ADVANCE="true"/>
+                    </process>
+                </_x0031_>
+                <_x0032_
+                        jcr:primaryType="nt:unstructured"
+                        sling:resourceType="cq/flow/components/parsys">
+                    <process
+                            jcr:description="Step where the REJECTED status is set for the target EPAM event."
+                            jcr:primaryType="nt:unstructured"
+                            jcr:title="Reject Event"
+                            sling:resourceType="cq/workflow/components/model/process">
+                        <metaData
+                                jcr:primaryType="nt:unstructured"
+                                PROCESS="com.my.core.impl.workflow.steps.ApproveEventWorkflowProcess"
+                                PROCESS_ARGS="REJECTED"
+                                PROCESS_AUTO_ADVANCE="true"/>
+                    </process>
+                </_x0032_>
+            </or>
+            <sendapproveeventemai
+                    jcr:description="EPAM Events custom workflow step for sending an e-mail to the user from their profile."
+                    jcr:primaryType="nt:unstructured"
+                    jcr:title="Send E-mail Workflow Step"
+                    sling:resourceType="epam-mentoring-2-2024/components/workflow/sendapproveeventemailworkflowstep">
+                <metaData
+                        jcr:primaryType="nt:unstructured"
+                        PROCESS="com.my.core.impl.workflow.steps.SendApproveEventEmailWorkflowStep"
+                        PROCESS_AUTO_ADVANCE="true"
+                        RECIPIENTS="[test-user-1,test-user-2,test-user-3]"
+                        SENDER_ID="epm-events-notification"
+                        SUBJECT="Notification: EPAM Event Modification Result Status"/>
+            </sendapproveeventemai>
+        </flow>
+    </jcr:content>
+</jcr:root>

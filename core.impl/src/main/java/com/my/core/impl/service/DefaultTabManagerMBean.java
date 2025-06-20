@@ -38,7 +38,6 @@ public class DefaultTabManagerMBean extends AnnotatedStandardMBean implements Ta
     private static final Logger LOGGER = LoggerFactory.getLogger(DefaultTabManagerMBean.class);
 
     private static final String CANNOT_GET_TAG_MANAGER_MSG = "Unable to obtain TagManager instance.";
-    private static final String CANNOT_ADAPT_TAG_TO_NODE_MSG = "Unable to adapt tag to node by path: '%s'";
     private static final String CANNOT_ADAPT_TAG_TO_RESOURCE_MSG = "Unable to adapt tag to resource by path: '%s'";
     private static final String TAG_NOT_FOUND_MSG = "Tag not found at path: '%s'";
     private static final String REQIERED_FIELD_CANNOT_BE_BLANK_MSG = "Field '%s' is a required and cannot be blank.";

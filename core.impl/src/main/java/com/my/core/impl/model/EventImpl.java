@@ -7,6 +7,7 @@ import com.my.core.impl.constants.GeneralConstants;
 import com.my.core.model.Event;
 import org.apache.sling.api.resource.Resource;
 import org.apache.sling.models.annotations.Model;
+import org.apache.sling.models.annotations.injectorspecific.InjectionStrategy;
 import org.apache.sling.models.annotations.injectorspecific.ValueMapValue;
 
 import java.util.Date;
@@ -22,6 +23,9 @@ public class EventImpl implements Event {
 
     @ValueMapValue
     private Date endDate;
+
+    @ValueMapValue (injectionStrategy = InjectionStrategy.OPTIONAL)
+    private String status;
 
     private final String link;
 
@@ -55,5 +59,10 @@ public class EventImpl implements Event {
     @JsonIgnore
     public String getDateFormat() {
         return EventsConstants.EVENT_DATE_FROMAT;
+    }
+
+    @Override
+    public String getStatus() {
+        return status;
     }
 }

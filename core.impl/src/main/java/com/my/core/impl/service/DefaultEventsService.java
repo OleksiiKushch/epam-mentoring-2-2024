@@ -59,6 +59,7 @@ public class DefaultEventsService implements EventsService {
                     .map(rootNode -> GeneralUtils.toStream(rootNode.getChildren())
                             .map(resource -> resource.adaptTo(Event.class))
                             .filter(Objects::nonNull)
+                            .filter(event -> EventsConstants.APPROVED_STATUS.equals(event.getStatus()))
                             .filter(event -> Objects.isNull(event.getEndDate()) ||
                                     now.isBefore(GeneralUtils.toLocalDateTime(event.getEndDate())))
                             .collect(Collectors.toList())
