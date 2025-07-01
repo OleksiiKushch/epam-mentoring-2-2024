@@ -10,6 +10,10 @@
     <filter root="/var" mode="update"/>
     <filter root="/var/workflow/models/epam-mentoring-2-2024"/>
 
+    <filter root="/etc/replication/agents.author/publish"/>
+    <filter root="/etc/replication/agents.author/publish_reverse"/>
+    <filter root="/etc/replication/agents.publish/flush"/>
+    <filter root="/etc/replication/agents.publish/outbox"/>
     <filter root="/etc/notification/email/epam-mentoring-2-2024"/>
 
     <!-- Oak indexes that are deployed using the classic (more common) approach (under the path in the codebase and filter). -->

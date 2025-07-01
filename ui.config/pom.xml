@@ -57,6 +57,14 @@
                             <artifactId>epam-mentoring-2-2024.ui.apps.structure</artifactId>
                         </repositoryStructurePackage>
                     </repositoryStructurePackages>
+                    <embeddeds>Add commentMore actions
+                        <embedded>
+                            <groupId>org.apache.sling</groupId>
+                            <artifactId>org.apache.sling.dynamic-include</artifactId>
+                            <type>jar</type>
+                            <target>/apps/epam-mentoring-2-2024-packages/application/install</target>
+                        </embedded>
+                    </embeddeds>
                 </configuration>
             </plugin>
             <plugin>
