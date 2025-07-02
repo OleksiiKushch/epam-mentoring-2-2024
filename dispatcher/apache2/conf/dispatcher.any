@@ -74,26 +74,22 @@
     /filter
       {
       # Deny everything first and then allow specific entries
-      /0001 { /type "allow" /glob "*" }
-      
+      /0001 { /type "deny" /glob "*" }
+
       # Open consoles
 #     /0011 { /type "allow" /url "/admin/*"  }  # allow servlet engine admin
 #     /0012 { /type "allow" /url "/crx/*"    }  # allow content repository
 #     /0013 { /type "allow" /url "/system/*" }  # allow OSGi console
 
-      # Disable an access to CRXDE and /system requests.
-      /0014 { /type "deny" /url "/crx/de/*" }
-      /0015 { /type "deny" /url "/system/*" }
-
       # Allow non-public content directories
 #     /0021 { /type "allow" /url "/apps/*"   }  # allow apps access
 #     /0022 { /type "allow" /url "/bin/*"    }
       /0023 { /type "allow" /url "/content*" }  # disable this rule to allow mapped content only
-      
-#     /0024 { /type "allow" /url "/libs/*"   }
-#     /0025 { /type "deny"  /url "/libs/shindig/proxy*" } # if you enable /libs close access to proxy
 
-#     /0026 { /type "allow" /url "/home/*"   }
+      /0024 { /type "allow" /url "/libs/*"   }
+      /0025 { /type "deny"  /url "/libs/shindig/proxy*" } # if you enable /libs close access to proxy
+
+      /0026 { /type "allow" /url "/home/*"   }
 #     /0027 { /type "allow" /url "/tmp/*"    }
 #     /0028 { /type "allow" /url "/var/*"    }
 
@@ -139,7 +135,7 @@
       # document root of the webserver. When an activation request for some 
       # page is received, only files within the same subtree are affected 
       # by the invalidation.
-      /statfileslevel "0"
+      /statfileslevel "3"
       
       # Flag indicating whether to cache responses to requests that contain
       # authorization information.

@@ -101,5 +101,3 @@ node/
 # Tests
 coverage/
 reports/
-
-!ui.config/src/main/content/jcr_root/apps/epam-mentoring-2-2024-packages/application/install/*.jar

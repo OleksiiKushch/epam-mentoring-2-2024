@@ -57,7 +57,7 @@
                             <artifactId>epam-mentoring-2-2024.ui.apps.structure</artifactId>
                         </repositoryStructurePackage>
                     </repositoryStructurePackages>
-                    <embeddeds>Add commentMore actions
+                    <embeddeds>
                         <embedded>
                             <groupId>org.apache.sling</groupId>
                             <artifactId>org.apache.sling.dynamic-include</artifactId>
@@ -80,6 +80,13 @@
             <artifactId>epam-mentoring-2-2024.ui.apps.structure</artifactId>
             <version>${project.version}</version>
             <type>zip</type>
+        </dependency>
+
+        <dependency>
+            <groupId>org.apache.sling</groupId>
+            <artifactId>org.apache.sling.dynamic-include</artifactId>
+            <version>3.3.2</version>
+            <scope>provided</scope>
         </dependency>
     </dependencies>
 </project>
