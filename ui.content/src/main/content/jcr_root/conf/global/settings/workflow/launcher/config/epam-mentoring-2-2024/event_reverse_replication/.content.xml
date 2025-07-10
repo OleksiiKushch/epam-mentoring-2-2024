@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jcr:root xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0"
+          jcr:primaryType="cq:WorkflowLauncher"
+          jcr:mixinTypes="{Name}[cq:ReplicationStatus]"
+          condition=""
+          conditions="[]"
+          description="Launch when an EPAM event node is modified (updated or created)."
+          disabledFeatures="[]"
+          enabled="{Boolean}true"
+          eventType="{Long}16"
+          excludeList="event-user-data:changedByWorkflowProcess"
+          features="[]"
+          glob="/content/epam-mentoring-2-2024/epamevents/"
+          nodetype="epm:event"
+          runModes="publish"
+          workflow="/var/workflow/models/reverse_replication"/>
