@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0" xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:nt="http://www.jcp.org/jcr/nt/1.0" xmlns:rep="internal"
+          jcr:primaryType="cq:Page">
+    <jcr:content
+            jcr:primaryType="nt:unstructured"
+            jcr:mixinTypes="{Name}[cq:ReplicationStatus]"
+            sling:resourceType="cq/replication/components/agent"
+            cq:template="/libs/cq/replication/templates/agent"
+            ssl="default"
+            enabled="{Boolean}true"
+            noVersioning="{Boolean}true"
+            transportUri="repo://var/replication/outbox"
+            triggerDistribute="{Boolean}true"
+            triggerSpecific="{Boolean}true"
+            serializationType="durbo"
+            logLevel="error"
+            jcr:description="Agents that stores reverse replicated content in the outbox."
+            jcr:title="Reverse Replication"/>
+    <rep:policy/>
+</jcr:root>

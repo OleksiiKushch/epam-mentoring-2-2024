@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0" xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:nt="http://www.jcp.org/jcr/nt/1.0" xmlns:rep="internal"
+          jcr:mixinTypes="[rep:AccessControllable]"
+          jcr:primaryType="cq:Page">
+    <jcr:content
+            jcr:primaryType="nt:unstructured"
+            jcr:mixinTypes="{Name}[cq:ReplicationStatus]"
+            sling:resourceType="cq/replication/components/agent"
+            cq:template="/libs/cq/replication/templates/agent"
+            cq:name="flush"
+            ssl="default"
+            enabled="{Boolean}true"
+            noVersioning="{Boolean}true"
+            protocolHTTPHeaders="[CQ-Action:{action},CQ-Handle:{path},CQ-Path: {path}]"
+            protocolHTTPMethod="GET"
+            retryDelay="60000"
+            serializationType="flush"
+            transportUri="http://localhost:80/dispatcher/invalidate.cache"
+            triggerReceive="{Boolean}true"
+            triggerSpecific="{Boolean}true"
+            logLevel="error"
+            jcr:description="Example agent that is triggered on modification and sends flush requests to the dispatcher."
+            jcr:title="Dispatcher Flush"/>
+    <rep:policy/>
+</jcr:root>
