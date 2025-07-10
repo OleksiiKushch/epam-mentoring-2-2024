@@ -135,11 +135,11 @@
       # document root of the webserver. When an activation request for some 
       # page is received, only files within the same subtree are affected 
       # by the invalidation.
-      /statfileslevel "3"
+      /statfileslevel "4"
       
       # Flag indicating whether to cache responses to requests that contain
       # authorization information.
-      #/allowAuthorized "0"
+      /allowAuthorized "1"
       
       # Flag indicating whether the dispatcher should serve stale content if
       # no remote server is available.
