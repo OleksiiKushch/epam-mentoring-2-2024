@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jcr:root xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0"
+          jcr:primaryType="cq:RolloutConfig"
+          cq:trigger="rollout"
+          jcr:description="A custom rollout config which upon rollout update text containing property in Text component with some text (i.e. original text + ‘Please check the copy’)."
+          jcr:title="Update Text Rollout Config">
+    <editProperties
+            jcr:primaryType="cq:LiveSyncAction"
+            editMap="text#^(.*)()$#$1 Please check the copy."
+            enabled="true"/>
+</jcr:root>
