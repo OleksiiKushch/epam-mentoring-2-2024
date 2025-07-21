@@ -1,5 +1,40 @@
 {
   "scripts": [
-    "create path /home/users/epam-mentoring-2-2024(rep:AuthorizableFolder mixin mix:lockable,rep:AccessControllable)"
+    "create path /home/groups/epam-mentoring-2-2024(rep:AuthorizableFolder mixin rep:AccessControllable)",
+
+    "create group mentoring-authors with path /home/groups/epam-mentoring-2-2024",
+    "create group mentoring-authors-en with path /home/groups/epam-mentoring-2-2024",
+    "create group mentoring-authors-ca with path /home/groups/epam-mentoring-2-2024",
+    "create group mentoring-superauthors with path /home/groups/epam-mentoring-2-2024",
+
+    "add mentoring-authors to group contributor",
+    "add mentoring-authors-en,mentoring-authors-ca,mentoring-superauthors to group mentoring-authors",
+
+    "create path /home/users/epam-mentoring-2-2024(rep:AuthorizableFolder mixin mix:lockable,rep:AccessControllable)",
+
+    "create user authorEn with path /home/users/epam-mentoring-2-2024 with password 123",
+    "add authorEn to group mentoring-authors-en",
+
+    "create user authorCa with path /home/users/epam-mentoring-2-2024 with password 123",
+    "add authorCa to group mentoring-authors-ca",
+
+    "create user superAuthor with path /home/users/epam-mentoring-2-2024 with password 123",
+    "add superAuthor to group mentoring-superauthors",
+
+    "set ACL on /content/epam-mentoring-2-2024/en\n\tallow rep:write,jcr:versionManagement,jcr:lockManagement,crx:replicate for mentoring-authors-en\nend",
+    "set ACL on /content/epam-mentoring-2-2024/en-gb\n\tallow rep:write,jcr:versionManagement,jcr:lockManagement,crx:replicate for mentoring-authors-en\nend",
+    "set ACL on /content/epam-mentoring-2-2024/ca\n\tdeny jcr:read for mentoring-authors-en\nend",
+    "set ACL on /content/epam-mentoring-2-2024/ca-fr\n\tdeny jcr:read for mentoring-authors-en\nend",
+
+    "set ACL on /content/epam-mentoring-2-2024/ca\n\tallow rep:write,jcr:versionManagement,jcr:lockManagement,crx:replicate for mentoring-authors-ca\nend",
+    "set ACL on /content/epam-mentoring-2-2024/ca-fr\n\tallow rep:write,jcr:versionManagement,jcr:lockManagement,crx:replicate for mentoring-authors-ca\nend",
+    "set ACL on /content/epam-mentoring-2-2024/en\n\tdeny jcr:read for mentoring-authors-ca\nend",
+    "set ACL on /content/epam-mentoring-2-2024/en-gb\n\tdeny jcr:read for mentoring-authors-ca\nend",
+
+    "set ACL on /content/epam-mentoring-2-2024/en\n\tallow rep:write,jcr:versionManagement,jcr:lockManagement,crx:replicate for mentoring-superauthors\nend",
+    "set ACL on /content/epam-mentoring-2-2024/en-gb\n\tallow rep:write,jcr:versionManagement,jcr:lockManagement,crx:replicate for mentoring-superauthors\nend",
+    "set ACL on /content/epam-mentoring-2-2024/ca\n\tallow rep:write,jcr:versionManagement,jcr:lockManagement,crx:replicate for mentoring-superauthors\nend",
+    "set ACL on /content/epam-mentoring-2-2024/ca-fr\n\tallow rep:write,jcr:versionManagement,jcr:lockManagement,crx:replicate for mentoring-superauthors\nend",
+    "set ACL on /content/epam-mentoring-2-2024\n\tallow jcr:removeChildNodes for mentoring-superauthors\nend"
   ]
 }
