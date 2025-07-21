@@ -10,4 +10,7 @@
 
     <filter root="/apps/settings/wcm" mode="update"/>
     <filter root="/apps/settings/wcm/designs/epam-mentoring-2-2024"/>
+
+    <filter root="/apps/msm" mode="update"/>
+    <filter root="/apps/msm/epam-mentoring-2-2024/blueprintconfigs"/>
 </workspaceFilter>

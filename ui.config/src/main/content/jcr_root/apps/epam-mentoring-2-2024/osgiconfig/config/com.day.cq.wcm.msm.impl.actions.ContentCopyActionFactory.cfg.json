@@ -1,0 +1,9 @@
+{
+  "cq.wcm.msm.action.excludednodetypes": [
+    "cq:LiveSyncConfig",
+    "cq:BlueprintSyncConfig",
+    "cq:CatalogSyncConfig",
+    "cq:meta",
+    "epm:event"
+  ]
+}
