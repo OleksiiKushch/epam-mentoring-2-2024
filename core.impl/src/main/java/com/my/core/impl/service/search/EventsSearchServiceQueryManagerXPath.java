@@ -203,6 +203,11 @@ public class EventsSearchServiceQueryManagerXPath extends EventsSearchServiceQue
     }
 
     @Override
+    public List<Node> getAllEventPagesWithEvent2(Session session, String eventPath) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
     public Map<String, Integer> getAllEventPagesWithUsedEvents(Session session) {
         String queryString = "/jcr:root" + GeneralConstants.CONTENT_ROOT_PATH + "//*" +
                 "[(@" + JcrConstants.JCR_PRIMARYTYPE + "='" + JcrResourceConstants.CQ_PAGE_CONTENT + "') and " +

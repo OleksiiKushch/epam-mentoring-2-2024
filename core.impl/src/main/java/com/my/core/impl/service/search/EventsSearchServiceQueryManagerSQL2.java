@@ -178,6 +178,24 @@ public class EventsSearchServiceQueryManagerSQL2 extends EventsSearchServiceQuer
     }
 
     @Override
+    public List<Node> getAllEventPagesWithEvent2(Session session, String eventPath) {
+        String queryString = "SELECT page.* FROM [JcrResourceConstants.CQ_PAGE_CONTENT] AS page " +
+                "INNER JOIN [" + JcrConstants.NT_UNSTRUCTURED + "] AS childnode " +
+                "ON ISDESCENDANTNODE(childnode, page) " +
+                "WHERE ISDESCENDANTNODE(page, '" + GeneralConstants.CONTENT_ROOT_PATH + "') " +
+                    "AND page.[" + JcrResourceConstants.NT_TEMPLATE + "] = '" + EventsConstants.EVENT_PAGE_TEMPLATE_PATH + "' " +
+                    "AND childnode.[" + JcrResourceConstants.SLING_RESOURCE_TYPE_PROPERTY + "] " +
+                        "IN('" + EventsConstants.EVENT_INFO_RESOURCE_TYPE + "', '" + EventsConstants.EVENT_INFO_WITH_IMAGE_RESOURCE_TYPE + "') " +
+                    "AND childnode.[event] = '" + eventPath + "'";
+
+        Query query = createQuery(getQueryManager(session), queryString);
+
+        QueryResult queryResult = executeQuery(query);
+
+        return prepareResult(queryResult);
+    }
+
+    @Override
     public Map<String, Integer> getAllEventPagesWithUsedEvents(Session session) {
         String queryString = "SELECT childnode.* FROM [" + JcrResourceConstants.CQ_PAGE_CONTENT + "] AS page " +
                 "INNER JOIN [" + JcrConstants.NT_UNSTRUCTURED + "] AS childnode " +

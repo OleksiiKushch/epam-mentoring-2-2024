@@ -103,6 +103,10 @@ public class DefaultEventsService implements EventsService {
             // Alternative implementation of getting event pages with event count (`setEventPagesWithEventCount` method) via a single query (using techniques such as JOIN).
             // Warning: The Query Builder implementation is limited in nesting (how deep the component containing the event is). This is configurable in the corresponding implementation.
             // Also, as a result, this implementation does not include events that are not used anywhere in the content (not configured in any EventInfo component or its descendants (like EventInfoWithImage)).
+            // So some unused events won't even be in the result (for example in the generated events report if you use this implementation).
+            // This approach also has issues when the same event appears multiple times on a single page (it may incorrectly look like the event is on two different pages).
+            // The current single query solution cannot distinguish pages. We can get all component nodes, but we cannot group them properly in the query itself.
+            // After the query, we no longer have links to the parent pages, so it’s unclear how to group the results.
             // TODO: Maybe make choice of implementation (strategy) OSGi configurable.
             // Map<String, Integer> eventPagesWithEventCount = searchService.getAllEventPagesWithUsedEvents(session);
 
