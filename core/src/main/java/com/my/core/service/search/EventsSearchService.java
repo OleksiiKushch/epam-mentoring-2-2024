@@ -59,6 +59,11 @@ public interface EventsSearchService {
     List<Node> getAllEventPagesWithEvent(Session session, String eventPath);
 
     /**
+     * Similar to {@link EventsSearchService#getAllEventPagesWithEvent}, but uses a JOIN or JOIN-like approach.
+     */
+    List<Node> getAllEventPagesWithEvent2(Session session, String eventPath);
+
+    /**
      * Returns a map where the key represents the path to the same event and the value is the number of event pages
      * (pages based on the event template ('/conf/epam-mentoring-2-2024/settings/wcm/templates/event-page')) where this event is used.
      * <p>
