@@ -249,6 +249,11 @@ public class EventsSearchServiceQueryBuilder implements EventsSearchService {
         return result;
     }
 
+    @Override
+    public List<Node> getAllEventPagesWithEvent2(Session session, String eventPath) {
+        throw new UnsupportedOperationException();
+    }
+
     /**
      * Notes: Query Builder does not support anything like JOIN (as in SQL2 or similar to XPath).
      * So, implementing the required functionality using a single query is not very straightforward.
